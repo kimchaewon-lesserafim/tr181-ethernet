@@ -1,3 +1,9 @@
+ethernet-manager (1.0.0) unstable; urgency=medium
+
+  * First delivery with datamodel
+
+ -- Jeroen Zeelmaekers <jeroen.zeelmaekers_ext@softathome.com>  Tue, 29 Jun 2021 14:49:41 +0200
+
 ethernet-manager (0.0.0) UNRELEASED; urgency=medium
 
   * Initial version
