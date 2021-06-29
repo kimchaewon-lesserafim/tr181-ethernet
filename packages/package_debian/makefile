@@ -1,5 +1,6 @@
 include ../../makefile.inc
 
+FAKEROOT = $(shell which fakeroot)
 ALIEN = $(shell which alien)
 
 NOW = $(shell date +"%a, %d %b %Y %H:%M:%S %z")
