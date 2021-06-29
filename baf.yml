@@ -1,0 +1,91 @@
+name: ethernet-manager
+
+short_description: "Ethernet plugin"
+long_description: ""
+
+type: plugin
+category: amx
+
+urls:
+  proprietary: "https://gitlab.com/soft.at.home/plugins/tr181-ethernet"
+  opensource: "https://gitlab.com/soft.at.home/plugins/tr181-ethernet"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_TR181_ETHERNET:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible ethernet plugin"
+  CONFIG_SAH_AMX_TR181_ETHERNET_ORDER:
+    depends: CONFIG_SAH_AMX_TR181_ETHERNET
+    default: 25
+    type: int
+    description: "Start up order for the tr181 ethernet plugin"
+
+makefiles:
+  compile:
+    - directory: "src"
+  clean:
+    - directory: "src"
+    - directory: "test"
+    - directory: "doc"
+  doc:
+    - directory: "doc"
+      target: "doc"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+- source: "output/$(MACHINE)/$(COMPONENT).so"
+  destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+  permissions: "0755"
+  version: False
+
+- source: "odl/$(COMPONENT).odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_defaults.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+  permissions: "0644"
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/$(COMPONENT)"
+  symbolic: "True"
+- source: "scripts/$(COMPONENT).sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_TR181_ETHERNET_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_TR181_ETHERNET_ORDER)
+    stop: $(CONFIG_SAH_AMX_TR181_ETHERNET_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libsahtrace"
+  - name: "amxrt"
+
