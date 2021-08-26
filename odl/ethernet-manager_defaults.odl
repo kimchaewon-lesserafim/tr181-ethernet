@@ -59,5 +59,43 @@
 ****************************************************************************/
 
 %populate {
-}
+  object Ethernet.Interface {
+    instance add("eth0") {
+       parameter Name = "eth0";
+       parameter Upstream = "true";
+       parameter Enable = "true";
+    }
+    instance add("eth1") {
+       parameter Name = "eth1";
+       parameter Enable = "true";
+    }
+    instance add("eth2") {
+       parameter Name = "eth2";
+       parameter Enable = "true";
+    }
+    instance add("eth3") {
+       parameter Name = "eth3";
+       parameter Enable = "true";
+    }
+  }
 
+ 
+
+  object Ethernet.Link {
+    instance add ("lo") {
+      parameter Name = "lo";
+      parameter Enable = "true";
+    }
+    instance add ("eth0") {
+      parameter Name = "eth0";
+      parameter Enable = "true";
+      parameter LowerLayers = "Device.Ethernet.Interface.1.";
+    }
+    instance add ("lan") {
+      parameter Name = "br-lan";
+      parameter Enable = "true";
+      parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
+    }
+  }
+}
+ 
