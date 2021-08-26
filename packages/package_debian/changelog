@@ -1,3 +1,9 @@
+ethernet-manager (1.1.0) unstable; urgency=medium
+
+  * Added populate section to reflect the development board status
+
+ -- SAH bot <support.opensource@softathome.com>  Thu, 26 Aug 2021 17:01:27 +0000
+
 ethernet-manager (1.0.0) unstable; urgency=medium
 
   * First delivery with datamodel
