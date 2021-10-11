@@ -1,3 +1,9 @@
+ethernet-manager (1.1.1) unstable; urgency=medium
+
+  * TR181 Ethernet set start up order to 21
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 11 Oct 2021 08:04:08 +0000
+
 ethernet-manager (1.1.0) unstable; urgency=medium
 
   * Added populate section to reflect the development board status

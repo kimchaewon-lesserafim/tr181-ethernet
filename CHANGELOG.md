@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.1 - 2021-10-11(08:04:07 +0000)
+
+### Fixes
+
+- TR181 Ethernet set start up order to 21
+
 ## Release v1.1.0 - 2021-08-26(17:01:28 +0000)
 
 ### New
