@@ -1,0 +1,166 @@
+%define {
+    select Ethernet {
+        /**
+        * Ethernet interface table (a stackable interface object as described in [Section 4.2/TR-181i2]).
+        * This table models physical Ethernet ports, but in terms of the interface stack it also models 
+        * the PHY and MAC level Ethernet interface.
+        * At most one entry in this table can exist with a given value for Alias, 
+        * or with a given value for Name. The non-functional key parameters Alias and Name
+        * are immutable and therefore MUST NOT change once they've been assigned.
+        *
+        * @version 1.0
+        */
+        %read-only object Interface[] {
+            on action destroy call ethernet_instance_removed;
+
+            /**
+            * The number of entries in the Interface table.
+            *
+            * @version 1.0
+            */
+            counted with InterfaceNumberOfEntries;
+
+            /**
+            * Enables or disables the interface.
+            * This parameter is based on ifAdminStatus from [RFC2863].
+            *
+            * @version 1.0
+            */
+            bool Enable;
+
+            /**
+            * The current operational state of the interface (see [Section 4.2.2/TR-181i2]). Enumeration of:
+            * Up
+            * Down
+            * Unknown
+            * Dormant
+            * NotPresent
+            * LowerLayerDown
+            * Error (OPTIONAL) 
+            *
+            * @version 1.0
+            */
+            %read-only string Status = "Down" {
+               on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
+            }
+
+            /**
+            * A non-volatile unique key used to reference this instance. 
+            * Alias provides a mechanism for a Controller to label this instance for future reference. 
+            *
+            * @version 1.0
+            */
+            %unique %key string Alias;
+
+            /**
+            * The textual name of the interface as assigned by the CPE. 
+            *
+            * @version 1.0
+            */
+            %unique %key string Name;
+
+            /**
+            * The accumulated time in seconds since the interface entered its current operational state.
+            *
+            * @version 1.0
+            */
+            %read-only uint32 LastChange {
+                on action read call lastchange_on_read;
+            }
+
+            /**
+            * Comma-separated list (maximum list length 1024) of strings. 
+            * Each list item MUST be the Path Name of an interface object that is 
+            * stacked immediately below this interface object. If the referenced object is deleted, the corresponding item
+            * MUST be removed from the list. See [Section 4.2.1/TR-181i2].
+            * Note: Since Interface is a layer 1 interface, it is expected that LowerLayers will not be used.
+            *
+            * @version 1.0
+            */
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 1024;
+            }
+
+            /**
+            *  Indicates whether the interface points towards 
+            *  the Internet (true) or towards End Devices (false).
+            *
+            * @version 1.0
+            */
+            %persistent bool Upstream;
+
+            /**
+            * [MACAddress] The MAC Address of the interface.
+            *
+            * @version 1.0
+            */
+            %persistent string MACAddress {
+                on action validate call is_valid_macaddr;
+            }
+
+            /**
+            * The maximum upstream and downstream PHY bit rate supported by this interface (expressed in Mbps).
+            * A value of -1 indicates automatic selection of the maximum bit rate.
+            *
+            * @version 1.0
+            */
+            int32 MaxBitRate;
+
+            /**
+            * The current upstream and downstream PHY bit rate on this interface (expressed in Mbps).
+            * A value of 0 indicates that the current bit rate is unknown.
+            *
+            * @version 1.0
+            */
+            %read-only uint32 CurrentBitRate;
+
+            /**
+            * The duplex mode available to this connection. Enumeration of:
+            * Half
+            * Full
+            * Auto 
+            *
+            * @version 1.0
+            */
+            string DuplexMode = "Auto" {
+                   on action validate call check_enum ["Half", "Full", "Auto"];
+            }
+
+            /**
+            * Indicates whether this physical ethernet port supports Energy Efficient Ethernet 
+            * as specified in [Section 78/802.3-2012_section6].
+            *
+            * @version 1.0
+            */
+            %read-only bool EEECapability;
+
+            /**
+            * Whether Energy Efficient Ethernet [Section 78/802.3-2012_section6] 
+            * support is currently enabled. When enabled, this ethernet port will be capable of entering or
+            * exiting Low Power Idle (LPI) mode.
+            *
+            * @version 1.0
+            */
+            bool EEEEnable;
+
+            /**
+            * Throughput statistics for this interface.
+            *
+            * The CPE MUST reset the interface's Stats parameters
+            * (unless otherwise stated in individual object or parameter descriptions) either
+            * when the interface becomes operationally down due to a previous administrative
+            * down (i.e. the interface's Status parameter transitions to a down state after
+            * the interface is disabled) or when the interface becomes administratively up
+            * (i.e. the interface's Enable parameter transitions from false to true).
+            * Administrative and operational interface status is discussed in [Section 4.2.2/TR-181i2].
+            *
+            * @version 1.0
+            */
+            object Stats {
+               on action read call stats_object_read;
+               on action list call stats_object_list;
+               on action describe call stats_object_describe;
+            }
+        }
+    }
+}

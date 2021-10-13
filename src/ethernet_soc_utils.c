@@ -1,0 +1,150 @@
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
+
+#include "ethernet.h"
+#include "ethernet_utils.h"
+#include "ethernet_soc_utils.h"
+
+#define ME "utils"
+
+static const char* ethernet_get_vlan_ctrl(void) {
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
+    const amxc_var_t* vlan_ctrl = amxd_object_get_param_value(ethernet_obj, VLAN_CTRL);
+
+    const char* vlan_ctrl_name = NULL;
+
+    if(ethernet_vlan_mods_are_loaded()) {
+        vlan_ctrl_name = GET_CHAR(vlan_ctrl, NULL);
+    } else {
+        vlan_ctrl_name = DUMMY_VLAN_MOD_NAME;
+    }
+
+    return vlan_ctrl_name;
+}
+
+static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* data) {
+    int rv = -1;
+    amxd_object_t* object = NULL;
+    amxc_var_t* extra_params = NULL;
+    amxc_var_t* vlanterm_params = NULL;
+    amxc_var_t* device_params = NULL;
+
+    when_null_trace(ethernet, exit, ERROR, "object can not be NULL, no valid path");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+
+    amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
+    // Add the extra arguments
+    extra_params = amxc_var_add_key(amxc_htable_t, data, "ethernet", NULL);
+    vlanterm_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlanterm_params", NULL);
+    amxd_object_get_params(ethernet->object, vlanterm_params, amxd_dm_access_protected);
+
+    object = get_object_from_device_path(GETP_CHAR(vlanterm_params, "LowerLayers"));
+    device_params = amxc_var_add_key(amxc_htable_t, extra_params, "link", NULL);
+    amxd_object_get_params(object, device_params, amxd_dm_access_protected);
+
+    // Add mandatory arguments
+    amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(device_params, "Name"));
+    amxc_var_add_key(uint32_t, data, "egress_priority", 0);
+    amxc_var_add_key(cstring_t, data, "vlanport_name", GETP_CHAR(vlanterm_params, "Name"));
+    amxc_var_add_key(int32_t, data, "vlanid", GETP_INT32(vlanterm_params, "VLANID"));
+
+    rv = 0;
+
+exit:
+    return rv;
+}
+
+int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet) {
+    amxc_var_t data;
+    amxc_var_t ret;
+    const char* vlan_ctrl = NULL;
+    int rv = -1;
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_str_empty(function, exit);
+    when_null(ethernet, exit);
+    when_null_trace(ethernet->object, exit, ERROR, "can not execute %s, no object given", function);
+
+    vlan_ctrl = ethernet_get_vlan_ctrl();
+    when_failed(mod_vlan_build_data_struct(ethernet, &data), exit);
+    SAH_TRACEZ_INFO(ME, "%s -> call implementation (controller = '%s')", function, vlan_ctrl);
+    if(amxm_execute_function(vlan_ctrl, MOD_VLAN_CTRL, function, &data, &ret) != 0) {
+        SAH_TRACEZ_ERROR(ME, "function %s failed", function);
+        dm_ethernet_update_status(ethernet, STATUS_ERROR);
+    }
+
+    rv = 0;
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    return rv;
+}

@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,11 +60,18 @@
 **
 ****************************************************************************/
 
-int main(void) {
-    const struct CMUnitTest tests[] = {
-        cmocka_unit_test(null_test_success),
-    };
+#if !defined(__ETHERNET_MANAGER_SOC_UTILS_H__)
+#define __ETHERNET_MANAGER_SOC_UTILS_H__
 
-    return cmocka_run_group_tests(tests, test_setup, test_teardown);
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet);
+
+#ifdef __cplusplus
 }
+#endif
 
+#endif // __ETHERNET_MANAGER_SOC_UTILS_H__

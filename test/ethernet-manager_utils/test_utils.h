@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,44 +60,15 @@
 **
 ****************************************************************************/
 
-%populate {
-  object Ethernet.Interface {
-    instance add("eth0") {
-       parameter Name = "eth0";
-       parameter Upstream = "true";
-       parameter Enable = "true";
-    }
-    instance add("eth1") {
-       parameter Name = "eth1";
-       parameter Enable = "true";
-    }
-    instance add("eth2") {
-       parameter Name = "eth2";
-       parameter Enable = "true";
-    }
-    instance add("eth3") {
-       parameter Name = "eth3";
-       parameter Enable = "true";
-    }
-  }
+#ifndef __TEST_START_STOP_H__
+#define __TEST_START_STOP_H__
 
- 
+int test_dm_setup(void** state);
+int test_dm_teardown(void** state);
 
-  object Ethernet.Link {
-    instance add ("lo") {
-      parameter Name = "lo";
-      parameter Enable = "true";
-    }
-    instance add ("eth0") {
-      parameter Name = "eth0";
-      parameter Enable = "true";
-      parameter LowerLayers = "Device.Ethernet.Interface.1.";
-    }
-    instance add ("lan") {
-      parameter Name = "br-lan";
-      parameter Enable = "true";
-      parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
-    }
-  }
-}
- 
+void test_ethernet_info(void** state);
+void test_dm_ethernet_update_status(void** state);
+void test_get_object_from_device_path(void** state);
+void test_netdev_state_subscription(void** state);
+void test_netdev_link_added_subscription(void** state);
+#endif // __TEST_START_STOP_H__

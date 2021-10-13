@@ -1,422 +1,58 @@
-/****************************************************************************
-**
-** Copyright (c) 2021 SoftAtHome
-**
-** Redistribution and use in source and binary forms, with or
-** without modification, are permitted provided that the following
-** conditions are met:
-**
-** 1. Redistributions of source code must retain the above copyright
-** notice, this list of conditions and the following disclaimer.
-**
-** 2. Redistributions in binary form must reproduce the above
-** copyright notice, this list of conditions and the following
-** disclaimer in the documentation and/or other materials provided
-** with the distribution.
-**
-** Subject to the terms and conditions of this license, each
-** copyright holder and contributor hereby grants to those receiving
-** rights under this license a perpetual, worldwide, non-exclusive,
-** no-charge, royalty-free, irrevocable (except for failure to
-** satisfy the conditions of this license) patent license to make,
-** have made, use, offer to sell, sell, import, and otherwise
-** transfer this software, where such license applies only to those
-** patent claims, already acquired or hereafter acquired, licensable
-** by such copyright holder or contributor that are necessarily
-** infringed by:
-**
-** (a) their Contribution(s) (the licensed copyrights of copyright
-** holders and non-copyrightable additions of contributors, in
-** source or binary form) alone; or
-**
-** (b) combination of their Contribution(s) with the work of
-** authorship to which such Contribution(s) was added by such
-** copyright holder or contributor, if, at the time the Contribution
-** is added, such addition causes such combination to be necessarily
-** infringed. The patent license shall not apply to any other
-** combinations which include the Contribution.
-**
-** Except as expressly stated above, no rights or licenses from any
-** copyright holder or contributor is granted under this license,
-** whether expressly, by implication, estoppel or otherwise.
-**
-** DISCLAIMER
-**
-** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
-** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
-** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
-** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
-** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
-** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
-** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
-** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
-** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-** POSSIBILITY OF SUCH DAMAGE.
-**
-****************************************************************************/
-
-
 %define {
 
-	/** 
-	 * Ethernet object. This object models several Ethernet interface objects,
-	 * each representing a different stack layer, including: Interface, Link, and VLANTermination. 
-	 * Interface is media-specific and models a port, the PHY layer, and the MAC layer. Link is media-independent 
-	 * and models the Logical Link Control (LLC) layer. An "outer" VLANTermination, when present, is expected to be stacked
-	 * on top of Link objects to receive and send frames with a configured VLANID.
-	 * @version V1.0
-	 */
-	%persistent object Ethernet {
+    /** 
+    * Ethernet object. This object models several Ethernet interface objects,
+    * each representing a different stack layer, including: Interface, Link, and VLANTermination.
+    * Interface is media-specific and models a port, the PHY layer, and the MAC layer. Link is media-independent 
+    * and models the Logical Link Control (LLC) layer. An "outer" VLANTermination, when present, is expected to be stacked
+    * on top of Link objects to receive and send frames with a configured VLANID.
+    * @version 1.0
+    */
+    %persistent object Ethernet {
+        /**
+        * Only vlan modules that are added to this comma seperated list can be configured
+        * in the VLANController parameter under Ethernet.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl";
 
-		/**
-		 * Ethernet interface table (a stackable interface object as described in [Section 4.2/TR-181i2]).
-		 * This table models physical Ethernet ports, but in terms of the interface stack it also models 
-		 * the PHY and MAC level Ethernet interface.
-		 * At most one entry in this table can exist with a given value for Alias, 
-		 * or with a given value for Name. The non-functional key parameters Alias and Name
-		 * are immutable and therefore MUST NOT change once they've been assigned.
-		 */
-		%read-only object Interface[] {
+        /**
+        * Configures the module that should be used to apply this Ethernet configuration 
+        * can only be one of the supported controllers configured in Ethernet.SupportedVLANControllers
+        *
+        * @version 1.0
+        */
+        %persistent %protected string VLANController = "mod-vlan-ioctl" {
+            on action validate call check_is_empty_or_in "Ethernet.SupportedVLANControllers";
+        }
+    }
+}
 
-			/**
-			 * The number of entries in the Interface table.
-			 */
-			counted with InterfaceNumberOfEntries;
+include "ethernet-manager_interface.odl";
+include "ethernet-manager_link.odl";
+include "ethernet-manager_vlantermination.odl";
 
-			/**
-			 * Enables or disables the interface.
-			 * This parameter is based on ifAdminStatus from [RFC2863].
-			 */
-			bool Enable;
+%populate {
+    // Interface events
+    on event "dm:instance-added" call ethernet_interface_added
+        filter 'path == "Ethernet.Interface."';
 
-			/**
-			 * The current operational state of the interface (see [Section 4.2.2/TR-181i2]). Enumeration of:
-			 * Up
-			 * Down
-			 * Unknown
-			 * Dormant
-			 * NotPresent
-			 * LowerLayerDown
-			 * Error (OPTIONAL) 
-			 */
-			%read-only string Status = "Down" {
-				on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
-			}
+    // Link events
+    on event "dm:instance-added" call ethernet_link_added
+        filter 'path == "Ethernet.Link."';
+    on event "dm:instance-removed" call ethernet_link_deleted
+        filter 'path matches "Ethernet\.Link\.$"';
 
-			/**
-			 * A non-volatile unique key used to reference this instance. 
-			 * Alias provides a mechanism for a Controller to label this instance for future reference. 
-			 */
-			%unique %key string Alias;
+    // VLANTermination events
+    on event "dm:instance-added" call ethernet_vlanterm_added
+        filter 'path == "Ethernet.VLANTermination."';
+    on event "dm:object-changed" call ethernet_enable_changed
+        filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.Enable")';
+    on event "dm:object-changed" call ethernet_llayer_changed
+        filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.LowerLayers")';
+    on event "dm:object-changed" call ethernet_vlanid_changed
+        filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.VLANID")';
 
-			/**
-			 * The textual name of the interface as assigned by the CPE. 
-			 */
-			%read-only string Name;
-
-			/**
-			 * The accumulated time in seconds since the interface entered its current operational state.
-			 */
-			%read-only uint32 LastChange;
-
-			/**
-			 * Comma-separated list (maximum list length 1024) of strings. 
-			 * Each list item MUST be the Path Name of an interface object that is 
-			 * stacked immediately below this interface object. If the referenced object is deleted, the corresponding item
-			 * MUST be removed from the list. See [Section 4.2.1/TR-181i2].
-			 * Note: Since Interface is a layer 1 interface, it is expected that LowerLayers will not be used.
-			 */
-			%persistent string LowerLayers;
-
-			/**
-			 *  Indicates whether the interface points towards 
-			 *  the Internet (true) or towards End Devices (false).
-			 */
-			%persistent bool Upstream;
-
-			/**
-			 * [MACAddress] The MAC Address of the interface.
-			 */
-			%persistent string MACAddress;
-
-			/**
-			 * The maximum upstream and downstream PHY bit rate supported by this interface (expressed in Mbps).
-			 * A value of -1 indicates automatic selection of the maximum bit rate.
-			 */
-			uint32 MaxBitRate;
-
-			/**
-			 * The current upstream and downstream PHY bit rate on this interface (expressed in Mbps).
-			 * A value of 0 indicates that the current bit rate is unknown.
-			 */
-			%read-only uint32 CurrentBitRate;
-
-			/**
-			 * The duplex mode available to this connection. Enumeration of:
-			 * Half
-			 * Full
-			 * Auto 
-			 */
-			string DuplexMode = "Auto" {
-					on action validate call check_enum ["Half", "Full", "Auto"];
-			}
-
-			/**
-			 * Indicates whether this physical ethernet port supports Energy Efficient Ethernet 
-			 * as specified in [Section 78/802.3-2012_section6].
-			 */
-			%read-only bool EEECapability;
-
-			/**
-			 * Whether Energy Efficient Ethernet [Section 78/802.3-2012_section6] 
-			 * support is currently enabled. When enabled, this ethernet port will be capable of entering or
-			 * exiting Low Power Idle (LPI) mode.
-			 */
-			bool EEEEnable;
-
-			/**
-			 * Throughput statistics for this interface.
-			 */
-			%read-only object Stats {
-
-				/**
-				 * The total number of bytes transmitted out of the interface, including framing characters.
-				 */	
-				%read-only uint64 BytesSent;
-
-				/**
-				 * The total number of bytes received on the interface, including framing characters.
-				 */
-				%read-only uint64 BytesReceived;
-
-				/**
-				 * The total number of packets transmitted out of the interface.
-				 */
-				%read-only uint64 PacketsSent;
-
-				/**
-				 * The total number of packets received on the interface.
-				 */
-				%read-only uint64 PacketsReceived;
-
-				/**
-				 * The total number of outbound packets that could not be transmitted because of errors.
-				 */
-				%read-only uint32 ErrorsSent;
-
-				/**
-				 * The total number of inbound packets that contained errors preventing them from being delivered to a higher-layer protocol.
-				 */
-				%read-only uint32 ErrorsReceived;
-
-				/**
-				 * The total number of packets requested for transmission which were not addressed to a multicast or broadcast address at this layer, 
-				 * including those that were discarded or not sent. 
-				 */
-				%read-only uint64 UnicastPacketsSent;
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer,
-				 *  which were not addressed to a multicast or broadcast address at this layer.
-				 */
-				%read-only uint64 UnicastPacketsReceived;
-
-				/**
-				 * The total number of outbound packets which were chosen to be discarded even though no errors had been detected 
-				 * to prevent their being transmitted. One possible reason for discarding such a packet could be to free up buffer space.
-				 */
-				%read-only uint32 DiscardPacketsSent;
-
-				/**
-				 * The total number of inbound packets which were chosen to be discarded even though no errors had been detected to prevent their being delivered. 
-				 * One possible reason for discarding such a packet could be to free up buffer space.
-				 */
-				%read-only uint32 DiscardPacketsReceived;
-
-				/**
-				 * The total number of packets that higher-level protocols requested for transmission and which were addressed to a multicast address at this layer, 
-				 * including those that were discarded or not sent.
-				 */
-				%read-only uint64 MulticastPacketsSent; 
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer, 
-				 * which were addressed to a multicast address at this layer.
-				 */
-				%read-only uint64 MulticastPacketsReceived; 
-
-				/**
-				 * The total number of packets that higher-level protocols requested for transmission and which were addressed to a broadcast address at this layer,
-				 * including those that were discarded or not sent.
-				 */
-				%read-only uint64 BroadcastPacketsSent;
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer, 
-				 * which were addressed to a broadcast address at this layer.
-				 */
-				%read-only uint64 BroadcastPacketsReceived;
-
-				/**
-				 * The total number of packets received via the interface which were discarded because of an unknown or unsupported protocol.
-				 */
-				%read-only uint32 UnknownProtoPacketsReceived;
-			}
-		}
-
-		%persistent object Link[] {
-
-			/**
-			 * The number of entries in the Link table.
-			 */
-			counted with LinkNumberOfEntries;
-		
-			/**
-			 * Enables or disables the link.
-			 */
-			bool Enable;
-
-			/**
-			 * The current operational state of the link (see [Section 4.2.2/TR-181i2]). Enumeration of:
-			 * Up
-			 * Down
-			 * Unknown
-			 * Dormant
-			 * NotPresent
-			 * LowerLayerDown
-			 * Error (OPTIONAL)   
-			 */
-			%read-only string Status = "Down" {
-				on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
-			}
-
-			/**
-			 * [Alias] A non-volatile unique key used to reference this instance.
-			 * Alias provides a mechanism for a Controller to label this instance for future reference. 
-			 */
-			%unique %key string Alias;
-
-			/**
-			 * The textual name of the link as assigned by the CPE.
-			 */
-			%read-only string Name;
-
-			/**
-			 * The accumulated time in seconds since the link entered its current operational state.
-			 */
-			%read-only uint32 LastChange;
-
-			/**
-			 * Comma-separated list (maximum list length 1024) of strings. Each list item MUST 
-			 * be the Path Name of an interface object that is stacked immediately below this interface object.
-			 * If the referenced object is deleted, the corresponding item MUST be removed from the list.
-			 *  See [Section 4.2.1/TR-181i2]. 
-			 */
-			string LowerLayers;
-
-			/**
-			 * The MAC address used for packets sent via this interface. Provides the source MAC address for
-			 * outgoing traffic and the destination MAC address for incoming traffic. 
-			 */
-			%read-only string MACAddress;
-
-			/**
-			 *  Enables or disables priority tagging on this Ethernet Link. 
-			 */
-			bool PriorityTagging;
-
-
-			/**
-			 * Throughput statistics for this interface.
-			 */
-			%read-only object Stats {
-
-				/**
-				 * The total number of bytes transmitted out of the interface, including framing characters.
-				 */	
-				%read-only uint64 BytesSent;
-
-				/**
-				 * The total number of bytes received on the interface, including framing characters.
-				 */
-				%read-only uint64 BytesReceived;
-
-				/**
-				 * The total number of packets transmitted out of the interface.
-				 */
-				%read-only uint64 PacketsSent;
-
-				/**
-				 * The total number of packets received on the interface.
-				 */
-				%read-only uint64 PacketsReceived;
-
-				/**
-				 * The total number of outbound packets that could not be transmitted because of errors.
-				 */
-				%read-only uint32 ErrorsSent;
-
-				/**
-				 * The total number of inbound packets that contained errors preventing them from being delivered to a higher-layer protocol.
-				 */
-				%read-only uint32 ErrorsReceived;
-
-				/**
-				 * The total number of packets requested for transmission which were not addressed to a multicast or broadcast address at this layer, 
-				 * including those that were discarded or not sent. 
-				 */
-				%read-only uint64 UnicastPacketsSent;
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer,
-				 * which were not addressed to a multicast or broadcast address at this layer.
-				 */
-				%read-only uint64 UnicastPacketsReceived;
-
-				/**
-				 * The total number of outbound packets which were chosen to be discarded even though no errors had been detected 
-				 * to prevent their being transmitted. One possible reason for discarding such a packet could be to free up buffer space.
-				 */
-				%read-only uint32 DiscardPacketsSent;
-
-				/**
-				 * The total number of inbound packets which were chosen to be discarded even though no errors had been detected to prevent their being delivered. 
-				 * One possible reason for discarding such a packet could be to free up buffer space.
-				 */
-				%read-only uint32 DiscardPacketsReceived;
-
-				/**
-				 * The total number of packets that higher-level protocols requested for transmission and which were addressed to a multicast address at this layer, 
-				 * including those that were discarded or not sent.
-				 */
-				%read-only uint64 MulticastPacketsSent; 
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer, 
-				 * which were addressed to a multicast address at this layer.
-				 */
-				%read-only uint64 MulticastPacketsReceived; 
-
-				/**
-				 * The total number of packets that higher-level protocols requested for transmission and which were addressed to a broadcast address at this layer,
-				 * including those that were discarded or not sent.
-				 */
-				%read-only uint64 BroadcastPacketsSent;
-
-				/**
-				 * The total number of received packets, delivered by this layer to a higher layer, 
-				 * which were addressed to a broadcast address at this layer.
-				 */
-				%read-only uint64 BroadcastPacketsReceived;
-			
-				/**
-				 * The total number of packets received via the interface which were discarded because of an unknown or unsupported protocol.
-				 */
-				%read-only uint32 UnknownProtoPacketsReceived;
-			}
-		}
-	}
 }

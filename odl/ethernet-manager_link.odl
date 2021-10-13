@@ -1,0 +1,125 @@
+%define {
+    select Ethernet {
+        /**
+        * Ethernet link layer table (a stackable interface object as described in
+        * [Section 4.2/TR-181i2]). Table entries model the Logical Link Control
+        * (LLC) layer. It is expected that an Ethernet Link interface can be stacked
+        * above any lower-layer interface object capable of carrying Ethernet frames.
+        *
+        * At most one entry in this table can exist with a given value for Alias,
+        * or with a given value for Name, or with a given value for MACAddress.
+        * On creation of a new table entry, the Agent MUST choose initial values for Alias,
+        * Name and MACAddress such that the new entry does not conflict with any existing entries.
+        * The non-functional key parameters Alias and Name are immutable and therefore MUST NOT
+        * change once they've been assigned.
+        *
+        * @version 1.0
+        */
+        %persistent object Link[] {
+            on action destroy call ethernet_instance_removed;
+
+            /**
+            * The number of entries in the Link table.
+            *
+            * @version 1.0
+            */
+            counted with LinkNumberOfEntries;
+
+            /**
+            * Enables or disables the link.
+            *
+            * @version 1.0
+            */
+            %persistent bool Enable;
+
+            /**
+            * The current operational state of the link (see [Section 4.2.2/TR-181i2]). Enumeration of:
+            * Up
+            * Down
+            * Unknown
+            * Dormant
+            * NotPresent
+            * LowerLayerDown
+            * Error (OPTIONAL)
+            *
+            * @version 1.0
+            */
+            %read-only string Status = "Down" {
+                on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
+            }
+
+            /**
+            * [Alias] A non-volatile unique key used to reference this instance.
+            * Alias provides a mechanism for a Controller to label this instance for future reference. 
+            *
+            * @version 1.0
+            */
+            %persistent %unique %key string Alias;
+
+            /**
+            * The textual name of the link as assigned by the CPE.
+            *
+            * @version 1.0
+            */
+            %persistent %unique %key string Name;
+
+            /**
+            * The accumulated time in seconds since the link entered its current operational state.
+            *
+            * @version 1.0
+            */
+            %read-only uint32 LastChange {
+                on action read call lastchange_on_read;
+            }
+
+            /**
+            * Comma-separated list (maximum list length 1024) of strings. Each list item MUST 
+            * be the Path Name of an interface object that is stacked immediately below this interface object.
+            * If the referenced object is deleted, the corresponding item MUST be removed from the list.
+            *  See [Section 4.2.1/TR-181i2]. 
+            *
+            * @version 1.0
+            */
+            %persistent string LowerLayers {
+                on action validate call check_maximum_length 64;
+            }
+
+            /**
+            * The MAC address used for packets sent via this interface. Provides the source MAC address for
+            * outgoing traffic and the destination MAC address for incoming traffic. 
+            *
+            * @version 1.0
+            */
+            %read-only string MACAddress {
+                on action validate call is_valid_macaddr;
+            }
+
+            /**
+            * Enables or disables priority tagging on this Ethernet Link.
+            *
+            * @version 1.0
+            */
+            %persistent bool PriorityTagging;
+
+            /**
+            * Configures Flow Control on given Ethernet port.
+            * When set to true, it activates the exchange of pause-resume flow control frames.
+            *
+            * @version 1.0
+            */
+            %persistent bool FlowControl;
+
+
+            /**
+            * Throughput statistics for this interface.
+            *
+            * @version 1.0
+            */
+            %read-only object Stats {
+                on action read call stats_object_read;
+                on action list call stats_object_list;
+                on action describe call stats_object_describe;
+            }
+        }
+    }
+}

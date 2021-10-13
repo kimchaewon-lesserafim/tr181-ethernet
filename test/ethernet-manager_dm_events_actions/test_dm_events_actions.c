@@ -1,0 +1,392 @@
+/****************************************************************************
+**
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+**
+** Redistribution and use in source and binary forms, with or
+** without modification, are permitted provided that the following
+** conditions are met:
+**
+** 1. Redistributions of source code must retain the above copyright
+** notice, this list of conditions and the following disclaimer.
+**
+** 2. Redistributions in binary form must reproduce the above
+** copyright notice, this list of conditions and the following
+** disclaimer in the documentation and/or other materials provided
+** with the distribution.
+**
+** Subject to the terms and conditions of this license, each
+** copyright holder and contributor hereby grants to those receiving
+** rights under this license a perpetual, worldwide, non-exclusive,
+** no-charge, royalty-free, irrevocable (except for failure to
+** satisfy the conditions of this license) patent license to make,
+** have made, use, offer to sell, sell, import, and otherwise
+** transfer this software, where such license applies only to those
+** patent claims, already acquired or hereafter acquired, licensable
+** by such copyright holder or contributor that are necessarily
+** infringed by:
+**
+** (a) their Contribution(s) (the licensed copyrights of copyright
+** holders and non-copyrightable additions of contributors, in
+** source or binary form) alone; or
+**
+** (b) combination of their Contribution(s) with the work of
+** authorship to which such Contribution(s) was added by such
+** copyright holder or contributor, if, at the time the Contribution
+** is added, such addition causes such combination to be necessarily
+** infringed. The patent license shall not apply to any other
+** combinations which include the Contribution.
+**
+** Except as expressly stated above, no rights or licenses from any
+** copyright holder or contributor is granted under this license,
+** whether expressly, by implication, estoppel or otherwise.
+**
+** DISCLAIMER
+**
+** THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+** CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+** INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+** MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+** DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS OR
+** CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+** SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+** LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+** USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED
+** AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+** LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+** ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+** POSSIBILITY OF SUCH DAMAGE.
+**
+****************************************************************************/
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <string.h>
+#include <cmocka.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
+#include <amxd/amxd_object_event.h>
+#include <amxb/amxb_register.h>
+
+#include "../common/common_functions.h"
+
+#include "ethernet.h"
+#include "ethernet_events.h"
+#include "ethernet_actions.h"
+
+#include "../common/mock.h"
+#include "test_dm_events_actions.h"
+
+static amxd_dm_t dm;
+static amxo_parser_t parser;
+static amxb_bus_ctx_t* bus_ctx = NULL;
+
+static const char* odl_config = "../common/mock.odl";
+static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
+static const char* odl_mock_netdev = "mock_netdev_dm.odl";
+
+static void handle_events(void) {
+    while(amxp_signal_read() == 0) {
+    }
+}
+
+int test_dm_setup(UNUSED void** state) {
+    amxd_object_t* root_obj = NULL;
+    //amxm_shared_object_t* so = NULL;
+
+    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
+    assert_int_equal(amxo_parser_init(&parser), 0);
+
+    test_register_dummy_be();
+
+    root_obj = amxd_dm_get_root(&dm);
+    assert_non_null(root_obj);
+
+    resolver_add_all_functions(&parser);
+
+    // Create dummy/fake bus connections
+    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
+    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
+    // Register data model
+    amxb_register(bus_ctx, &dm);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+
+    _ethernet_manager_main(AMXO_START, &dm, &parser);
+
+    handle_events();
+
+    return 0;
+}
+
+int test_dm_teardown(UNUSED void** state) {
+    _ethernet_manager_main(AMXO_STOP, &dm, &parser);
+
+    amxo_resolver_import_close_all();
+    amxo_parser_clean(&parser);
+    amxd_dm_clean(&dm);
+
+    test_unregister_dummy_be();
+
+    return 0;
+}
+
+void test_interface_create(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
+void test_link_create(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Link.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_add_inst(&trans, 0, "ETH0");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "LAN");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "br-lan");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1.");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
+
+void test_vlanterm_create(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_add_inst(&trans, 0, "VLAN10");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "VLAN20");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 20);
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_non_null(port_name);
+    assert_string_equal(port_name, "eth0");
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan10");
+    assert_int_equal(GETP_INT32(&ret, "vlanid"), 10);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_enable(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN10");
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_destroy_arg", &data, &ret);
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan10");
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_non_null(port_name);
+    assert_string_equal(port_name, "br-lan");
+    vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+    assert_int_equal(GETP_INT32(&ret, "vlanid"), 20);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_llayers_change(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* vlanterm_obj = NULL;
+    char* llayers = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    vlanterm_obj = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN20");
+    llayers = amxd_object_get_value(cstring_t, vlanterm_obj, "LowerLayers", NULL);
+    assert_string_not_equal(llayers, "Device.Ethernet.Link.1.");
+    free(llayers);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_destroy_arg", &data, &ret);
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_non_null(port_name);
+    assert_string_equal(port_name, "eth0");
+    vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+    assert_int_equal(GETP_INT32(&ret, "vlanid"), 20);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_vlanid_change(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* vlanterm_obj = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    vlanterm_obj = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN20");
+    assert_int_not_equal(amxd_object_get_value(uint32_t, vlanterm_obj, "VLANID", NULL), 10);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_destroy_arg", &data, &ret);
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_non_null(port_name);
+    assert_string_equal(port_name, "eth0");
+    vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+    assert_int_equal(GETP_INT32(&ret, "vlanid"), 10);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_link_delete(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* vlanterm_obj = NULL;
+    amxd_object_t* vlanterm_obj2 = NULL;
+    char* vlanterm_status = NULL;
+    char* llayers = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    vlanterm_obj = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN10");
+    assert_non_null(vlanterm_obj);
+    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj, "Enable", NULL), 0);
+    free(vlanterm_status);
+
+    vlanterm_obj2 = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN20");
+    assert_non_null(vlanterm_obj2);
+    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj2, "Enable", NULL), 1);
+    vlanterm_status = amxd_object_get_value(cstring_t, vlanterm_obj2, "Status", NULL);
+    assert_string_not_equal(vlanterm_status, "Down");
+    free(vlanterm_status);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Link.");
+    amxd_trans_del_inst(&trans, 1, NULL);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj, "Enable", NULL), 0);
+    llayers = amxd_object_get_value(cstring_t, vlanterm_obj, "LowerLayers", NULL);
+    assert_string_equal(llayers, "");
+    vlanterm_status = amxd_object_get_value(cstring_t, vlanterm_obj, "Status", NULL);
+    assert_string_equal(vlanterm_status, "Down");
+    free(llayers);
+    free(vlanterm_status);
+
+    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj2, "Enable", NULL), 0);
+    llayers = amxd_object_get_value(cstring_t, vlanterm_obj2, "LowerLayers", NULL);
+    assert_string_equal(llayers, "");
+    vlanterm_status = amxd_object_get_value(cstring_t, vlanterm_obj2, "Status", NULL);
+    assert_string_equal(vlanterm_status, "Down");
+    free(llayers);
+    free(vlanterm_status);
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_destroy_arg", &data, &ret);
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_non_null(vlanport_name);
+    assert_string_equal(vlanport_name, "vlan20");
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_wrong_reasons(UNUSED void** state) {
+    assert_int_equal(_lastchange_on_read(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
+    assert_int_equal(_ethernet_instance_removed(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
+}

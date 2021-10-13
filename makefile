@@ -8,9 +8,15 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 # helper functions - used in multiple targets
 define install_to
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(1)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
 endef
@@ -31,9 +37,11 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C mod-vlan-dummy/src all
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C mod-vlan-dummy/src clean
 	$(MAKE) -C test clean
 	$(MAKE) -C doc clean
 

@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,12 +59,113 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdio.h>
+#include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
-/**
- * Currently empty entrypoint so we can setup the buildsystem already
- */
-int _ethernet_manager_main(void);
+#include "ethernet.h"
 
-int _ethernet_manager_main(void) {
+#define ME "ethernet"
+
+static ethernet_app_t ethernet;
+
+static int dm_mngr_load_controllers(void) {
+    int rv = -1;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
+    const amxc_var_t* controllers = amxd_object_get_param_value(ethernet_obj,
+                                                                "SupportedVLANControllers");
+    amxc_var_t lcontrollers;
+    amxm_shared_object_t* so = NULL;
+    amxc_string_t mod_path;
+    ethernet.vlan_mods_are_loaded = true;
+
+    const char* mod_dir = GETP_CHAR(&ethernet.parser->config, "ethernet-manager.mod-dir");
+    const char* external_mod_dir = GETP_CHAR(&ethernet.parser->config,
+                                             "ethernet-manager.external-mod-dir");
+
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", external_mod_dir, name);
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        if(rv != 0) {
+            ethernet.vlan_mods_are_loaded = false;
+            amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DUMMY_VLAN_MOD_NAME);
+            SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)",
+                            DUMMY_VLAN_MOD_NAME,
+                            amxc_string_get(&mod_path, 0));
+            rv = amxm_so_open(&so, DUMMY_VLAN_MOD_NAME, amxc_string_get(&mod_path, 0));
+            when_failed_trace(rv, exit, ERROR, "Failed to load any vlan module, ethernet manager will not be started");
+            SAH_TRACEZ_ERROR(ME, "Failed to load vlan modules, dummy module will be used");
+            break;
+        }
+    }
+
+exit:
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
+    return rv;
+}
+
+static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    int rv = -1;
+    SAH_TRACEZ_INFO(ME, "Ethernet manager start");
+
+    ethernet.dm = dm;
+    ethernet.parser = parser;
+
+    // Defaults or saved odl will be loaded here instead of in ethetnet-manager.odl
+    // This makes sure that the events for the defaults are only called when the plugin is started
+    // and not while it is waiting on a required object from an other plugin (NetDev.)
+    rv = amxo_parser_parse_string(parser, "include '${odl.dm-interface-defaults}';", amxd_dm_get_root(dm));
+    when_failed(rv, exit);
+    rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
+    when_failed(rv, exit);
+
+    rv = dm_mngr_load_controllers();
+
+exit:
+    return rv;
+}
+
+static int ethernet_clean(void) {
+    ethernet.dm = NULL;
+    ethernet.parser = NULL;
+
+    amxm_close_all();
+
+    SAH_TRACEZ_INFO(ME, "Ethernet manager stop");
+
     return 0;
+}
+
+amxd_dm_t* PRIVATE ethernet_get_dm(void) {
+    return ethernet.dm;
+}
+
+bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
+    return ethernet.vlan_mods_are_loaded;
+}
+
+int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
+    int rv = -1;
+
+    SAH_TRACEZ_INFO(ME, "entry point %s, reason: %d", __func__, reason);
+
+    switch(reason) {
+    case AMXO_START:
+        rv = ethernet_init(dm, parser);
+        break;
+    case AMXO_STOP:
+        rv = ethernet_clean();
+        break;
+    }
+
+    return rv;
 }
