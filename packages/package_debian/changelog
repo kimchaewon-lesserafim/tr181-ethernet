@@ -1,3 +1,9 @@
+ethernet-manager (1.2.0) unstable; urgency=medium
+
+  * Create support for VLANTerminations
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 13 Oct 2021 12:54:06 +0000
+
 ethernet-manager (1.1.1) unstable; urgency=medium
 
   * TR181 Ethernet set start up order to 21

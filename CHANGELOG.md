@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.0 - 2021-10-13(12:54:06 +0000)
+
+### New
+
+- Create support for VLANTerminations
+
 ## Release v1.1.1 - 2021-10-11(08:04:07 +0000)
 
 ### Fixes
