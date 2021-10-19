@@ -84,6 +84,8 @@ int main(void) {
         cmocka_unit_test(test_get_object_from_device_path),
         cmocka_unit_test(test_netdev_state_subscription),
         cmocka_unit_test(test_netdev_link_added_subscription),
+        cmocka_unit_test(test_netdev_mac_subscription),
+        cmocka_unit_test(test_mac_address_error_cases),
     };
     return cmocka_run_group_tests(tests, test_dm_setup, test_dm_teardown);
 }

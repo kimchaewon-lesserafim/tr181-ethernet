@@ -68,6 +68,7 @@
 
 #include "ethernet.h"
 #include "ethernet_utils.h"
+#include "ethernet_mac.h"
 
 #define ME "utils"
 
@@ -88,10 +89,40 @@ static void _netdev_link_state_cb(UNUSED const char* const sig_name,
     old_state = GETP_CHAR(data, "parameters.State.from");
     new_state = GETP_CHAR(data, "parameters.State.to");
 
-    SAH_TRACEZ_INFO(ME, "trying to change %s status from %s to %s", ethernet->object->name, old_state, new_state);
+    SAH_TRACEZ_INFO(ME, "%s State changed from %s to %s", ethernet->object->name, old_state, new_state);
     dm_ethernet_update_status(ethernet, new_state);
 
 exit:
+    return;
+}
+
+/**
+ * @brief callback function for when the NetDev LLAddress changes
+ */
+static void _mac_address_update_cb(UNUSED const char* const sig_name,
+                                   const amxc_var_t* const data,
+                                   void* const priv) {
+    ethernet_info_t* ethernet = NULL;
+    const char* new_mac = NULL;
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+
+    when_null_trace(priv, exit, ERROR, "private data should contain data");
+    ethernet = (ethernet_info_t*) priv;
+
+    new_mac = GETP_CHAR(data, "parameters.LLAddress.to");
+    when_str_empty(new_mac, exit);
+
+    SAH_TRACEZ_INFO(ME, "LLAddress for %s changed to %s", ethernet->object->name, new_mac);
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", new_mac);
+    when_failed_trace(amxd_trans_apply(&trans, ethernet_get_dm()), exit,
+                      ERROR, "failed to update MACAddress to %s", new_mac);
+
+exit:
+    amxd_trans_clean(&trans);
     return;
 }
 
@@ -117,7 +148,7 @@ static void netdev_link_get_initial_state(ethernet_info_t* ethernet, amxb_bus_ct
         if(rv != AMXB_STATUS_OK) {
             SAH_TRACEZ_ERROR(ME, "NetDev link[%s] not found", ethernet->netdev_intf);
         } else {
-            new_state = GETP_CHAR(GETI_ARG(GETI_ARG(&data, 0), 0), "State");
+            new_state = GETP_CHAR(&data, "0.0.State");
         }
     }
     if(new_state == NULL) {
@@ -132,6 +163,44 @@ exit:
     amxc_var_clean(&data);
 }
 
+static void netdev_link_get_initial_mac(ethernet_info_t* ethernet) {
+    int rv = AMXB_ERROR_UNKNOWN;
+    amxb_bus_ctx_t* ctx = ethernet_get_netdev_ctx();
+    amxc_string_t rel_path;
+    amxc_var_t data;
+    amxd_trans_t trans;
+    const char* mac_addr = NULL;
+
+    amxc_string_init(&rel_path, 0);
+    amxc_var_init(&data);
+    amxd_trans_init(&trans);
+
+    when_null_trace(ctx, exit, ERROR, "failed to find a bus context providing NetDev")
+
+    amxc_string_setf(&rel_path, "NetDev.Link.[Name==\"%s\"].LLAddress", ethernet->netdev_intf);
+    rv = amxb_get(ctx, amxc_string_get(&rel_path, 0), 0, &data, 1);
+    when_failed_trace(rv, exit, ERROR, "NetDev link[%s] not found", ethernet->netdev_intf)
+
+    mac_addr = GETP_CHAR(&data, "0.0.LLAddress");
+    when_str_empty(mac_addr, exit);
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", mac_addr);
+    when_failed_trace(amxd_trans_apply(&trans, ethernet_get_dm()), exit,
+                      ERROR, "failed to update MACAddress to %s", mac_addr);
+
+exit:
+    amxc_string_clean(&rel_path);
+    amxc_var_clean(&data);
+    amxd_trans_clean(&trans);
+    return;
+}
+
+/**
+ * @brief callback function for when a new Link is added to NetDev or
+ * the name of an existing link changes
+ */
 static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
                                       UNUSED const amxc_var_t* const data,
                                       void* const priv) {
@@ -141,7 +210,20 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
     ethernet = (ethernet_info_t*) priv;
 
     SAH_TRACEZ_INFO(ME, "%s interface was added to NetDev", ethernet->netdev_intf);
-    netdev_link_get_initial_state(ethernet, amxb_be_who_has("NetDev.Link."));
+    netdev_link_get_initial_state(ethernet, ethernet_get_netdev_ctx());
+
+    if(ethernet->type == ETHERNET_INTERFACE) {
+        netdev_link_get_initial_mac(ethernet);
+    } else if(ethernet->type == ETHERNET_LINK) {
+        char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object,
+                                               "MACAddress", NULL);
+        if((mac_addr == NULL) || (*mac_addr == 0)) {
+            get_mac_address(ethernet);
+        } else {
+            set_mac_address(ethernet, mac_addr);
+        }
+        free(mac_addr);
+    }
 
 exit:
     return;
@@ -205,7 +287,7 @@ void netdev_link_added_subscription_new(ethernet_info_t* ethernet) {
     when_null(ethernet, exit);
     when_null_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
-    ctx = amxb_be_who_has("NetDev.Link.");
+    ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
     // subscribes on 2 events because it is possible for netdev to add the interface with the
@@ -223,7 +305,7 @@ exit:
 }
 
 /**
- * @brief Create a new subscription on NetDev
+ * @brief Create a new subscription on NetDev that listens for changes to State
  * @param ethernet pointer to the ethernet info structure where to store the subscription
  */
 void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
@@ -235,7 +317,7 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
     when_null(ethernet, exit);
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
-    ctx = amxb_be_who_has("NetDev.Link.");
+    ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
     amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
@@ -248,6 +330,38 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
                           amxc_string_get(&expr, 0), _netdev_link_state_cb, ethernet);
     when_null_trace(ethernet->netdev_status_subscription, exit, WARNING, "failed to create subscription");
     netdev_link_get_initial_state(ethernet, ctx);
+
+exit:
+    amxc_string_clean(&expr);
+    return;
+}
+
+/**
+ * @brief Create a new subscription on NetDev that listens for changes to LLAddress
+ * @param ethernet pointer to the ethernet info structure where to store the subscription
+ */
+void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
+    amxb_bus_ctx_t* ctx = NULL;
+    amxc_string_t expr;
+
+    amxc_string_init(&expr, 0);
+
+    when_null(ethernet, exit);
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
+
+    ctx = ethernet_get_netdev_ctx();
+    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
+
+    amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
+                     "contains('parameters.LLAddress')", ethernet->netdev_intf);
+    if(ethernet->netdev_mac_subscription != NULL) {
+        amxb_subscription_delete(&(ethernet->netdev_mac_subscription));
+    }
+
+    amxb_subscription_new(&(ethernet->netdev_mac_subscription), ctx, "NetDev.Link.",
+                          amxc_string_get(&expr, 0), _mac_address_update_cb, ethernet);
+    when_null_trace(ethernet->netdev_mac_subscription, exit, WARNING, "failed to create subscription");
+    netdev_link_get_initial_mac(ethernet);
 
 exit:
     amxc_string_clean(&expr);
@@ -318,6 +432,7 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
     free((*ethernet)->netdev_intf);
     amxb_subscription_delete(&(*ethernet)->netdev_status_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_new_link_subscription);
+    amxb_subscription_delete(&(*ethernet)->netdev_mac_subscription);
     free(*ethernet);
     *ethernet = NULL;
 

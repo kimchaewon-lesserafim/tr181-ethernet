@@ -22,6 +22,7 @@ $(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
 $(OBJDIR)/%.o: $(MOCK_SRCDIR)/%.c | $(OBJDIR)/
 	$(CC) $(CFLAGS) -fprofile-arcs -ftest-coverage -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
+	gcc -shared -Wl,--wrap=ioctl
 
 $(OBJDIR)/:
 	mkdir -p $@

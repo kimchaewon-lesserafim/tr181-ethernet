@@ -59,6 +59,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdio.h>
+#include <stdlib.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -67,6 +69,7 @@
 #include "ethernet_utils.h"
 #include "ethernet_soc_utils.h"
 #include "ethernet_events.h"
+#include "ethernet_mac.h"
 
 #define ME "events"
 
@@ -110,8 +113,11 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
 
     interface_obj->priv = ethernet;
     ethernet->object = interface_obj;
+    ethernet->type = ETHERNET_INTERFACE;
+
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
+    netdev_link_mac_address_subscription_new(ethernet);
 
 exit:
     return;
@@ -126,6 +132,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     amxd_object_t* link_templ_obj = amxd_dm_signal_get_object(dm, data);
     amxd_object_t* link_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
+    const char* mac_addr = GETP_CHAR(data, "parameters.MACAddress");
 
     when_null_trace(link_templ_obj, exit, ERROR, "Could not get template object");
     link_obj = amxd_object_get_instance(link_templ_obj, NULL, GET_UINT32(data, "index"));
@@ -138,8 +145,16 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
 
     link_obj->priv = ethernet;
     ethernet->object = link_obj;
+    ethernet->type = ETHERNET_LINK;
+
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
+
+    if((mac_addr == NULL) || (*mac_addr == 0)) {
+        get_mac_address(ethernet);
+    } else {
+        set_mac_address(ethernet, mac_addr);
+    }
 
 exit:
     return;
@@ -164,6 +179,7 @@ void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
 
     vlanterm_obj->priv = ethernet;
     ethernet->object = vlanterm_obj;
+    ethernet->type = ETHERNET_VLANTERMINATION;
 
     netdev_link_added_subscription_new(ethernet);
 
@@ -210,7 +226,7 @@ void _ethernet_llayer_changed(UNUSED const char* const sig_name,
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
-    bool enabled = amxd_object_get_bool(object, "Enable", NULL);
+    bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
 
     SAH_TRACEZ_INFO(ME, "LowerLayer changed from \"%s\" to \"%s\"",
                     GETP_CHAR(data, "parameters.LowerLayers.from"),
@@ -236,7 +252,7 @@ void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
-    bool enabled = amxd_object_get_bool(object, "Enable", NULL);
+    bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
 
     SAH_TRACEZ_INFO(ME, "VLANID changed from \"%d\" to \"%d\"",
                     GETP_UINT32(data, "parameters.VLANID.from"),
@@ -267,4 +283,22 @@ void _ethernet_link_deleted(UNUSED const char* const sig_name,
     amxd_object_for_all(link_templ_obj, amxc_string_get(&spath, 0), _ethernet_vlanterm_disable_cb, NULL);
 
     amxc_string_clean(&spath);
+}
+
+void _ethernet_link_mac_changed(UNUSED const char* const sig_name,
+                                const amxc_var_t* const data,
+                                UNUSED void* const priv) {
+    amxd_dm_t* dm = ethernet_get_dm();
+    ethernet_info_t* ethernet = NULL;
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    char* mac_addr = amxd_object_get_value(cstring_t, object, "MACAddress", NULL);
+
+    when_null_trace(object, exit, ERROR, "could not get object");
+    when_null_trace(object->priv, exit, ERROR, "object has no private data");
+    ethernet = (ethernet_info_t*) object->priv;
+    set_mac_address(ethernet, mac_addr);
+
+exit:
+    free(mac_addr);
+    return;
 }

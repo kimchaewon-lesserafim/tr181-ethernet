@@ -97,22 +97,32 @@ extern "C"
 // Define the name of the module to be used when the controllers fail to load
 #define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"
 
+typedef enum _ethernet_instance_type {
+    ETHERNET_INTERFACE,
+    ETHERNET_LINK,
+    ETHERNET_VLANTERMINATION,
+} ethernet_instance_type_t;
+
 typedef struct _ethernet_app {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    amxb_bus_ctx_t* netdev_ctx;
     bool vlan_mods_are_loaded;
 } ethernet_app_t;
 
 typedef struct _ethernet_info {
     amxd_object_t* object;                              // pointer to object this structure belongs to
+    ethernet_instance_type_t type;                      // type of ethernet instance this info struc belongs to
     char* netdev_intf;                                  // netdev interface name
     amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of status updates in NetDev
     amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of new matching links, added in NetDev
+    amxb_subscription_t* netdev_mac_subscription;       // subscription to be informed of LLaddress updates in NetDev
     amxc_ts_t last_change;                              // timestamp structure for time of last status change
 } ethernet_info_t;
 
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void);
+amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void);
 bool PRIVATE ethernet_vlan_mods_are_loaded(void);
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 

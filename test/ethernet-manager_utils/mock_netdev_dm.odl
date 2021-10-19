@@ -3,6 +3,7 @@ object NetDev {
         string Name;
         string State="unknown";
         int32 Index;
+        string LLAddress;
     }
 }
 

@@ -1,14 +1,35 @@
 include ../makefile.inc
 
-doc:
-	mkdir -p ../output/xml/
-	mkdir -p ../output/html/
-	amxo-cg -Gxml,../output/xml ../odl/ethernet-manager.odl
-	amxo-xml-to -x html -o output-dir=../output/html/ -o title="Ethernet TR181 Data Model" -o version=$(VERSION) -o sub-titel="Ethernet" ../output/xml/*.xml
+DOC_DIR=../output/doc/
+DOC_TITLE="TR181 Ethernet Manager Data Model"
+DOC_SUB_TITLE="Ethernet"
+
+doc: xml html confluence
+
+xml:
+	mkdir -p $(DOC_DIR)/xml
+	amxo-cg -Gxml,$(DOC_DIR)/xml ../odl/ethernet-manager.odl
+
+html: xml
+	mkdir -p $(DOC_DIR)/html
+	amxo-xml-to -x html \
+				-o output-dir=$(DOC_DIR)/html/ \
+				-o title=$(DOC_TITLE) \
+				-o version=$(VERSION) \
+				-o sub-titel=$(DOC_SUB_TITLE) \
+				$(DOC_DIR)/xml/*.xml
+
+confluence: xml
+	mkdir -p $(DOC_DIR)/confluence
+	amxo-xml-to -x confluence \
+				-o output-dir=$(DOC_DIR)/confluence \
+				-o title=$(DOC_TITLE) \
+				-o version=$(VERSION) \
+				-o sub-title=$(DOC_SUB_TITLE) \
+				$(DOC_DIR)/xml/*.xml
+
 
 clean:
-	rm -rf ../output/html/
-	rm -rf ../output/xml/
+	rm -rf $(DOC_DIR)
 
-.PHONY: doc clean
-
+.PHONY: xml html confluence doc clean

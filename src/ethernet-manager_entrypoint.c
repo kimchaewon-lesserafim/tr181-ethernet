@@ -64,6 +64,7 @@
 #include <debug/sahtrace_macros.h>
 
 #include "ethernet.h"
+#include "ethernet_mac.h"
 
 #define ME "ethernet"
 
@@ -119,6 +120,14 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     ethernet.dm = dm;
     ethernet.parser = parser;
+    ethernet.netdev_ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ethernet.netdev_ctx, exit, ERROR, "failed to get bus context for NetDev");
+
+    rv = dm_mngr_load_controllers();
+    when_failed(rv, exit);
+
+    rv = mac_fd_init();
+    when_failed(rv, exit);
 
     // Defaults or saved odl will be loaded here instead of in ethetnet-manager.odl
     // This makes sure that the events for the defaults are only called when the plugin is started
@@ -126,9 +135,6 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     rv = amxo_parser_parse_string(parser, "include '${odl.dm-interface-defaults}';", amxd_dm_get_root(dm));
     when_failed(rv, exit);
     rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
-    when_failed(rv, exit);
-
-    rv = dm_mngr_load_controllers();
 
 exit:
     return rv;
@@ -137,8 +143,10 @@ exit:
 static int ethernet_clean(void) {
     ethernet.dm = NULL;
     ethernet.parser = NULL;
+    ethernet.netdev_ctx = NULL;
 
     amxm_close_all();
+    mac_fd_clean();
 
     SAH_TRACEZ_INFO(ME, "Ethernet manager stop");
 
@@ -147,6 +155,10 @@ static int ethernet_clean(void) {
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void) {
     return ethernet.dm;
+}
+
+amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void) {
+    return ethernet.netdev_ctx;
 }
 
 bool PRIVATE ethernet_vlan_mods_are_loaded(void) {

@@ -99,7 +99,6 @@ static void handle_events(void) {
 
 int test_dm_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
-    //amxm_shared_object_t* so = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
@@ -140,11 +139,45 @@ int test_dm_teardown(UNUSED void** state) {
     return 0;
 }
 
+void test_allowed_controllers(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "VLANController", "A not allowed value");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "VLANController", "");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "VLANController", "mod-vlan-dummy");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
 void test_interface_create(UNUSED void** state) {
     amxd_trans_t trans;
 
     amxd_trans_init(&trans);
-
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_add_inst(&trans, 0, "ETH5");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
+    amxd_trans_set_value(cstring_t, &trans, "Name", "eth5");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 }
@@ -163,6 +196,7 @@ void test_link_create(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "LAN");
     amxd_trans_set_value(cstring_t, &trans, "Name", "br-lan");
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1.");
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", "12:34:56:78:9A:BC");
     amxd_trans_set_value(bool, &trans, "Enable", true);
 
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
@@ -389,4 +423,5 @@ void test_link_delete(UNUSED void** state) {
 void test_wrong_reasons(UNUSED void** state) {
     assert_int_equal(_lastchange_on_read(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
     assert_int_equal(_ethernet_instance_removed(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
+    assert_int_equal(_ethernet_vlanterm_removed(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
 }

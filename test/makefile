@@ -8,8 +8,8 @@ COVERREPORT = report
 run: $(OBJDIR)/
 	@for dir in $(MODDIRS); do make -C $$dir || exit -1; done
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
-	@rm -rf $(OBJDIR)/test_* $(OBJDIR)/dummy* $(OBJDIR)/common*
-	#@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
+	@rm -rf $(OBJDIR)/test* $(OBJDIR)/dummy* $(OBJDIR)/common* $(OBJDIR)/mock*
+	@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
 
 clean:
 	rm -rf $(OBJDIR)

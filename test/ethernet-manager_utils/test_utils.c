@@ -78,14 +78,19 @@
 
 #include <amxo/amxo.h>
 
+#include <linux/sockios.h>
+
 #include "../common/mock.h"
 #include "../common/common_functions.h"
+#include "../common/mock_ioctl.h"
 
 #include "ethernet.h"
 #include "ethernet_utils.h"
+#include "ethernet_mac.h"
 
 
 #include "test_utils.h"
+
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
@@ -321,4 +326,133 @@ void test_netdev_link_added_subscription(UNUSED void** state) {
     assert_string_equal(status, "Up");
     free(status);
 
+}
+
+void test_netdev_mac_subscription(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* obj = NULL;
+
+    // Adds a link interface so coverage for _netdev_new_link_added_cb
+    // will be improved
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Link.");
+    amxd_trans_add_inst(&trans, 0, "ETH0");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(obj);
+    char* mac = amxd_object_get_value(cstring_t, obj, "MACAddress", NULL);
+    assert_non_null(mac);
+    assert_string_equal(mac, "");
+    free(mac);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.");
+    amxd_trans_add_inst(&trans, 0, NULL);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
+    amxd_trans_set_value(cstring_t, &trans, "LLAddress", "12:34:56:78:9A:BC");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    mac = amxd_object_get_value(cstring_t, obj, "MACAddress", NULL);
+    assert_non_null(mac);
+    assert_string_equal(mac, "12:34:56:78:9A:BC");
+    free(mac);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.[Name == 'eth0']");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "LLAddress", "CB:A9:87:65:43:21");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    mac = amxd_object_get_value(cstring_t, obj, "MACAddress", NULL);
+    assert_non_null(mac);
+    assert_string_equal(mac, "CB:A9:87:65:43:21");
+    free(mac);
+}
+
+void test_mac_address_error_cases(UNUSED void** state) {
+    ethernet_info_t* ethernet = NULL;
+    ethernet_info_new(&ethernet, "eth0");
+    char* status = NULL;
+
+    amxd_object_t* obj = amxd_dm_findf(&dm, "Ethernet.Link.ETH0.");
+    assert_non_null(obj);
+    ethernet->object = obj;
+
+    // Status should go to Error if failed to get mac address before set
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_not_equal(status, "Error");
+    free(status);
+
+    ioctl_should_fail_on(SIOCGIFHWADDR);
+    set_mac_address(ethernet, "12:34:56:78:9A:BC");
+
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_equal(status, "Error");
+    free(status);
+    dm_ethernet_update_status(ethernet, STATUS_DOWN);
+
+    // make flag get/set fail for coverage
+    ioctl_should_fail_on(SIOCGIFFLAGS);
+    set_mac_address(ethernet, "12:34:56:78:9A:BC");
+
+    ioctl_should_fail_on(SIOCSIFFLAGS);
+    set_mac_address(ethernet, "12:34:56:78:9A:BC");
+
+    // Status should go to Error if failed to set mac address
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_not_equal(status, "Error");
+    free(status);
+
+    ioctl_should_fail_on(SIOCSIFHWADDR);
+    set_mac_address(ethernet, "12:34:56:78:9A:BC");
+
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_equal(status, "Error");
+    free(status);
+    dm_ethernet_update_status(ethernet, STATUS_DOWN);
+
+    // Status should go to Error if the interface trying to set is not an ethernet interface
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_not_equal(status, "Error");
+    free(status);
+
+    ioctl_should_fail_on(NO_ARPHRD_ETHER);
+    set_mac_address(ethernet, "12:34:56:78:9A:BC");
+
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_equal(status, "Error");
+    free(status);
+    dm_ethernet_update_status(ethernet, STATUS_DOWN);
+
+    // Status should go to Error if failed to get mac address
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_not_equal(status, "Error");
+    free(status);
+
+    ioctl_should_fail_on(SIOCGIFHWADDR);
+    get_mac_address(ethernet);
+
+    status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_non_null(status);
+    assert_string_equal(status, "Error");
+    free(status);
+    dm_ethernet_update_status(ethernet, STATUS_DOWN);
+
+    ethernet_info_clean(&ethernet);
 }

@@ -66,6 +66,7 @@
 int test_dm_setup(void** state);
 int test_dm_teardown(void** state);
 
+void test_allowed_controllers(void** state);
 void test_interface_create(void** state);
 void test_link_create(void** state);
 void test_vlanterm_create(void** state);

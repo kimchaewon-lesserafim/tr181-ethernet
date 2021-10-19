@@ -81,7 +81,7 @@
             * @version 1.0
             */
             %persistent string LowerLayers {
-                on action validate call check_maximum_length 64;
+                on action validate call check_maximum_length 1024;
             }
 
             /**
@@ -90,7 +90,7 @@
             *
             * @version 1.0
             */
-            %read-only string MACAddress {
+            %persistent string MACAddress {
                 on action validate call is_valid_macaddr;
             }
 

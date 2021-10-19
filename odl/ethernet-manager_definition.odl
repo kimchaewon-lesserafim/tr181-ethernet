@@ -44,6 +44,8 @@ include "ethernet-manager_vlantermination.odl";
         filter 'path == "Ethernet.Link."';
     on event "dm:instance-removed" call ethernet_link_deleted
         filter 'path matches "Ethernet\.Link\.$"';
+    on event "dm:object-changed" call ethernet_link_mac_changed
+        filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.MACAddress")';
 
     // VLANTermination events
     on event "dm:instance-added" call ethernet_vlanterm_added

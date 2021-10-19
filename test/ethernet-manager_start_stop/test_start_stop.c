@@ -77,14 +77,18 @@
 #include <amxo/amxo.h>
 
 #include "../common/common_functions.h"
+#include "../common/mock.h"
 
 #include "ethernet.h"
 #include "test_start_stop.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
+static amxb_bus_ctx_t* bus_ctx = NULL;
+
 static const char* odl_config = "../common/mock.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
+static const char* odl_mock_netdev = "mock_netdev_dm.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -97,11 +101,20 @@ int test_setup(UNUSED void** state) {
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
 
+    test_register_dummy_be();
+
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
     resolver_add_all_functions(&parser);
 
+    // Create dummy/fake bus connections
+    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
+    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
+    // Register data model
+    amxb_register(bus_ctx, &dm);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
@@ -111,8 +124,11 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    amxo_resolver_import_close_all();
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
+
+    test_unregister_dummy_be();
 
     return 0;
 }
