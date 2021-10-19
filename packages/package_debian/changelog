@@ -1,3 +1,9 @@
+ethernet-manager (1.3.0) unstable; urgency=medium
+
+  * Fill in Device.Ethernet.Link.{i}. part
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Oct 2021 06:32:33 +0000
+
 ethernet-manager (1.2.0) unstable; urgency=medium
 
   * Create support for VLANTerminations
