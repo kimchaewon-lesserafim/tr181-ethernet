@@ -62,6 +62,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #include <sys/socket.h>
 #include <net/if.h>
@@ -87,7 +88,7 @@ static bool intf_is_ethernet(struct ifreq ifr) {
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
 
     if(ioctl(ioctlfd, SIOCGIFHWADDR, &ifr) < 0) {
-        SAH_TRACEZ_ERROR(ME, "%m, failed to get mac address for interface %s", ifr.ifr_name);
+        SAH_TRACEZ_ERROR(ME, "%s, failed to get mac address for interface %s", strerror(errno), ifr.ifr_name);
         goto exit;
     }
 
@@ -109,7 +110,7 @@ static bool ioctl_intf_enable(struct ifreq ifr, bool enable) {
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
 
     if(ioctl(ioctlfd, SIOCGIFFLAGS, &ifr) == -1) {
-        SAH_TRACEZ_ERROR(ME, "Get flags failed for %s: %m", ifr.ifr_name);
+        SAH_TRACEZ_ERROR(ME, "Get flags failed for %s: %s", ifr.ifr_name, strerror(errno));
         goto exit;
     }
     if((ifr.ifr_flags &= IFF_UP) != 0) {
@@ -123,7 +124,7 @@ static bool ioctl_intf_enable(struct ifreq ifr, bool enable) {
     }
 
     if(ioctl(ioctlfd, SIOCSIFFLAGS, &ifr) == -1) {
-        SAH_TRACEZ_ERROR(ME, "Set flags failed for %s: %m", ifr.ifr_name);
+        SAH_TRACEZ_ERROR(ME, "Set flags failed for %s: %s", ifr.ifr_name, strerror(errno));
         goto exit;
     }
 
@@ -151,11 +152,15 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     struct ifreq ifr;
     int rv = -1;
     bool was_enabled = false;
+    char* llayers = NULL;
 
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
     when_null(ethernet, exit);
     when_str_empty(ethernet->netdev_intf, exit);
     when_str_empty(mac_addr, exit);
+
+    llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
+    when_str_empty_status(llayers, exit, rv = 0);
 
     strncpy(ifr.ifr_name, ethernet->netdev_intf, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
@@ -169,7 +174,7 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     ifr.ifr_hwaddr.sa_family = ARPHRD_ETHER;
     was_enabled = ioctl_intf_enable(ifr, false);
     if(ioctl(ioctlfd, SIOCSIFHWADDR, &ifr) < 0) {
-        SAH_TRACEZ_ERROR(ME, "%m, failed to set mac address %s for interface %s", mac_addr, ifr.ifr_name);
+        SAH_TRACEZ_ERROR(ME, "%s, failed to set mac address %s for interface %s", strerror(errno), mac_addr, ifr.ifr_name);
         goto exit;
     }
 
@@ -183,6 +188,7 @@ exit:
     if(rv != 0) {
         dm_ethernet_update_status(ethernet, STATUS_ERROR);
     }
+    free(llayers);
     return rv;
 }
 
@@ -195,9 +201,12 @@ int get_mac_address(ethernet_info_t* ethernet) {
 
     amxd_trans_init(&trans);
     amxc_string_init(&mac_addr, 0);
-    sscanf("00:00:00:00:00:00", "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &ifr.ifr_hwaddr.sa_data[0],
-           &ifr.ifr_hwaddr.sa_data[1], &ifr.ifr_hwaddr.sa_data[2], &ifr.ifr_hwaddr.sa_data[3],
-           &ifr.ifr_hwaddr.sa_data[4], &ifr.ifr_hwaddr.sa_data[5]);
+    rv = sscanf("00:00:00:00:00:00", "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &ifr.ifr_hwaddr.sa_data[0],
+                &ifr.ifr_hwaddr.sa_data[1], &ifr.ifr_hwaddr.sa_data[2], &ifr.ifr_hwaddr.sa_data[3],
+                &ifr.ifr_hwaddr.sa_data[4], &ifr.ifr_hwaddr.sa_data[5]);
+    if(rv != 6) {
+        SAH_TRACEZ_WARNING(ME, "failed to initialize sa_data");
+    }
 
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
     when_null(ethernet, exit);
@@ -207,7 +216,7 @@ int get_mac_address(ethernet_info_t* ethernet) {
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
 
     if(ioctl(ioctlfd, SIOCGIFHWADDR, &ifr) < 0) {
-        SAH_TRACEZ_ERROR(ME, "%m, failed to get mac address for interface %s", ifr.ifr_name);
+        SAH_TRACEZ_ERROR(ME, "%s, failed to get mac address for interface %s", strerror(errno), ifr.ifr_name);
         dm_ethernet_update_status(ethernet, STATUS_ERROR);
         goto exit;
     }

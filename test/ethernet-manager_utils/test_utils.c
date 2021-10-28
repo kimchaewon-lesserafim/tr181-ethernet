@@ -338,6 +338,7 @@ void test_netdev_mac_subscription(UNUSED void** state) {
     amxd_trans_select_pathf(&trans, "Ethernet.Link.");
     amxd_trans_add_inst(&trans, 0, "ETH0");
     amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interfaces");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -391,6 +392,11 @@ void test_mac_address_error_cases(UNUSED void** state) {
     status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
     assert_non_null(status);
     assert_string_not_equal(status, "Error");
+    free(status);
+
+    status = amxd_object_get_value(cstring_t, obj, "LowerLayers", NULL);
+    assert_non_null(status);
+    assert_string_not_equal(status, "");
     free(status);
 
     ioctl_should_fail_on(SIOCGIFHWADDR);

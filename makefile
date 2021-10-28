@@ -61,6 +61,18 @@ changelog:
 doc:
 	$(MAKE) -C doc doc
 
+	$(eval ODLFILES += odl/$(COMPONENT).odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_interface.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_link.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_vlantermination.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces.odl)
+
+	mkdir -p output/xml
+	mkdir -p output/html
+	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
+	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
+
 test:
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage

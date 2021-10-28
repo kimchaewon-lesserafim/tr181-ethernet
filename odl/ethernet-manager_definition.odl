@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl";
+        %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
 
         /**
         * Configures the module that should be used to apply this Ethernet configuration 
