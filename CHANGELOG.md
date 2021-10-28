@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.0 - 2021-10-28(07:18:29 +0000)
+
+### New
+
+- Add mod_vlan_uci as an optional VLANController
+
 ## Release v1.3.0 - 2021-10-19(06:32:33 +0000)
 
 ### New
