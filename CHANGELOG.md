@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.0 - 2021-11-15(16:18:27 +0000)
+
+### New
+
+- Use mod_netmodel to populate NetModel with the Ethernet instances
+
 ## Release v1.4.0 - 2021-10-28(07:18:29 +0000)
 
 ### New

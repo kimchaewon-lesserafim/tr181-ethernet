@@ -1,3 +1,9 @@
+ethernet-manager (1.5.0) unstable; urgency=medium
+
+  * Use mod_netmodel to populate NetModel with the Ethernet instances
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 15 Nov 2021 16:18:27 +0000
+
 ethernet-manager (1.4.0) unstable; urgency=medium
 
   * Add mod_vlan_uci as an optional VLANController
