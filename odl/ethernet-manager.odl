@@ -1,5 +1,6 @@
 %config {
     name = "ethernet-manager";
+    mod_name = "mod_nm";
     import-dbg = true;
     dm-eventing-enabled = true;
 
@@ -25,24 +26,49 @@
         level = 200
     };
 
+    trace-zones = {
+        ethernet = 200, actions = 200, events = 200, utils = 200, nm_populate = 200
+    };
+
     ethernet-manager = {
         mod-dir = "/usr/lib/amx/${name}/modules",
         external-mod-dir = "/usr/lib/amx/modules"
     };
 
-    trace-zones = {
-        ethernet = 200, actions = 200, events = 200, utils = 200
+    NetModel = "nm_intfs,nm_links,nm_vlan";
+    //section for Ethernet Interfaces
+    nm_intfs = {
+        InstancePath = "Ethernet.Interface.",
+        Tags = "eth_intf",
+        Prefix = "ethIntf-"
     };
+
+    //section for Ethernet Links
+    nm_links = {
+        InstancePath = "Ethernet.Link.",
+        Tags = "eth_link",
+        Prefix = "ethLink-"
+    };
+
+    //section for Ethernet VLANTermination
+    nm_vlan = {
+        InstancePath = "Ethernet.VLANTermination.",
+        Tags = "vlan",
+        Prefix = "vlan-"
+    };
+
 }
 
 requires "NetDev.";
 import "mod-dmstats.so";
 import "mod-dmext.so";
+import "mod-netmodel.so" as "${mod_name}";
 import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
 
 %define {
+    entry-point mod_nm.mod_netmodel_main;
     entry-point ethernet-manager.ethernet_manager_main;
 }
