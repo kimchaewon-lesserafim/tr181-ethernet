@@ -17,6 +17,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
 endef
