@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.1 - 2021-11-23(08:18:31 +0000)
+
+### Other
+
+- [ACL] The EthernetManager must have default ACLS files configured
+
 ## Release v1.5.0 - 2021-11-15(16:18:27 +0000)
 
 ### New

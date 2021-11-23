@@ -1,3 +1,9 @@
+ethernet-manager (1.5.1) unstable; urgency=medium
+
+  * [ACL] The EthernetManager must have default ACLS files configured
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Nov 2021 08:18:32 +0000
+
 ethernet-manager (1.5.0) unstable; urgency=medium
 
   * Use mod_netmodel to populate NetModel with the Ethernet instances
