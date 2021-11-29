@@ -11,5 +11,9 @@
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
         }
+        instance add ("GUEST", Name = "br-guest") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.Bridging.Bridge.2.Port.1.";
+        }
     }
 }
