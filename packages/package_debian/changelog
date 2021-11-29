@@ -1,3 +1,9 @@
+ethernet-manager (1.5.2) unstable; urgency=medium
+
+  * Apply correct default configuration for a guest network
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 29 Nov 2021 09:00:25 +0000
+
 ethernet-manager (1.5.1) unstable; urgency=medium
 
   * [ACL] The EthernetManager must have default ACLS files configured

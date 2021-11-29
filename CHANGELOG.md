@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.2 - 2021-11-29(09:00:24 +0000)
+
+### Fixes
+
+- Apply correct default configuration for a guest network
+
 ## Release v1.5.1 - 2021-11-23(08:18:31 +0000)
 
 ### Other
