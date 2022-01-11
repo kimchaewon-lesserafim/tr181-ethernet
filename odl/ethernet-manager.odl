@@ -39,7 +39,7 @@
     //section for Ethernet Interfaces
     nm_intfs = {
         InstancePath = "Ethernet.Interface.",
-        Tags = "eth_intf",
+        Tags = "eth_intf netdev",
         Prefix = "ethIntf-"
     };
 
@@ -53,7 +53,7 @@
     //section for Ethernet VLANTermination
     nm_vlan = {
         InstancePath = "Ethernet.VLANTermination.",
-        Tags = "vlan",
+        Tags = "vlan netdev",
         Prefix = "vlan-"
     };
 
