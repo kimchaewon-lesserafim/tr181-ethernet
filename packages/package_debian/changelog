@@ -1,3 +1,9 @@
+ethernet-manager (1.5.3) unstable; urgency=medium
+
+  * create mib_ethernet
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 11 Jan 2022 08:31:07 +0000
+
 ethernet-manager (1.5.2) unstable; urgency=medium
 
   * Apply correct default configuration for a guest network

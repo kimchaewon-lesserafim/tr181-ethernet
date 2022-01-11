@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.3 - 2022-01-11(08:31:07 +0000)
+
+### Changes
+
+- create mib_ethernet
+
 ## Release v1.5.2 - 2021-11-29(09:00:24 +0000)
 
 ### Fixes
