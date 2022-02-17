@@ -61,6 +61,7 @@
 ****************************************************************************/
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -134,6 +135,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
     const char* mac_addr = GETP_CHAR(data, "parameters.MACAddress");
 
+    when_str_empty_trace(intf_name, exit, ERROR, "Link Name not set");
     when_null_trace(link_templ_obj, exit, ERROR, "Could not get template object");
     link_obj = amxd_object_get_instance(link_templ_obj, NULL, GET_UINT32(data, "index"));
     when_null_trace(link_obj, exit, ERROR, "Could not get the added instance");
@@ -145,7 +147,11 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
 
     link_obj->priv = ethernet;
     ethernet->object = link_obj;
-    ethernet->type = ETHERNET_LINK;
+    if(strcmp(intf_name, "lo") == 0) {
+        ethernet->type = ETHERNET_LOOPBACK;
+    } else {
+        ethernet->type = ETHERNET_LINK;
+    }
 
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);

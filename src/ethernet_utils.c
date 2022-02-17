@@ -243,6 +243,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
     amxd_trans_init(&trans);
 
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
     when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
     when_str_empty(status, exit);
 
@@ -260,6 +261,11 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
         new_status = "Error";
     } else {
         new_status = "Unknown";
+        // Linux Kernel reports the loopback state as unkown when it is UP
+        // We remap it to Up so the Status is correct in the Ethernet manager
+        if(ethernet->type == ETHERNET_LOOPBACK) {
+            new_status = "Up";
+        }
     }
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
