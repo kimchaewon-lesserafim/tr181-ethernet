@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.4 - 2022-02-17(07:37:59 +0000)
+
+### Fixes
+
+- Loopback status unkown when link is up
+
 ## Release v1.5.3 - 2022-01-11(08:31:07 +0000)
 
 ### Changes

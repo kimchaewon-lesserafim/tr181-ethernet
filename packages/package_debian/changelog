@@ -1,3 +1,9 @@
+ethernet-manager (1.5.4) unstable; urgency=medium
+
+  * Loopback status unkown when link is up
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Feb 2022 07:37:59 +0000
+
 ethernet-manager (1.5.3) unstable; urgency=medium
 
   * create mib_ethernet
