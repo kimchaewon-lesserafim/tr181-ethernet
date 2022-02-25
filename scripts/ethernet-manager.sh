@@ -1,5 +1,5 @@
 #!/bin/sh
-
+ulimit -c unlimited
 name="ethernet-manager"
 
 case $1 in
