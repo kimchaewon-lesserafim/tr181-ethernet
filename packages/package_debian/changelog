@@ -1,3 +1,9 @@
+ethernet-manager (1.5.5) unstable; urgency=medium
+
+  * Enable core dumps by default
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 25 Feb 2022 11:09:50 +0000
+
 ethernet-manager (1.5.4) unstable; urgency=medium
 
   * Loopback status unkown when link is up
