@@ -1,3 +1,9 @@
+ethernet-manager (1.5.6) unstable; urgency=medium
+
+  * [TR181-ethernet] Apply proper default values
+
+ -- SAH bot <sahbot@softathome.com>  Sun, 27 Feb 2022 07:53:21 +0000
+
 ethernet-manager (1.5.5) unstable; urgency=medium
 
   * Enable core dumps by default

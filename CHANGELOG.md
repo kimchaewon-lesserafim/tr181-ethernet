@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.6 - 2022-02-27(07:53:20 +0000)
+
+### Other
+
+- [TR181-ethernet] Apply proper default values
+
 ## Release v1.5.5 - 2022-02-25(11:09:50 +0000)
 
 ### Other
