@@ -1,3 +1,9 @@
+ethernet-manager (1.6.0) unstable; urgency=medium
+
+  * [CONFIG] add lcm interface to config
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 03 Mar 2022 14:30:13 +0000
+
 ethernet-manager (1.5.6) unstable; urgency=medium
 
   * [TR181-ethernet] Apply proper default values
