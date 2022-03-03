@@ -15,5 +15,9 @@
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.2.Port.1.";
         }
+        instance add ("bridge_lcm", Name = "br-lcm") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.Bridging.Bridge.3.Port.1.";
+        }
     }
 }
