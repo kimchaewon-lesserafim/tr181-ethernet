@@ -101,7 +101,6 @@ typedef enum _ethernet_instance_type {
     ETHERNET_INTERFACE,
     ETHERNET_LINK,
     ETHERNET_VLANTERMINATION,
-    ETHERNET_LOOPBACK,
 } ethernet_instance_type_t;
 
 typedef struct _ethernet_app {

@@ -147,11 +147,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
 
     link_obj->priv = ethernet;
     ethernet->object = link_obj;
-    if(strcmp(intf_name, "lo") == 0) {
-        ethernet->type = ETHERNET_LOOPBACK;
-    } else {
-        ethernet->type = ETHERNET_LINK;
-    }
+    ethernet->type = ETHERNET_LINK;
 
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
