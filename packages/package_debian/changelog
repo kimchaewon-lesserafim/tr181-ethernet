@@ -1,3 +1,9 @@
+ethernet-manager (1.6.1) unstable; urgency=medium
+
+  * Let NetDev report the lo interface status as up when it is unknown
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 10:43:54 +0000
+
 ethernet-manager (1.6.0) unstable; urgency=medium
 
   * [CONFIG] add lcm interface to config

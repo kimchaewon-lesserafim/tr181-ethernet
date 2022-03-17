@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.1 - 2022-03-17(10:43:53 +0000)
+
+### Changes
+
+- Let NetDev report the lo interface status as up when it is unknown
+
 ## Release v1.6.0 - 2022-03-03(14:30:13 +0000)
 
 ### New
