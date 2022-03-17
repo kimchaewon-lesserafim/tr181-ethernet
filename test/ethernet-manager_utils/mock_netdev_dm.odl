@@ -1,5 +1,6 @@
 object NetDev {
     object Link[] {
+        %unique %key string Alias;
         string Name;
         string State="unknown";
         int32 Index;
@@ -9,7 +10,7 @@ object NetDev {
 
 %populate {
     object NetDev.Link {
-        instance add(1) {
+        instance add("vlan1") {
             parameter Name="vlan1";
             parameter State="down";
             parameter Index=1;

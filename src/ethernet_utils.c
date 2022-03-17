@@ -291,11 +291,9 @@ void netdev_link_added_subscription_new(ethernet_info_t* ethernet) {
     ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    // subscribes on 2 events because it is possible for netdev to add the interface with the
-    // default name before it is renamed. The rename is a different event so would go unnoticed.
-    amxc_string_setf(&expr, "(notification in ['dm:instance-added'] && parameters.Name == '%s')" \
-                     "|| (notification in ['dm:object-changed'] && parameters.Name.to == '%s')",
-                     ethernet->netdev_intf, ethernet->netdev_intf);
+    amxc_string_setf(&expr, "notification == 'dm:instance-added' && path == 'NetDev.Link.' " \
+                     "&& parameters.Alias == '%s'", ethernet->netdev_intf);
+
     amxb_subscription_new(&(ethernet->netdev_new_link_subscription), ctx, "NetDev.Link.",
                           amxc_string_get(&expr, 0), _netdev_new_link_added_cb, ethernet);
     when_null_trace(ethernet->netdev_new_link_subscription, exit, WARNING, "failed to create subscription");
@@ -321,7 +319,7 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
     ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
+    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
                      "contains('parameters.State')", ethernet->netdev_intf);
     if(ethernet->netdev_status_subscription != NULL) {
         amxb_subscription_delete(&(ethernet->netdev_status_subscription));
@@ -353,7 +351,7 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
     ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
+    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
                      "contains('parameters.LLAddress')", ethernet->netdev_intf);
     if(ethernet->netdev_mac_subscription != NULL) {
         amxb_subscription_delete(&(ethernet->netdev_mac_subscription));

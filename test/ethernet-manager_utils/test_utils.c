@@ -294,7 +294,7 @@ void test_netdev_link_added_subscription(UNUSED void** state) {
     // Add the link to NetDev
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "NetDev.Link.");
-    amxd_trans_add_inst(&trans, 0, "VLAN10");
+    amxd_trans_add_inst(&trans, 0, "vlan10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(cstring_t, &trans, "State", "up");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
@@ -311,17 +311,17 @@ void test_netdev_link_added_subscription(UNUSED void** state) {
     assert_string_equal(status, "Error");
     free(status);
 
-    // Change the NetDev Name
+    // Add the second link to NetDev
     amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "NetDev.Link.VLAN10");
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.");
+    amxd_trans_add_inst(&trans, 0, "vlan20");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
     amxd_trans_set_value(cstring_t, &trans, "State", "up");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 
-    // After renaming the link, the Status should be updated
+    // After adding the second link, the Status should be updated
     status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
     assert_string_equal(status, "Up");
     free(status);
@@ -352,7 +352,7 @@ void test_netdev_mac_subscription(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "NetDev.Link.");
-    amxd_trans_add_inst(&trans, 0, NULL);
+    amxd_trans_add_inst(&trans, 0, "eth0");
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
     amxd_trans_set_value(cstring_t, &trans, "LLAddress", "12:34:56:78:9A:BC");
