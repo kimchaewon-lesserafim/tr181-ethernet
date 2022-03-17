@@ -1,3 +1,9 @@
+ethernet-manager (1.6.2) unstable; urgency=medium
+
+  * Change NetDev subscription from Name to Alias based
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 12:45:02 +0000
+
 ethernet-manager (1.6.1) unstable; urgency=medium
 
   * Let NetDev report the lo interface status as up when it is unknown
