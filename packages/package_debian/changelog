@@ -1,3 +1,9 @@
+ethernet-manager (1.6.3) unstable; urgency=medium
+
+  * [GetDebugInformation] Add data model debuginfo in component services
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 11:00:15 +0000
+
 ethernet-manager (1.6.2) unstable; urgency=medium
 
   * Change NetDev subscription from Name to Alias based
