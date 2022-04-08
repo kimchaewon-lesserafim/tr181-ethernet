@@ -233,3 +233,22 @@ exit:
     amxc_string_clean(&mac_addr);
     return rv;
 }
+
+int set_ethernet_enabled(ethernet_info_t* ethernet, bool enable) {
+    int ret = -1;
+    struct ifreq ifreq;
+    ifreq.ifr_flags = 0;
+
+    when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "no netdev interface given, invalid argument");
+
+    strncpy(ifreq.ifr_name, ethernet->netdev_intf, IF_NAMESIZE);
+    ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
+    SAH_TRACEZ_INFO(ME, "Set \"%s\" %s", ethernet->netdev_intf, enable ? "up" : "down");
+
+    ioctl_intf_enable(ifreq, enable);
+    ret = 0;
+
+exit:
+    return ret;
+}

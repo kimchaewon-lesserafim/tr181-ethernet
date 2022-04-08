@@ -182,6 +182,17 @@ void test_interface_create(UNUSED void** state) {
     handle_events();
 }
 
+void test_interface_enable(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH5.");
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
 void test_link_create(UNUSED void** state) {
     amxd_trans_t trans;
 

@@ -5,23 +5,6 @@ NOW = $(shell date +"%Y-%m-%d(%H:%M:%S %z)")
 # Extra destination directories
 PKGDIR = ./output/$(MACHINE)/pkg/
 
-# helper functions - used in multiple targets
-define install_to
-	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(1)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
-	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
-	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
-	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
-	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
-endef
-
 define create_changelog
 	@$(ECHO) "Update changelog"
 	mv CHANGELOG.md CHANGELOG.md.bak
@@ -47,11 +30,35 @@ clean:
 	$(MAKE) -C doc clean
 
 install: all
-	$(call install_to,$(DEST))
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
+	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 
 package: all
-	$(call install_to,$(PKGDIR))
+	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
+	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages

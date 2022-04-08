@@ -438,3 +438,21 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
 exit:
     return amxd_status_ok;
 }
+
+/**
+ * @brief Enable or disable an ethernet interface
+ * @param ethernet pointer to the ethernet info structure
+ * @param enable Boolean to indicate whether the interface should be
+ *               enabled or disabled
+ * @return 0 in case of success, non 0 otherwise
+ */
+int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable) {
+    int ret = -1;
+    when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
+    when_false_trace(ethernet->type == ETHERNET_INTERFACE, exit, ERROR, "not an ethernet interface, invalid argument");
+
+    ret = set_ethernet_enabled(ethernet, enable);
+
+exit:
+    return ret;
+}

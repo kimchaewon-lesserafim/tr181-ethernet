@@ -38,6 +38,8 @@ include "ethernet-manager_vlantermination.odl";
     // Interface events
     on event "dm:instance-added" call ethernet_interface_added
         filter 'path == "Ethernet.Interface."';
+    on event "dm:object-changed" call ethernet_interface_enable_changed
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.Enable")';
 
     // Link events
     on event "dm:instance-added" call ethernet_link_added

@@ -102,6 +102,8 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     amxd_object_t* interface_templ_obj = amxd_dm_signal_get_object(dm, data);
     amxd_object_t* interface_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
+    bool enable = GETP_BOOL(data, "parameters.Enable");
+    int ret = -1;
 
     when_null_trace(interface_templ_obj, exit, ERROR, "Could not get template object");
     interface_obj = amxd_object_get_instance(interface_templ_obj, NULL, GET_UINT32(data, "index"));
@@ -119,6 +121,29 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
     netdev_link_mac_address_subscription_new(ethernet);
+
+    ret = ethernet_interface_set_enabled(ethernet, enable);
+    when_failed_trace(ret, exit, ERROR, "Failed to %s ethernet interface %s: %d",
+                      enable ? "enable" : "disable", ethernet->netdev_intf, ret);
+
+exit:
+    return;
+}
+
+void _ethernet_interface_enable_changed(UNUSED const char* const sig_name,
+                                        const amxc_var_t* const data,
+                                        UNUSED void* const priv) {
+    int ret = -1;
+    amxd_object_t* obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+    bool enable = GETP_BOOL(data, "parameters.Enable.to");
+
+    when_null_trace(obj, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) obj->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+    ret = ethernet_interface_set_enabled(ethernet, enable);
+    when_failed_trace(ret, exit, ERROR, "Failed to %s ethernet interface %s: %d",
+                      enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
 exit:
     return;

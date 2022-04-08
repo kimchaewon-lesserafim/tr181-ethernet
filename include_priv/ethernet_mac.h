@@ -72,6 +72,7 @@ int mac_fd_init(void);
 void mac_fd_clean(void);
 int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr);
 int get_mac_address(ethernet_info_t* ethernet);
+int set_ethernet_enabled(ethernet_info_t* ethernet, bool enable);
 
 #ifdef __cplusplus
 }

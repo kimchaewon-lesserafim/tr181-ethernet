@@ -75,6 +75,7 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
 amxd_object_t* get_object_from_device_path(const char* device_path);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
+int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable);
 
 #ifdef __cplusplus
 }
