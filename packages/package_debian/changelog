@@ -1,3 +1,9 @@
+ethernet-manager (1.6.4) unstable; urgency=medium
+
+  * Enable basic lan connectivity on LLA config
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Apr 2022 08:51:34 +0000
+
 ethernet-manager (1.6.3) unstable; urgency=medium
 
   * [GetDebugInformation] Add data model debuginfo in component services

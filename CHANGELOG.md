@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.4 - 2022-04-08(08:51:33 +0000)
+
+### Changes
+
+- Enable basic lan connectivity on LLA config
+
 ## Release v1.6.3 - 2022-03-24(11:00:15 +0000)
 
 ### Changes
