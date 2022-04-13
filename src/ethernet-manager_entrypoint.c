@@ -123,6 +123,8 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     ethernet.netdev_ctx = amxb_be_who_has("NetDev.");
     when_null_trace(ethernet.netdev_ctx, exit, ERROR, "failed to get bus context for NetDev");
 
+    when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel");
+
     rv = dm_mngr_load_controllers();
     when_failed(rv, exit);
 
@@ -147,6 +149,7 @@ static int ethernet_clean(void) {
 
     amxm_close_all();
     mac_fd_clean();
+    netmodel_cleanup();
 
     SAH_TRACEZ_INFO(ME, "Ethernet manager stop");
 

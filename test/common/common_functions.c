@@ -68,8 +68,10 @@
 #include "ethernet_actions.h"
 #include "ethernet_events.h"
 
-
+#include "../common/mock.h"
 #include "../common/common_functions.h"
+
+static const char* value = "";
 
 amxd_status_t _dummy_dmstats_func(UNUSED amxd_object_t* object,
                                   UNUSED amxd_param_t* param,
@@ -81,6 +83,41 @@ amxd_status_t _dummy_dmstats_func(UNUSED amxd_object_t* object,
     return amxd_status_ok;
 }
 
+static amxd_status_t _dummy_resolvePath(UNUSED amxd_object_t* object,
+                                        UNUSED amxd_function_t* func,
+                                        UNUSED amxc_var_t* args,
+                                        amxc_var_t* ret) {
+    amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
+    amxc_var_add(cstring_t, ret, "resolver");
+
+    return amxd_status_ok;
+}
+
+static amxd_status_t _dummy_getResult(UNUSED amxd_object_t* object,
+                                      UNUSED amxd_function_t* func,
+                                      UNUSED amxc_var_t* args,
+                                      amxc_var_t* ret) {
+    amxc_var_set(cstring_t, ret, value);
+
+    return amxd_status_ok;
+}
+
+static amxd_status_t _dummy_openQuery(UNUSED amxd_object_t* object,
+                                      UNUSED amxd_function_t* func,
+                                      UNUSED amxc_var_t* args,
+                                      amxc_var_t* ret) {
+    amxc_var_set(uint32_t, ret, 1);
+
+    return amxd_status_ok;
+}
+
+static amxd_status_t _dummy_closeQuery(UNUSED amxd_object_t* object,
+                                       UNUSED amxd_function_t* func,
+                                       UNUSED amxc_var_t* args,
+                                       UNUSED amxc_var_t* ret) {
+    return amxd_status_ok;
+}
+
 static void dummy_resolve_mod_dmstat_functions(amxo_parser_t* parser) {
     assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_read",
                                             AMXO_FUNC(_dummy_dmstats_func)), 0);
@@ -88,6 +125,17 @@ static void dummy_resolve_mod_dmstat_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_dummy_dmstats_func)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_describe",
                                             AMXO_FUNC(_dummy_dmstats_func)), 0);
+}
+
+static void dummy_resolve_netmodel_functions(amxo_parser_t* parser) {
+    assert_int_equal(amxo_resolver_ftab_add(parser, "resolvePath",
+                                            AMXO_FUNC(_dummy_resolvePath)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "openQuery",
+                                            AMXO_FUNC(_dummy_openQuery)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "closeQuery",
+                                            AMXO_FUNC(_dummy_closeQuery)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "getResult",
+                                            AMXO_FUNC(_dummy_getResult)), 0);
 }
 
 void resolver_add_all_functions(amxo_parser_t* parser) {
@@ -119,4 +167,9 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_link_mac_changed)), 0);
 
     dummy_resolve_mod_dmstat_functions(parser);
+    dummy_resolve_netmodel_functions(parser);
+}
+
+void set_query_getResult_value(const char* result) {
+    value = result;
 }

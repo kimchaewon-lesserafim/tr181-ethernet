@@ -89,6 +89,7 @@ static amxo_parser_t parser;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 
 static const char* odl_config = "../common/mock.odl";
+static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
 
@@ -119,6 +120,7 @@ int test_dm_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);
 
     _ethernet_manager_main(AMXO_START, &dm, &parser);
 
@@ -238,6 +240,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
+    set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -284,6 +287,7 @@ void test_vlanterm_enable(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
     amxd_trans_set_value(bool, &trans, "Enable", true);
+    set_query_getResult_value("br-lan");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -318,6 +322,7 @@ void test_vlanterm_llayers_change(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -354,6 +359,7 @@ void test_vlanterm_vlanid_change(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -389,12 +395,12 @@ void test_link_delete(UNUSED void** state) {
 
     vlanterm_obj = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN10");
     assert_non_null(vlanterm_obj);
-    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj, "Enable", NULL), 0);
+    assert_false(amxd_object_get_value(bool, vlanterm_obj, "Enable", NULL));
     free(vlanterm_status);
 
     vlanterm_obj2 = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN20");
     assert_non_null(vlanterm_obj2);
-    assert_int_equal(amxd_object_get_value(bool, vlanterm_obj2, "Enable", NULL), 1);
+    assert_true(amxd_object_get_value(bool, vlanterm_obj2, "Enable", NULL));
     vlanterm_status = amxd_object_get_value(cstring_t, vlanterm_obj2, "Status", NULL);
     assert_string_not_equal(vlanterm_status, "Down");
     free(vlanterm_status);

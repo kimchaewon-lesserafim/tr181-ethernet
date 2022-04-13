@@ -81,7 +81,6 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_ethernet_info),
         cmocka_unit_test(test_dm_ethernet_update_status),
-        cmocka_unit_test(test_get_object_from_device_path),
         cmocka_unit_test(test_netdev_state_subscription),
         cmocka_unit_test(test_netdev_link_added_subscription),
         cmocka_unit_test(test_netdev_mac_subscription),

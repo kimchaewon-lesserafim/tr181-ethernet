@@ -68,7 +68,6 @@ int test_dm_teardown(void** state);
 
 void test_ethernet_info(void** state);
 void test_dm_ethernet_update_status(void** state);
-void test_get_object_from_device_path(void** state);
 void test_netdev_state_subscription(void** state);
 void test_netdev_link_added_subscription(void** state);
 void test_netdev_mac_subscription(void** state);

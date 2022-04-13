@@ -77,4 +77,6 @@ int test_register_dummy_be(void);
 int test_unregister_dummy_be(void);
 void connection_read(UNUSED int fd, UNUSED void* priv);
 
+void set_query_getResult_value(const char* result);
+
 #endif // __COMMON_MOCK_H__

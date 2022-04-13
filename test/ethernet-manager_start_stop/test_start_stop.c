@@ -87,6 +87,7 @@ static amxo_parser_t parser;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 
 static const char* odl_config = "../common/mock.odl";
+static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
 
@@ -117,6 +118,7 @@ int test_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);
 
     handle_events();
 

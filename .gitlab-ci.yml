@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxb libamxc libamxd libamxm libamxo libamxp sah-lib-sahtrace-dev mod-dmext
+  BUILD_DEPS: libamxb libamxc libamxd libamxm libamxo libamxp sah-lib-sahtrace-dev mod-dmext libnetmodel
   BUILD_TARGET: ethernet-manager
   COMPONENT_EXTRA_TOOLS: "amxo-cg amxo-xml-to"
 

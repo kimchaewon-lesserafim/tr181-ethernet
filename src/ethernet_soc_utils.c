@@ -90,29 +90,21 @@ static const char* ethernet_get_vlan_ctrl(void) {
 
 static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* data) {
     int rv = -1;
-    amxd_object_t* object = NULL;
-    amxc_var_t* extra_params = NULL;
-    amxc_var_t* vlanterm_params = NULL;
-    amxc_var_t* device_params = NULL;
+    const char* link_name = NULL;
 
     when_null_trace(ethernet, exit, ERROR, "object can not be NULL, no valid path");
     when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_null_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    link_name = str_empty(ethernet->link_name) ? "" : ethernet->link_name;
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
-    // Add the extra arguments
-    extra_params = amxc_var_add_key(amxc_htable_t, data, "ethernet", NULL);
-    vlanterm_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlanterm_params", NULL);
-    amxd_object_get_params(ethernet->object, vlanterm_params, amxd_dm_access_protected);
-
-    object = get_object_from_device_path(GETP_CHAR(vlanterm_params, "LowerLayers"));
-    device_params = amxc_var_add_key(amxc_htable_t, extra_params, "link", NULL);
-    amxd_object_get_params(object, device_params, amxd_dm_access_protected);
 
     // Add mandatory arguments
-    amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(device_params, "Name"));
+    amxc_var_add_key(cstring_t, data, "port_name", link_name);
     amxc_var_add_key(uint32_t, data, "egress_priority", 0);
-    amxc_var_add_key(cstring_t, data, "vlanport_name", GETP_CHAR(vlanterm_params, "Name"));
-    amxc_var_add_key(int32_t, data, "vlanid", GETP_INT32(vlanterm_params, "VLANID"));
+    amxc_var_add_key(cstring_t, data, "vlanport_name", ethernet->netdev_intf);
+    amxc_var_add_key(int32_t, data, "vlanid", amxd_object_get_value(int32_t, ethernet->object, "VLANID", NULL));
 
     rv = 0;
 

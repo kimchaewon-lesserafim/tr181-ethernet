@@ -60,6 +60,7 @@
 }
 
 requires "NetDev.";
+requires "NetModel.";
 import "mod-dmstats.so";
 import "mod-dmext.so";
 import "mod-netmodel.so" as "${mod_name}";

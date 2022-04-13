@@ -368,29 +368,6 @@ exit:
 }
 
 /**
- * @brief converst a path to an object pointer
- * @param device_path a char* path starting with Device. pointing to an object
- * @return pointer to the object referenced by the path
- */
-amxd_object_t* get_object_from_device_path(const char* device_path) {
-    amxc_string_t path;
-    amxd_object_t* object = NULL;
-    int start_pos = -1;
-
-    amxc_string_init(&path, 0);
-    when_str_empty(device_path, exit);
-
-    amxc_string_set(&path, device_path);
-    start_pos = amxc_string_search(&path, ".", 0);
-
-    when_false_trace(start_pos > 0, exit, ERROR, "failed to trim path, not a valid path");
-    object = amxd_dm_findf(ethernet_get_dm(), "%s", amxc_string_get(&path, start_pos + 1));
-exit:
-    amxc_string_clean(&path);
-    return object;
-}
-
-/**
  * @brief Initialize a new ethernet info structure
  * @param ethernet pointer to ethernet info structure
  */
@@ -432,6 +409,7 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
     amxb_subscription_delete(&(*ethernet)->netdev_status_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_new_link_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_mac_subscription);
+    free((*ethernet)->link_name);
     free(*ethernet);
     *ethernet = NULL;
 

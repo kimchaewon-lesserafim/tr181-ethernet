@@ -93,6 +93,90 @@ exit:
     return rv;
 }
 
+static void ethernet_link_netdevname_updated(const char* sig,
+                                             const amxc_var_t* data,
+                                             void* priv) {
+    ethernet_info_t* ethernet = (ethernet_info_t*) priv;
+    const char* new_name = NULL;
+    when_null_trace(ethernet, exit, ERROR, "Private data is NULL");
+
+    // Check if query is opened correctly
+    if(amxc_var_is_null(data)) {
+        if(strcmp(sig, "Resolver") == 0) {
+            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
+            netmodel_closeQuery(ethernet->query);
+            ethernet->query = NULL;
+        }
+        goto exit;
+    }
+
+    new_name = amxc_var_constcast(cstring_t, data);
+    when_null_trace(new_name, exit, ERROR, "Received NULL instead of a string");
+    SAH_TRACEZ_INFO(ME, "Ethernet Link name changing from %s to %s",
+                    ethernet->link_name != NULL ? ethernet->link_name : "", new_name);
+
+    if(!str_empty(ethernet->link_name)) {
+        // We have a link name
+        if(str_empty(new_name) || (strcmp(ethernet->link_name, new_name) != 0)) {
+            // The new name is empty or different than the current one -> remove current vlan
+            mod_vlan_execute_function("destroy-vlan", ethernet);
+            amxb_subscription_delete(&(ethernet->netdev_status_subscription));
+            free(ethernet->link_name);
+            ethernet->link_name = NULL;
+        } else {
+            // The new name is identical to the current one -> do nothing
+            goto exit;
+        }
+    }
+
+    // The current name will always be empty at this point (was empty or we just cleared it)
+    // If the new name is not empty -> set it and create the vlan
+    if(!str_empty(new_name)) {
+        ethernet->link_name = strdup(new_name);
+        mod_vlan_execute_function("create-vlan", ethernet);
+        netdev_link_state_subscription_new(ethernet);
+    }
+
+exit:
+    return;
+}
+
+static int ethernet_create_nm_query(ethernet_info_t* ethernet) {
+    int rv = -1;
+    char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
+    when_null_trace(llayers, exit, ERROR, "Failed to get LowerLayers parameter for %s", ethernet->netdev_intf);
+
+    if(ethernet->query != NULL) {
+        netmodel_closeQuery(ethernet->query);
+        ethernet->query = NULL;
+    }
+
+    ethernet->query = netmodel_openQuery_getFirstParameter(llayers,
+                                                           "ethernet-manager",
+                                                           "NetDevName",
+                                                           "netdev-bound",
+                                                           "down",
+                                                           ethernet_link_netdevname_updated,
+                                                           ethernet);
+
+    when_null_trace(ethernet->query, exit, ERROR,
+                    "Failed to create netmodel query for NetDevName on intf %s", llayers);
+    rv = 0;
+
+exit:
+    free(llayers);
+    return rv;
+}
+
+static void ethernet_close_nm_query(ethernet_info_t* ethernet) {
+    netmodel_closeQuery(ethernet->query);
+    ethernet->query = NULL;
+    free(ethernet->link_name);
+    ethernet->link_name = NULL;
+}
+
 void _ethernet_interface_added(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
@@ -211,8 +295,7 @@ void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
     netdev_link_added_subscription_new(ethernet);
 
     if(GETP_BOOL(data, "parameters.Enable")) {
-        mod_vlan_execute_function("create-vlan", ethernet);
-        netdev_link_state_subscription_new(ethernet);
+        ethernet_create_nm_query(ethernet);
     }
 
 exit:
@@ -235,11 +318,11 @@ void _ethernet_enable_changed(UNUSED const char* const sig_name,
     ethernet = (ethernet_info_t*) object->priv;
 
     if(GETP_BOOL(data, "parameters.Enable.to")) {
-        mod_vlan_execute_function("create-vlan", ethernet);
-        netdev_link_state_subscription_new(ethernet);
+        ethernet_create_nm_query(ethernet);
     } else {
         amxb_subscription_delete(&(ethernet->netdev_status_subscription));
         mod_vlan_execute_function("destroy-vlan", ethernet);
+        ethernet_close_nm_query(ethernet);
         dm_ethernet_update_status(ethernet, STATUS_DOWN);
     }
 
@@ -265,7 +348,8 @@ void _ethernet_llayer_changed(UNUSED const char* const sig_name,
         ethernet = (ethernet_info_t*) object->priv;
 
         mod_vlan_execute_function("destroy-vlan", ethernet);
-        mod_vlan_execute_function("create-vlan", ethernet);
+        ethernet_close_nm_query(ethernet);
+        ethernet_create_nm_query(ethernet);
     }
 
 exit:
@@ -291,7 +375,8 @@ void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
         ethernet = (ethernet_info_t*) object->priv;
 
         mod_vlan_execute_function("destroy-vlan", ethernet);
-        mod_vlan_execute_function("create-vlan", ethernet);
+        ethernet_close_nm_query(ethernet);
+        ethernet_create_nm_query(ethernet);
     }
 
 exit:

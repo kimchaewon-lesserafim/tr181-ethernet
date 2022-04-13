@@ -97,6 +97,7 @@ static amxo_parser_t parser;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 
 static const char* odl_config = "../common/mock.odl";
+static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
 
@@ -127,6 +128,7 @@ int test_dm_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);
 
     _ethernet_manager_main(AMXO_START, &dm, &parser);
 
@@ -206,20 +208,6 @@ void test_dm_ethernet_update_status(UNUSED void** state) {
     assert_int_equal(0, 0);
 }
 
-void test_get_object_from_device_path(UNUSED void** state) {
-    amxd_object_t* return_object = NULL;
-
-    return_object = get_object_from_device_path(NULL);
-    assert_null(return_object);
-
-    return_object = get_object_from_device_path("");
-    assert_null(return_object);
-
-    return_object = get_object_from_device_path("Device.Ethernet.Interface.ETH0.");
-    assert_non_null(return_object);
-    assert_int_equal(strcmp(amxd_object_get_name(return_object, AMXD_OBJECT_NAMED), "ETH0"), 0);
-}
-
 void test_netdev_state_subscription(UNUSED void** state) {
     amxd_trans_t trans;
     amxd_object_t* obj = NULL;
@@ -244,6 +232,7 @@ void test_netdev_state_subscription(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN1.");
     amxd_trans_set_value(bool, &trans, "Enable", true);
+    set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
