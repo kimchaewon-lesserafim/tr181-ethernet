@@ -1,3 +1,9 @@
+ethernet-manager (1.6.5) unstable; urgency=medium
+
+  * Vlan Interfaces are not up after creation
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 13 Apr 2022 11:50:46 +0000
+
 ethernet-manager (1.6.4) unstable; urgency=medium
 
   * Enable basic lan connectivity on LLA config

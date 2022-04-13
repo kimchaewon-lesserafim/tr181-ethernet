@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.5 - 2022-04-13(11:50:46 +0000)
+
+### Changes
+
+- Vlan Interfaces are not up after creation
+
 ## Release v1.6.4 - 2022-04-08(08:51:33 +0000)
 
 ### Changes
