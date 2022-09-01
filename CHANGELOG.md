@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.7 - 2022-09-01(06:26:14 +0000)
+
+### Fixes
+
+- the interface disable/enable changes more than IFF_UP bit
+
 ## Release v1.6.6 - 2022-06-23(17:22:01 +0000)
 
 ### Other

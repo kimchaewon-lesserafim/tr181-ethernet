@@ -1,3 +1,9 @@
+ethernet-manager (1.6.7) unstable; urgency=medium
+
+  * the interface disable/enable changes more than IFF_UP bit
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 01 Sep 2022 06:26:14 +0000
+
 ethernet-manager (1.6.6) unstable; urgency=medium
 
   * [amxrt] All amx plugins should start with the -D option
