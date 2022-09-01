@@ -113,7 +113,7 @@ static bool ioctl_intf_enable(struct ifreq ifr, bool enable) {
         SAH_TRACEZ_ERROR(ME, "Get flags failed for %s: %s", ifr.ifr_name, strerror(errno));
         goto exit;
     }
-    if((ifr.ifr_flags &= IFF_UP) != 0) {
+    if((ifr.ifr_flags & IFF_UP) != 0) {
         was_enabled = true;
     }
 
