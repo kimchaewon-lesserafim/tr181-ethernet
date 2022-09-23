@@ -132,6 +132,68 @@ exit:
     return was_enabled;
 }
 
+static int read_mac(const char* name, amxc_string_t* mac_str) {
+    int rv = -1;
+    struct ifreq ifr;
+    unsigned char* mac = NULL;
+
+    when_str_empty_trace(name, exit, ERROR, "Interface name is empty");
+    when_null_trace(mac_str, exit, ERROR, "Given mac_str pointer is NULL");
+
+    memset(ifr.ifr_hwaddr.sa_data, 0x00, 6);
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+
+    if(ioctl(ioctlfd, SIOCGIFHWADDR, &ifr) < 0) {
+        SAH_TRACEZ_ERROR(ME, "%s, failed to get mac address for interface %s", strerror(errno), ifr.ifr_name);
+        goto exit;
+    }
+
+    mac = (unsigned char*) ifr.ifr_hwaddr.sa_data;
+    amxc_string_setf(mac_str, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+
+    rv = 0;
+
+exit:
+    return rv;
+}
+
+static int write_mac(const char* name, const char* mac) {
+    struct ifreq ifr;
+    int rv = -1;
+    int ret = 0;
+    bool was_enabled = false;
+
+    when_str_empty_trace(name, exit, ERROR, "Interface name is empty");
+    when_str_empty_trace(mac, exit, ERROR, "Mac address is empty");
+
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+
+    when_false(intf_is_ethernet(ifr), exit);
+
+    ret = sscanf(mac, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &ifr.ifr_hwaddr.sa_data[0],
+                 &ifr.ifr_hwaddr.sa_data[1], &ifr.ifr_hwaddr.sa_data[2], &ifr.ifr_hwaddr.sa_data[3],
+                 &ifr.ifr_hwaddr.sa_data[4], &ifr.ifr_hwaddr.sa_data[5]);
+    when_false_trace(ret == 6, exit, ERROR, "mac conversion failed");
+
+    ifr.ifr_hwaddr.sa_family = ARPHRD_ETHER;
+    was_enabled = ioctl_intf_enable(ifr, false);
+    if(ioctl(ioctlfd, SIOCSIFHWADDR, &ifr) < 0) {
+        SAH_TRACEZ_ERROR(ME, "%s, failed to set mac address %s for interface %s", strerror(errno), mac, ifr.ifr_name);
+        goto exit;
+    }
+
+    rv = 0;
+
+exit:
+    if(was_enabled) {
+        ioctl_intf_enable(ifr, true);
+    }
+
+    return rv;
+}
+
 int mac_fd_init(void) {
     int rv = -1;
     ioctlfd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -149,80 +211,58 @@ void mac_fd_clean(void) {
 }
 
 int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
-    struct ifreq ifr;
     int rv = -1;
-    bool was_enabled = false;
     char* llayers = NULL;
+    amxc_string_t mac_str;
 
+    amxc_string_init(&mac_str, 0);
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
-    when_null(ethernet, exit);
-    when_str_empty(ethernet->netdev_intf, exit);
-    when_str_empty(mac_addr, exit);
+    when_null_trace(ethernet, exit, ERROR, "Given ethernet pointer is NULL");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Given netdev intf is empty");
+    when_str_empty_trace(mac_addr, exit, ERROR, "Given mac address is empty");
 
     llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
     when_str_empty_status(llayers, exit, rv = 0);
 
-    strncpy(ifr.ifr_name, ethernet->netdev_intf, IF_NAMESIZE);
-    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    rv = read_mac(ethernet->netdev_intf, &mac_str);
+    when_failed(rv, exit);
 
-    when_false(intf_is_ethernet(ifr), exit);
-    rv = sscanf(mac_addr, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &ifr.ifr_hwaddr.sa_data[0],
-                &ifr.ifr_hwaddr.sa_data[1], &ifr.ifr_hwaddr.sa_data[2], &ifr.ifr_hwaddr.sa_data[3],
-                &ifr.ifr_hwaddr.sa_data[4], &ifr.ifr_hwaddr.sa_data[5]);
-    when_false_trace(rv == 6, exit, ERROR, "mac conversion failed");
-
-    ifr.ifr_hwaddr.sa_family = ARPHRD_ETHER;
-    was_enabled = ioctl_intf_enable(ifr, false);
-    if(ioctl(ioctlfd, SIOCSIFHWADDR, &ifr) < 0) {
-        SAH_TRACEZ_ERROR(ME, "%s, failed to set mac address %s for interface %s", strerror(errno), mac_addr, ifr.ifr_name);
+    if(strcmp(mac_addr, amxc_string_get(&mac_str, 0)) == 0) {
+        SAH_TRACEZ_WARNING(ME, "Interface %s already has MAC address %s, not setting it again",
+                           ethernet->netdev_intf, mac_addr);
+        rv = 0;
         goto exit;
     }
 
-    rv = 0;
+    rv = write_mac(ethernet->netdev_intf, mac_addr);
 
 exit:
-    if(was_enabled) {
-        ioctl_intf_enable(ifr, true);
-    }
-
     if(rv != 0) {
         dm_ethernet_update_status(ethernet, STATUS_ERROR);
     }
     free(llayers);
+    amxc_string_clean(&mac_str);
     return rv;
 }
 
 int get_mac_address(ethernet_info_t* ethernet) {
     int rv = -1;
-    struct ifreq ifr;
-    unsigned char* mac = NULL;
     amxd_trans_t trans;
     amxc_string_t mac_addr;
 
     amxd_trans_init(&trans);
     amxc_string_init(&mac_addr, 0);
-    rv = sscanf("00:00:00:00:00:00", "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &ifr.ifr_hwaddr.sa_data[0],
-                &ifr.ifr_hwaddr.sa_data[1], &ifr.ifr_hwaddr.sa_data[2], &ifr.ifr_hwaddr.sa_data[3],
-                &ifr.ifr_hwaddr.sa_data[4], &ifr.ifr_hwaddr.sa_data[5]);
-    if(rv != 6) {
-        SAH_TRACEZ_WARNING(ME, "failed to initialize sa_data");
-    }
 
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
     when_null(ethernet, exit);
     when_str_empty(ethernet->netdev_intf, exit);
 
-    strncpy(ifr.ifr_name, ethernet->netdev_intf, IF_NAMESIZE);
-    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    rv = read_mac(ethernet->netdev_intf, &mac_addr);
 
-    if(ioctl(ioctlfd, SIOCGIFHWADDR, &ifr) < 0) {
-        SAH_TRACEZ_ERROR(ME, "%s, failed to get mac address for interface %s", strerror(errno), ifr.ifr_name);
+    if(rv != 0) {
         dm_ethernet_update_status(ethernet, STATUS_ERROR);
         goto exit;
     }
-
-    mac = (unsigned char*) ifr.ifr_hwaddr.sa_data;
-    amxc_string_setf(&mac_addr, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
     amxd_trans_select_object(&trans, ethernet->object);
     amxd_trans_set_value(cstring_t, &trans, "MACAddress", amxc_string_get(&mac_addr, 0));
