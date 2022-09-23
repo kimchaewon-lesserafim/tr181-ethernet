@@ -1,3 +1,9 @@
+ethernet-manager (1.6.8) unstable; urgency=medium
+
+  * [lla config] No connection to the board from lan side after a reset hard
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 Sep 2022 07:24:29 +0000
+
 ethernet-manager (1.6.7) unstable; urgency=medium
 
   * the interface disable/enable changes more than IFF_UP bit

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.8 - 2022-09-23(07:24:28 +0000)
+
+### Fixes
+
+- [lla config] No connection to the board from lan side after a reset hard
+
 ## Release v1.6.7 - 2022-09-01(06:26:14 +0000)
 
 ### Fixes
