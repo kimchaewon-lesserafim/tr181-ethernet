@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.0 - 2022-09-27(12:57:32 +0000)
+
+### New
+
+- Add default mac addresses for bridges
+
 ## Release v1.6.8 - 2022-09-23(07:24:28 +0000)
 
 ### Fixes

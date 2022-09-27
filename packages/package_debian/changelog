@@ -1,3 +1,9 @@
+ethernet-manager (1.7.0) unstable; urgency=medium
+
+  * Add default mac addresses for bridges
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 27 Sep 2022 12:57:34 +0000
+
 ethernet-manager (1.6.8) unstable; urgency=medium
 
   * [lla config] No connection to the board from lan side after a reset hard
