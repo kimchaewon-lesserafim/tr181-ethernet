@@ -4,7 +4,8 @@ name="ethernet-manager"
 
 case $1 in
     start|boot)
-	${name} -D
+        source /etc/environment
+        ${name} -D
         ;;
     stop|shutdown)
         if [ -f /var/run/${name}.pid ]; then

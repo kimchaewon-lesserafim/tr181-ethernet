@@ -10,14 +10,17 @@
         instance add ("bridge_lan", Name = "br-lan") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.1.Port.1.";
+            parameter MACAddress = "$(BASEMACADDRESS)";
         }
         instance add ("bridge_guest", Name = "br-guest") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.2.Port.1.";
+            parameter MACAddress = "$(BASEMACADDRESS)";
         }
         instance add ("bridge_lcm", Name = "br-lcm") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.3.Port.1.";
+            parameter MACAddress = "$(BASEMACADDRESS)";
         }
     }
 }
