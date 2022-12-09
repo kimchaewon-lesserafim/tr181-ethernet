@@ -1,3 +1,9 @@
+ethernet-manager (1.7.1) unstable; urgency=medium
+
+  * [Config] coredump generation should be configurable
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 Dec 2022 09:20:21 +0000
+
 ethernet-manager (1.7.0) unstable; urgency=medium
 
   * Add default mac addresses for bridges
