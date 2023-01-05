@@ -1,7 +1,7 @@
 %config {
     name = "ethernet-manager";
     mod_name = "mod_nm";
-    import-dbg = true;
+    import-dbg = false;
     dm-eventing-enabled = true;
 
     // prefix for vendor specific objects and/or parameters
