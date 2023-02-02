@@ -69,6 +69,7 @@ extern "C"
 #endif
 
 amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* status);
+amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet);
 void netdev_link_added_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_state_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);

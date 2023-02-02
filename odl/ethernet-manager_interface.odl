@@ -127,6 +127,18 @@
             }
 
             /**
+            * The current duplex mode on this connection. Enumeration of:
+            * Half
+            * Full
+            * Unknown 
+            *
+            * @version 1.0
+            */
+            string CurrentDuplexMode = "Unknown" {
+                   on action validate call check_enum ["Half", "Full", "Unknown"];
+            }
+
+            /**
             * Indicates whether this physical ethernet port supports Energy Efficient Ethernet 
             * as specified in [Section 78/802.3-2012_section6].
             *

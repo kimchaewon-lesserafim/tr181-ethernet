@@ -65,13 +65,17 @@
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <linux/ethtool.h>
+#include <sys/ioctl.h>
+#include <net/if.h>
+#include <errno.h>
+#include <linux/sockios.h>
 
 #include "ethernet.h"
 #include "ethernet_utils.h"
 #include "ethernet_mac.h"
 
 #define ME "utils"
-
 
 /**
  * @brief callback function for when the NetDev status changes
@@ -229,6 +233,26 @@ exit:
     return;
 }
 
+static amxd_status_t reset_ethtool(ethernet_info_t* ethernet) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
+    when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(int32_t, &trans, "CurrentBitRate", 0);
+    amxd_trans_set_value(cstring_t, &trans, "CurrentDuplexMode", "Unknown");
+    rv = amxd_trans_apply(&trans, dm);
+
+exit:
+    amxd_trans_clean(&trans);
+    return rv;
+}
+
 /**
  * @brief Changes the objects status in the datamodel
  * @param object the object pointer
@@ -240,7 +264,6 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     const char* new_status = NULL;
-
     amxd_trans_init(&trans);
 
     when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
@@ -263,13 +286,57 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
         new_status = "Unknown";
     }
 
+    if(strcmp(status, "up") == 0) {
+        dm_ethernet_ethtool_update(ethernet);
+    } else {
+        reset_ethtool(ethernet);
+    }
+
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, ethernet->object);
     amxd_trans_set_value(cstring_t, &trans, "Status", new_status);
     rv = amxd_trans_apply(&trans, dm);
-
     amxc_ts_now(&ethernet->last_change);
+exit:
+    amxd_trans_clean(&trans);
+    return rv;
+}
 
+amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_trans_t trans;
+    struct ethtool_cmd ecmd;
+    struct ifreq ifr;
+    int fd;
+    const char* duplex_mode[] = {"Half", "Full", "Unknown"};
+    amxd_trans_init(&trans);
+    const char* name = ethernet->netdev_intf;
+
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
+    when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
+    when_str_empty(name, exit);
+
+    memset(&ecmd, 0, sizeof(ecmd));
+    memset(&ifr, 0, sizeof(ifr));
+    fd = socket(AF_INET, SOCK_DGRAM, 0);
+    when_false_trace(fd > 0, exit, ERROR, "socket creation failed - %s", strerror(errno));
+
+    ecmd.cmd = ETHTOOL_GSET;
+    ifr.ifr_data = (caddr_t) &ecmd;
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, ERROR, "ioctl call failed - %s", strerror(errno));
+    when_false_trace((ecmd.duplex <= 2), close_fd, ERROR, "ioctl returned a malformed value");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(int32_t, &trans, "CurrentBitRate", ecmd.speed);
+    amxd_trans_set_value(cstring_t, &trans, "CurrentDuplexMode", duplex_mode[ecmd.duplex]);
+    rv = amxd_trans_apply(&trans, dm);
+
+close_fd:
+    close(fd);
 exit:
     amxd_trans_clean(&trans);
     return rv;
