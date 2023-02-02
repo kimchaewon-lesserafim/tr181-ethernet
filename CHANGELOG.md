@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.0 - 2023-02-02(15:00:09 +0000)
+
+### New
+
+- Issue:   HOP-598  [NetDev][ethernet manager] Extend netdev with support of ethtool status parameters
+
 ## Release v1.8.0 - 2023-01-05(11:54:06 +0000)
 
 ### New
