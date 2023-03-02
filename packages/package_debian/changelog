@@ -1,3 +1,9 @@
+ethernet-manager (1.9.1) unstable; urgency=medium
+
+  * Move odl templates to components
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 02 Mar 2023 12:58:09 +0000
+
 ethernet-manager (1.9.0) unstable; urgency=medium
 
   * Issue:   HOP-598  [NetDev][ethernet manager] Extend netdev with support of ethtool status parameters

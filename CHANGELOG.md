@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.1 - 2023-03-02(12:58:08 +0000)
+
+### Other
+
+- Move odl templates to components
+
 ## Release v1.9.0 - 2023-02-02(15:00:09 +0000)
 
 ### New
