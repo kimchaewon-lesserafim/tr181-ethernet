@@ -38,6 +38,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl.uc
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
@@ -54,6 +55,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl.uc
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
@@ -76,6 +78,7 @@ doc:
 	$(eval ODLFILES += odl/$(COMPONENT)_link.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_vlantermination.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces.odl.uc)
 
 	mkdir -p output/xml
 	mkdir -p output/html
