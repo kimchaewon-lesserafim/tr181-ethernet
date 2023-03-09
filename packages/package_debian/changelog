@@ -1,3 +1,9 @@
+ethernet-manager (1.9.2) unstable; urgency=medium
+
+  * [Config] enable configurable coredump generation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 12:02:57 +0000
+
 ethernet-manager (1.9.1) unstable; urgency=medium
 
   * Move odl templates to components
