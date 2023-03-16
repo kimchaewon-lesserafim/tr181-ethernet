@@ -37,10 +37,46 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl.uc
-	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-ap.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl.uc
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-ap.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-gw.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl.uc
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-gw.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+endif
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-ap/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap/
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-gw/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw/
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+endif
+endif
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
@@ -54,10 +90,46 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl.uc
-	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-ap.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl.uc
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-ap.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-gw.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl.uc
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_interfaces-gw.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-gw.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces-ap.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_interfaces.odl
+endif
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-ap/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap/
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-gw/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw/
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+endif
+endif
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
@@ -77,8 +149,18 @@ doc:
 	$(eval ODLFILES += odl/$(COMPONENT)_interface.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_link.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_vlantermination.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces.odl.uc)
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces-ap.odl.uc)
+endif
+ifeq ($(CONFIG_ACCESPOINT),y)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces-ap.odl)
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces-gw.odl.uc)
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_interfaces-gw.odl)
+endif
 
 	mkdir -p output/xml
 	mkdir -p output/html

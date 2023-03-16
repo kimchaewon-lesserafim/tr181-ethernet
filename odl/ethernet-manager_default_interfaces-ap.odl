@@ -1,0 +1,16 @@
+%populate {
+    object Ethernet.Interface {
+        instance add("ETH0", Name = "eth0") {
+            parameter Enable = "true";
+        }
+        instance add("ETH1", Name = "eth1") {
+            parameter Enable = "true";
+        }
+        instance add("ETH2", Name = "eth2") {
+            parameter Enable = "true";
+        }
+        instance add("ETH3", Name = "eth3") {
+            parameter Enable = "true";
+        }
+    }
+}
