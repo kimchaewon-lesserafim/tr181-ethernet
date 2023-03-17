@@ -1,3 +1,9 @@
+ethernet-manager (1.9.5) unstable; urgency=medium
+
+  * [baf] Correct typo in config option
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 17 Mar 2023 18:34:44 +0000
+
 ethernet-manager (1.9.4) unstable; urgency=medium
 
   * Remove dependency on odl-generator
