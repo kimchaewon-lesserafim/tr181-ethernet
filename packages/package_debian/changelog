@@ -1,3 +1,9 @@
+ethernet-manager (1.9.6) unstable; urgency=medium
+
+  * Sometimes after a reboot the bridge is down
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 22 Mar 2023 08:33:01 +0000
+
 ethernet-manager (1.9.5) unstable; urgency=medium
 
   * [baf] Correct typo in config option
