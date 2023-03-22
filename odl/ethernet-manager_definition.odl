@@ -27,6 +27,17 @@
         %persistent %protected string VLANController = "mod-vlan-ioctl" {
             on action validate call check_is_empty_or_in "Ethernet.SupportedVLANControllers";
         }
+
+        /**
+        * This function will enable or disable the Link for which this function was called
+        * @param Name [MANDATORY] NetDev name for the link that should be enabled or disabled
+        * @param Enable [MANDATORY] Controls if the link should be enabled (True) or disabled (False)
+        * @return The function does not return any data other than the status value. If the function is successful, amxd_status_ok will be returned
+        *
+        * @version 1.0
+        */
+        %protected void EnableLink(%mandatory string Name, %mandatory bool Enable);
+
     }
 }
 
