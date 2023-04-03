@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.7 - 2023-04-03(11:44:49 +0000)
+
+### Other
+
+- Add missing MACAddress parameter in ucode files
+
 ## Release v1.9.6 - 2023-03-22(08:33:01 +0000)
 
 ### Fixes

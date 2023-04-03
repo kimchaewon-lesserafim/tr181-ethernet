@@ -1,3 +1,9 @@
+ethernet-manager (1.9.7) unstable; urgency=medium
+
+  * Add missing MACAddress parameter in ucode files
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 03 Apr 2023 11:44:50 +0000
+
 ethernet-manager (1.9.6) unstable; urgency=medium
 
   * Sometimes after a reboot the bridge is down
