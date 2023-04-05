@@ -99,8 +99,8 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   UNUSED void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
     ethernet_info_t* ethernet = NULL;
-    amxc_ts_t now;
     uint32_t since_change = 0;
+    uint32_t uptime = 0;
 
     if(reason != action_param_read) {
         SAH_TRACEZ_NOTICE(ME, "wrong reason, expected action_param_read(%d) got %d", action_param_read, reason);
@@ -115,16 +115,9 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
 
     ethernet = (ethernet_info_t*) object->priv;
 
-    when_failed_trace(amxc_ts_now(&now), exit, ERROR, "could not get current time");
-
-    if(amxc_ts_compare(&now, &(ethernet->last_change)) != 1) {
-        SAH_TRACEZ_ERROR(ME, "invalid time difference, last change in the future");
-        rv = amxd_status_invalid_value;
-        goto exit;
-    }
-
-    since_change = now.sec - ethernet->last_change.sec;
-
+    uptime = get_system_uptime();
+    when_true_trace(uptime < ethernet->last_change, exit, ERROR, "UpTime is smaller than last change");
+    since_change = uptime - ethernet->last_change;
     when_failed_trace(amxc_var_set_uint32_t(retval, since_change),
                       exit, ERROR, "failed to set parameter lastchange");
 

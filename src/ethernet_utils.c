@@ -67,6 +67,7 @@
 #include <debug/sahtrace_macros.h>
 #include <linux/ethtool.h>
 #include <sys/ioctl.h>
+#include <sys/sysinfo.h>
 #include <net/if.h>
 #include <errno.h>
 #include <linux/sockios.h>
@@ -296,7 +297,8 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     amxd_trans_select_object(&trans, ethernet->object);
     amxd_trans_set_value(cstring_t, &trans, "Status", new_status);
     rv = amxd_trans_apply(&trans, dm);
-    amxc_ts_now(&ethernet->last_change);
+    ethernet->last_change = get_system_uptime();
+
 exit:
     amxd_trans_clean(&trans);
     return rv;
@@ -447,7 +449,7 @@ amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_i
     *ethernet = (ethernet_info_t*) calloc(1, sizeof(ethernet_info_t));
     when_null_status(*ethernet, exit, rv = amxd_status_out_of_mem);
 
-    amxc_ts_now(&(*ethernet)->last_change);
+    (*ethernet)->last_change = get_system_uptime();
     (*ethernet)->netdev_intf = strndup(netdev_intf, 64);
     when_null_status((*ethernet)->netdev_intf, clean, rv = amxd_status_unknown_error);
 
@@ -500,4 +502,13 @@ int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable) {
 
 exit:
     return ret;
+}
+
+uint32_t get_system_uptime(void) {
+    uint32_t uptime = 0;
+    struct sysinfo info;
+    when_failed_trace(sysinfo(&info), exit, ERROR, "Could not read total uptime of the system");
+    uptime = info.uptime;
+exit:
+    return uptime;
 }

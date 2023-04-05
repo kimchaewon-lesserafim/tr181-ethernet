@@ -76,6 +76,8 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
 int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable);
+/* Get system uptime in seconds */
+uint32_t get_system_uptime(void);
 
 #ifdef __cplusplus
 }

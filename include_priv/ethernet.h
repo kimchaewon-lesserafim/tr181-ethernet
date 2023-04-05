@@ -115,15 +115,15 @@ typedef struct _ethernet_app {
 } ethernet_app_t;
 
 typedef struct _ethernet_info {
-    amxd_object_t* object;                              // pointer to object this structure belongs to
-    ethernet_instance_type_t type;                      // type of ethernet instance this info struct belongs to
-    char* netdev_intf;                                  // netdev interface name
-    amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of status updates in NetDev
-    amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of new matching links, added in NetDev
-    amxb_subscription_t* netdev_mac_subscription;       // subscription to be informed of LLaddress updates in NetDev
-    amxc_ts_t last_change;                              // timestamp structure for time of last status change
-    netmodel_query_t* query;                            // netmodel query for the ethernet link netdev name, used for VLANs
-    char* link_name;                                    // Netdev name of the ethernet link, used for VLANs
+    amxd_object_t* object;                             // pointer to object this structure belongs to
+    ethernet_instance_type_t type;                     // type of ethernet instance this info struct belongs to
+    char* netdev_intf;                                 // netdev interface name
+    amxb_subscription_t* netdev_status_subscription;   // subscription to be informed of status updates in NetDev
+    amxb_subscription_t* netdev_new_link_subscription; // subscription to be informed of new matching links, added in NetDev
+    amxb_subscription_t* netdev_mac_subscription;      // subscription to be informed of LLaddress updates in NetDev
+    uint32_t last_change;                              // time definition for time of last status change
+    netmodel_query_t* query;                           // netmodel query for the ethernet link netdev name, used for VLANs
+    char* link_name;                                   // Netdev name of the ethernet link, used for VLANs
 } ethernet_info_t;
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void);
