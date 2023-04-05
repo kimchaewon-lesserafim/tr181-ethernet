@@ -76,20 +76,22 @@
 
 #define ME "rpc"
 
-amxd_status_t _EnableLink(amxd_object_t* obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    amxd_status_t status = amxd_status_invalid_arg;
     int rv = -1;
-    amxd_object_t* link_obj = amxd_object_findf(obj, ".Link.[Name == '%s'].", GET_CHAR(args, "Name"));
-    ethernet_info_t* ethernet = NULL;
+    const char* netdev_intf_name = GET_CHAR(args, "Name");
     bool enable = GET_BOOL(args, "Enable");
 
-    when_null_trace(link_obj, exit, ERROR, "Could not get object");
-    ethernet = (ethernet_info_t*) link_obj->priv;
-    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
-    SAH_TRACEZ_INFO(ME, "Setting %s to %s", ethernet->netdev_intf, enable ? "enable" : "disable");
-    rv = set_ethernet_enabled(ethernet, enable);
-    when_failed_trace(rv, exit, ERROR, "Failed to %s ethernet link %s: %d",
-                      enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+    when_str_empty_trace(netdev_intf_name, exit, ERROR, "No netdev interface name given, invalid argument");
+
+    SAH_TRACEZ_INFO(ME, "Setting %s to %s", netdev_intf_name, enable ? "enable" : "disable");
+    rv = set_ethernet_enabled(netdev_intf_name, enable);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to %s ethernet link %s: %d",
+                         enable ? "enable" : "disable", netdev_intf_name, rv);
+        status = amxd_status_unknown_error;
+    }
 
 exit:
-    return rv;
+    return status;
 }

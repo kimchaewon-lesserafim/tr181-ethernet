@@ -496,7 +496,7 @@ int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable) {
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
     when_false_trace(ethernet->type == ETHERNET_INTERFACE, exit, ERROR, "not an ethernet interface, invalid argument");
 
-    ret = set_ethernet_enabled(ethernet, enable);
+    ret = set_ethernet_enabled(ethernet->netdev_intf, enable);
 
 exit:
     return ret;

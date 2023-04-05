@@ -274,17 +274,16 @@ exit:
     return rv;
 }
 
-int set_ethernet_enabled(ethernet_info_t* ethernet, bool enable) {
+int set_ethernet_enabled(const char* netdev_intf_name, bool enable) {
     int ret = -1;
     struct ifreq ifreq;
     ifreq.ifr_flags = 0;
 
-    when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
-    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "no netdev interface given, invalid argument");
+    when_str_empty_trace(netdev_intf_name, exit, ERROR, "No netdev interface name given, invalid argument");
 
-    strncpy(ifreq.ifr_name, ethernet->netdev_intf, IF_NAMESIZE);
+    strncpy(ifreq.ifr_name, netdev_intf_name, IF_NAMESIZE);
     ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
-    SAH_TRACEZ_INFO(ME, "Set \"%s\" %s", ethernet->netdev_intf, enable ? "up" : "down");
+    SAH_TRACEZ_INFO(ME, "Set \"%s\" %s", netdev_intf_name, enable ? "up" : "down");
 
     ioctl_intf_enable(ifreq, enable);
     ret = 0;
