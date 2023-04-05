@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.8 - 2023-04-05(16:29:12 +0000)
+
+### Fixes
+
+- Sometimes after a reboot the bridge is down
+
 ## Release v1.9.7 - 2023-04-03(11:44:49 +0000)
 
 ### Other
