@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.9 - 2023-04-05(16:32:29 +0000)
+
+### Fixes
+
+-  tr181-ethernet *.LastChanges are wrong in datamodel
+
 ## Release v1.9.8 - 2023-04-05(16:29:12 +0000)
 
 ### Fixes

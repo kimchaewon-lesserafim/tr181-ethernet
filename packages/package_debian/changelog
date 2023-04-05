@@ -1,3 +1,9 @@
+ethernet-manager (1.9.9) unstable; urgency=medium
+
+  *  tr181-ethernet *.LastChanges are wrong in datamodel
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 16:32:30 +0000
+
 ethernet-manager (1.9.8) unstable; urgency=medium
 
   * Sometimes after a reboot the bridge is down
