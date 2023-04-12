@@ -27,7 +27,7 @@
     };
 
     trace-zones = {
-        ethernet = 200, actions = 200, events = 200, utils = 200, nm_populate = 200, mac = 200
+        ethernet = 200, actions = 200, events = 200, utils = 200, nm_populate = 200, mac = 200, rpc = 200
     };
 
     ethernet-manager = {

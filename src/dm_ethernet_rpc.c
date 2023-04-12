@@ -90,7 +90,10 @@ amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* fun
         SAH_TRACEZ_ERROR(ME, "Failed to %s ethernet link %s: %d",
                          enable ? "enable" : "disable", netdev_intf_name, rv);
         status = amxd_status_unknown_error;
+        goto exit;
     }
+
+    status = amxd_status_ok;
 
 exit:
     return status;
