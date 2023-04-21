@@ -388,7 +388,7 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
     ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
+    amxc_string_setf(&expr, "eobject == 'NetDev.Link.[%s].' && "
                      "contains('parameters.State')", ethernet->netdev_intf);
     if(ethernet->netdev_status_subscription != NULL) {
         amxb_subscription_delete(&(ethernet->netdev_status_subscription));
@@ -420,7 +420,7 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
     ctx = ethernet_get_netdev_ctx();
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
+    amxc_string_setf(&expr, "eobject == 'NetDev.Link.[%s].' && "
                      "contains('parameters.LLAddress')", ethernet->netdev_intf);
     if(ethernet->netdev_mac_subscription != NULL) {
         amxb_subscription_delete(&(ethernet->netdev_mac_subscription));
