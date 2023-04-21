@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.11 - 2023-04-21(10:20:08 +0000)
+
+### Fixes
+
+- Handle a dot in the NetDev name
+
 ## Release v1.9.10 - 2023-04-12(09:42:34 +0000)
 
 ### Fixes

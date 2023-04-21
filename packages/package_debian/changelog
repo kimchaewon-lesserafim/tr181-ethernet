@@ -1,3 +1,9 @@
+ethernet-manager (1.9.11) unstable; urgency=medium
+
+  * Handle a dot in the NetDev name
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Apr 2023 10:20:08 +0000
+
 ethernet-manager (1.9.10) unstable; urgency=medium
 
   * Sometimes after a reboot the bridge is down
