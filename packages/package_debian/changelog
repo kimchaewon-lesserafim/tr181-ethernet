@@ -1,3 +1,9 @@
+ethernet-manager (1.10.0) unstable; urgency=medium
+
+  * Add support for GPON as physicalType in wan-manager
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 18 May 2023 05:39:01 +0000
+
 ethernet-manager (1.9.11) unstable; urgency=medium
 
   * Handle a dot in the NetDev name
