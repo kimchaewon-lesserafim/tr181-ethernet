@@ -22,5 +22,10 @@
             parameter LowerLayers = "Device.Bridging.Bridge.3.Port.1.";
             parameter MACAddress = "$(BASEMACADDRESS)";
         }
+        instance add ("eth_xpon", Name = "veip0") {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1.";
+            parameter MACAddress = "$(BASEMACADDRESS)";
+        }
     }
 }
