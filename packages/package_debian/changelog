@@ -1,3 +1,9 @@
+ethernet-manager (1.10.2) unstable; urgency=medium
+
+  * Add PON interface(s) to ucode files
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 08 Jun 2023 16:29:30 +0000
+
 ethernet-manager (1.10.1) unstable; urgency=medium
 
   * - [HTTPManager][WebUI] Create plugin's ACLs permissions

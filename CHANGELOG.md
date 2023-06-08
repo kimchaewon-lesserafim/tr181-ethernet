@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.2 - 2023-06-08(16:29:30 +0000)
+
+### Fixes
+
+- Add PON interface(s) to ucode files
+
 ## Release v1.10.1 - 2023-05-24(06:59:28 +0000)
 
 ### Other
