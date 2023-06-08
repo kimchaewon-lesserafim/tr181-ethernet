@@ -29,5 +29,12 @@ if (UpstreamItfIdx >= 0 ) : %}
             parameter LowerLayers = "Device.Bridging.Bridge.3.Port.1.";
             parameter MACAddress = "$(BASEMACADDRESS)";
         }
+        {% for ( let Itf in BD.Interfaces ) : if ( Itf.Type == "xpon" ) : %}
+        instance add ("eth_xpon", Name = {{Itf.Name}}) {
+            parameter Enable = "true";
+            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1.";
+            parameter MACAddress = "$(BASEMACADDRESS)";
+        }
+        {% endif; endfor; %}
     }
 }
