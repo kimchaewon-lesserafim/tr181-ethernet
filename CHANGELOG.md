@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.3 - 2023-07-19(12:35:03 +0000)
+
+### Fixes
+
+- Should not be able to have more than one upstream interface configured
+
 ## Release v1.10.2 - 2023-06-08(16:29:30 +0000)
 
 ### Fixes

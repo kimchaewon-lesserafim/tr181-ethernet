@@ -1,3 +1,9 @@
+ethernet-manager (1.10.3) unstable; urgency=medium
+
+  * Should not be able to have more than one upstream interface configured
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 19 Jul 2023 12:35:03 +0000
+
 ethernet-manager (1.10.2) unstable; urgency=medium
 
   * Add PON interface(s) to ucode files
