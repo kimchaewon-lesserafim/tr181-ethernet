@@ -143,6 +143,7 @@ int test_dm_teardown(UNUSED void** state) {
     amxo_resolver_import_close_all();
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
+    handle_events();
 
     test_unregister_dummy_be();
 

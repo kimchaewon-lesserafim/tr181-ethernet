@@ -199,3 +199,38 @@ amxd_status_t _ethernet_vlanterm_removed(amxd_object_t* object,
 exit:
     return rv;
 }
+amxd_status_t _ethernet_check_interface_upstream(amxd_object_t* object,
+                                                 amxd_param_t* param,
+                                                 amxd_action_t reason,
+                                                 const amxc_var_t* const args,
+                                                 amxc_var_t* const retval,
+                                                 void* priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_object_t* interface = NULL;
+    bool interface_upstream = false;
+    bool interface_upstream_old = false;
+
+    if(reason != action_param_validate) {
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    // checks if value can be converted to parameter type.
+    rv = amxd_action_param_validate(object, param, reason, args, retval, priv);
+    when_failed(rv, exit);
+
+    interface_upstream = amxc_var_dyncast(bool, args);
+    interface_upstream_old = amxc_var_dyncast(bool, &param->value);
+
+    if(interface_upstream && !interface_upstream_old) {
+        interface = amxd_object_findf(object, "^.[Upstream == true]");
+        when_not_null_status(interface, exit, rv = amxd_status_invalid_value);
+        SAH_TRACEZ_INFO(ME, "%s is now configured in upstream", object->name);
+        rv = amxd_status_ok;
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
