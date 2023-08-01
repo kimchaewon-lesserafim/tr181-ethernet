@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.4 - 2023-08-01(11:50:02 +0000)
+
+### Fixes
+
+- The DuplexMode and MaxBitRate doesn't change the bitrate and duplex mode
+
 ## Release v1.10.3 - 2023-07-19(12:35:03 +0000)
 
 ### Fixes

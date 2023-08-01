@@ -1,3 +1,9 @@
+ethernet-manager (1.10.4) unstable; urgency=medium
+
+  * The DuplexMode and MaxBitRate doesn't change the bitrate and duplex mode
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 01 Aug 2023 11:50:02 +0000
+
 ethernet-manager (1.10.3) unstable; urgency=medium
 
   * Should not be able to have more than one upstream interface configured
