@@ -304,13 +304,37 @@ exit:
     return rv;
 }
 
+static amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    struct ifreq ifr;
+    int fd = -1;
+
+    when_null(ecmd, exit);
+    when_null(name, exit);
+    when_str_empty(name, exit);
+
+    memset(&ifr, 0, sizeof(ifr));
+    fd = socket(AF_INET, SOCK_DGRAM, 0);
+    when_true_trace(fd == -1, exit, ERROR, "socket creation failed - %s", strerror(errno));
+
+    ecmd->cmd = cmd;
+    ifr.ifr_data = (caddr_t) ecmd;
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, ERROR, "ioctl call failed - %s", strerror(errno));
+    rv = amxd_status_ok;
+
+close_fd:
+    close(fd);
+exit:
+    return rv;
+}
+
 amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     struct ethtool_cmd ecmd;
-    struct ifreq ifr;
-    int fd;
     const char* duplex_mode[] = {"Half", "Full", "Unknown"};
     amxd_trans_init(&trans);
     const char* name = ethernet->netdev_intf;
@@ -320,16 +344,8 @@ amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
     when_str_empty(name, exit);
 
     memset(&ecmd, 0, sizeof(ecmd));
-    memset(&ifr, 0, sizeof(ifr));
-    fd = socket(AF_INET, SOCK_DGRAM, 0);
-    when_false_trace(fd > 0, exit, ERROR, "socket creation failed - %s", strerror(errno));
-
-    ecmd.cmd = ETHTOOL_GSET;
-    ifr.ifr_data = (caddr_t) &ecmd;
-    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
-    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
-    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, ERROR, "ioctl call failed - %s", strerror(errno));
-    when_false_trace((ecmd.duplex <= 2), close_fd, ERROR, "ioctl returned a malformed value");
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
+    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value");
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, ethernet->object);
@@ -337,10 +353,109 @@ amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
     amxd_trans_set_value(cstring_t, &trans, "CurrentDuplexMode", duplex_mode[ecmd.duplex]);
     rv = amxd_trans_apply(&trans, dm);
 
-close_fd:
-    close(fd);
 exit:
     amxd_trans_clean(&trans);
+    return rv;
+}
+
+static int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
+    struct _capabilities {
+        uint32_t caps;
+        int32_t speed;
+    } capabilities[] = {
+        {SUPPORTED_10baseT_Half, 10},
+        {SUPPORTED_10baseT_Full, 100},
+        {SUPPORTED_100baseT_Half, 100},
+        {SUPPORTED_100baseT_Full, 100},
+        {SUPPORTED_1000baseT_Half, 1000},
+        {SUPPORTED_1000baseT_Full, 1000},
+        {SUPPORTED_10000baseT_Full, 1000},
+        {SUPPORTED_2500baseX_Full, 2500},
+        {SUPPORTED_1000baseKX_Full, 1000},
+        {SUPPORTED_10000baseKX4_Full, 10000},
+        {SUPPORTED_10000baseKR_Full, 10000},
+        {SUPPORTED_10000baseR_FEC, 10000},
+        {SUPPORTED_20000baseMLD2_Full, 20000},
+        {SUPPORTED_20000baseKR2_Full, 20000},
+#ifdef SUPPORTED_40000baseKR4_Full
+        {SUPPORTED_40000baseKR4_Full, 40000},
+        {SUPPORTED_40000baseCR4_Full, 40000},
+        {SUPPORTED_40000baseSR4_Full, 40000},
+        {SUPPORTED_40000baseLR4_Full, 40000},
+#endif
+#ifdef SUPPORTED_56000baseKR4_Full
+        {SUPPORTED_56000baseKR4_Full, 56000},
+        {SUPPORTED_56000baseCR4_Full, 56000},
+        {SUPPORTED_56000baseSR4_Full, 56000},
+        {SUPPORTED_56000baseLR4_Full, 56000},
+#endif
+    };
+    size_t nr_capabilities = sizeof(capabilities) / sizeof(capabilities[0]);
+    size_t i = 0;
+    int32_t speed = 10;
+
+    for(i = nr_capabilities - 1; i > 0; i--) {
+        if(ecmd->supported & capabilities[i].caps) {
+            return capabilities[i].speed;
+        }
+    }
+    return speed;
+}
+
+amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
+    amxd_status_t rv = amxd_status_invalid_value;
+    struct ethtool_cmd ecmd;
+    const char* name = ethernet->netdev_intf;
+
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change configuration");
+    when_str_empty(name, exit);
+
+    memset(&ecmd, 0, sizeof(ecmd));
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
+    when_true(rv != amxd_status_ok, exit);
+    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value");
+
+    rv = amxd_status_invalid_value;
+    if(!strcmp("DuplexMode", key)) {
+        const char* duplex = amxc_var_constcast(cstring_t, value);
+        ecmd.duplex = DUPLEX_UNKNOWN;
+        if(0 == strcmp("Full", duplex)) {
+            ecmd.duplex = DUPLEX_FULL;
+        }
+        if(0 == strcmp("Half", duplex)) {
+            ecmd.duplex = DUPLEX_HALF;
+        }
+    }
+    if(!strcmp("MaxBitRate", key)) {
+        int32_t speed = amxc_var_dyncast(int32_t, value);
+        switch(speed) {
+        case SPEED_UNKNOWN:     // -1
+            speed = ethernet_ethtool_get_biterate(&ecmd);
+            ethtool_cmd_speed_set(&ecmd, speed);
+            break;
+        case 10:
+        case 100:
+        case 1000:
+        case 2500:
+        case 5000:
+        case 10000:
+        case 14000:
+        case 20000:
+        case 25000:
+        case 40000:
+        case 50000:
+        case 56000:
+        case 100000:
+            ethtool_cmd_speed_set(&ecmd, speed);
+            break;
+        default:
+            SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
+            goto exit;
+        }
+    }
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
+
+exit:
     return rv;
 }
 

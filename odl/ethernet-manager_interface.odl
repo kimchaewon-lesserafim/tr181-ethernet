@@ -106,7 +106,9 @@
             *
             * @version 1.0
             */
-            int32 MaxBitRate;
+            int32 MaxBitRate {
+                on action write call ethernet_set_interface_config;
+            }
 
             /**
             * The current upstream and downstream PHY bit rate on this interface (expressed in Mbps).
@@ -126,6 +128,7 @@
             */
             string DuplexMode = "Auto" {
                    on action validate call check_enum ["Half", "Full", "Auto"];
+                   on action write call ethernet_set_interface_config;
             }
 
             /**

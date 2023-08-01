@@ -65,6 +65,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <cmocka.h>
+#include <linux/sockios.h>
 
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
@@ -82,6 +83,7 @@
 #include "ethernet_actions.h"
 
 #include "../common/mock.h"
+#include "../common/mock_ioctl.h"
 #include "test_dm_events_actions.h"
 
 static amxd_dm_t dm;
@@ -183,6 +185,7 @@ void test_interface_create(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
+
 }
 
 void test_interface_enable(UNUSED void** state) {
@@ -220,6 +223,129 @@ void test_interface_upstream(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
     amxd_trans_clean(&trans);
     handle_events();
+}
+
+void test_interface_write_config(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* intf_obj = NULL;
+    uint32_t maxbitrate = 0;
+    cstring_t duplexmode = NULL;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // bit rate test
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(int32_t, &trans, "MaxBitRate", 100);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // this part down/up of the interface simulate what the driver do.
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "down");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    intf_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(intf_obj);
+    maxbitrate = amxd_object_get_value(uint32_t, intf_obj, "CurrentBitRate", NULL);
+    assert_int_equal(maxbitrate, 100);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(int32_t, &trans, "MaxBitRate", -1);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "down");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    intf_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(intf_obj);
+    maxbitrate = amxd_object_get_value(uint32_t, intf_obj, "CurrentBitRate", NULL);
+    assert_int_equal(maxbitrate, 1000);
+    handle_events();
+
+    // duplex mode test
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(cstring_t, &trans, "DuplexMode", "Half");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "down");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "State", "up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    intf_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(intf_obj);
+    duplexmode = amxd_object_get_value(cstring_t, intf_obj, "CurrentDuplexMode", NULL);
+    assert_string_equal(duplexmode, "Half");
+    free(duplexmode);
+    handle_events();
+
+// error case
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(int32_t, &trans, "MaxBitRate", 150);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(cstring_t, &trans, "DuplexMode", "dos");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    ioctl_should_fail_on(SIOCETHTOOL);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(int32_t, &trans, "MaxBitRate", 100);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_unknown_error);
+    amxd_trans_clean(&trans);
+    handle_events();
+    ioctl_should_fail_on(DO_NOT_FAIL);
 }
 
 void test_link_create(UNUSED void** state) {

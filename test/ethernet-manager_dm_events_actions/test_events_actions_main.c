@@ -83,6 +83,7 @@ int main(void) {
         cmocka_unit_test(test_interface_create),
         cmocka_unit_test(test_interface_enable),
         cmocka_unit_test(test_interface_upstream),
+        cmocka_unit_test(test_interface_write_config),
         cmocka_unit_test(test_link_create),
         cmocka_unit_test(test_vlanterm_create),
         cmocka_unit_test(test_vlanterm_enable),

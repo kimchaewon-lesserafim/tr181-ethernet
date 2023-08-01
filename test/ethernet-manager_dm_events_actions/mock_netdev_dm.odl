@@ -8,7 +8,7 @@ object NetDev {
 
 %populate {
     object NetDev.Link {
-        instance add(1) {
+        instance add("eth0") {
             parameter Name="eth0";
             parameter State="down";
             parameter Index=1;

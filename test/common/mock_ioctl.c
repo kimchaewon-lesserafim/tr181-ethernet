@@ -64,10 +64,16 @@
 #include <dlfcn.h>
 #include <net/if.h>
 #include <net/if_arp.h>
+#include <linux/ethtool.h>
 #include <linux/sockios.h>
 #include "mock_ioctl.h"
 
 unsigned long request_to_fail = DO_NOT_FAIL;
+
+static uint8_t duplexmode = DUPLEX_FULL;
+static int32_t speed = SPEED_1000;
+
+
 
 int ioctl(int d, unsigned long request, struct ifreq* ifr);
 
@@ -78,7 +84,7 @@ void ioctl_should_fail_on(unsigned long request) {
 
 int ioctl(int d, unsigned long request, struct ifreq* ifr) {
     (void) d;
-    (void) ifr;
+    struct ethtool_cmd* ecmd;
 
     if(request == SIOCGIFHWADDR) {
         if(request_to_fail == NO_ARPHRD_ETHER) {
@@ -90,7 +96,41 @@ int ioctl(int d, unsigned long request, struct ifreq* ifr) {
     }
 
     if(request == request_to_fail) {
-        return -1;
+        goto exit;
     }
+
+    if(request == SIOCETHTOOL) {
+        ecmd = (struct ethtool_cmd*) ifr->ifr_data;
+        if(NULL == ecmd) {
+            goto exit;
+        }
+
+        if(ETHTOOL_GSET == ecmd->cmd) {
+            ecmd->supported = SUPPORTED_TP | SUPPORTED_Autoneg | SUPPORTED_10baseT_Half |
+                SUPPORTED_10baseT_Full | SUPPORTED_100baseT_Half | SUPPORTED_100baseT_Full |
+                SUPPORTED_1000baseT_Half | SUPPORTED_1000baseT_Full;
+            ecmd->advertising = 255;
+            ecmd->duplex = duplexmode;
+            ecmd->port = PORT_TP;
+            ecmd->phy_address = 2;
+            ecmd->transceiver = XCVR_INTERNAL;
+            ecmd->autoneg = AUTONEG_ENABLE;
+            ecmd->mdio_support = 0;
+            ecmd->maxtxpkt = 0;
+            ecmd->maxrxpkt = 0;
+            ecmd->eth_tp_mdix = ETH_TP_MDI_AUTO;
+            ecmd->eth_tp_mdix_ctrl = ETH_TP_MDI_AUTO;
+            ecmd->lp_advertising = 0;
+            ethtool_cmd_speed_set(ecmd, speed);
+        }
+        if(ETHTOOL_SSET == ecmd->cmd) {
+            duplexmode = ecmd->duplex;
+            speed = ethtool_cmd_speed(ecmd);
+        }
+    }
+
     return 0;
+
+exit:
+    return -1;
 }
