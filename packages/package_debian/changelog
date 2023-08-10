@@ -1,3 +1,9 @@
+ethernet-manager (1.10.5) unstable; urgency=medium
+
+  * [TR181-Ethernet] MAC address are not updated if set externally by the system
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Aug 2023 12:55:29 +0000
+
 ethernet-manager (1.10.4) unstable; urgency=medium
 
   * The DuplexMode and MaxBitRate doesn't change the bitrate and duplex mode

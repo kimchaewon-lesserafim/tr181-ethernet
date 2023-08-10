@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.5 - 2023-08-10(12:55:29 +0000)
+
+### Fixes
+
+- [TR181-Ethernet] MAC address are not updated if set externally by the system
+
 ## Release v1.10.4 - 2023-08-01(11:50:02 +0000)
 
 ### Fixes
