@@ -289,6 +289,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
     if(strcmp(status, "up") == 0) {
         dm_ethernet_ethtool_update(ethernet);
+        get_mac_address(ethernet);
     } else {
         reset_ethtool(ethernet);
     }

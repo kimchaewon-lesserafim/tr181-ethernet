@@ -337,7 +337,7 @@ void test_netdev_mac_subscription(UNUSED void** state) {
     assert_non_null(obj);
     char* mac = amxd_object_get_value(cstring_t, obj, "MACAddress", NULL);
     assert_non_null(mac);
-    assert_string_equal(mac, "");
+    assert_string_equal(mac, "00:00:00:00:00:00");
     free(mac);
 
     amxd_trans_init(&trans);
