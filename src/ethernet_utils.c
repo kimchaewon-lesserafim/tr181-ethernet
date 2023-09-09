@@ -73,6 +73,11 @@
 #include <linux/sockios.h>
 
 #include "ethernet.h"
+
+#if defined ETHTOOL_GLINKSETTINGS && defined ETHTOOL_SLINKSETTINGS
+#include "ethernet_ethtool_utils.h"
+#endif
+
 #include "ethernet_utils.h"
 #include "ethernet_mac.h"
 
@@ -305,7 +310,7 @@ exit:
     return rv;
 }
 
-static amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd) {
+amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd) {
     amxd_status_t rv = amxd_status_unknown_error;
     struct ifreq ifr;
     int fd = -1;
@@ -332,20 +337,26 @@ exit:
 }
 
 amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
+#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
+    return dm_ethernet_ethtool_linksettings_update(ethernet);
+#else
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     struct ethtool_cmd ecmd;
     const char* duplex_mode[] = {"Half", "Full", "Unknown"};
-    amxd_trans_init(&trans);
     const char* name = ethernet->netdev_intf;
+
+    amxd_trans_init(&trans);
 
     when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
     when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
     when_str_empty(name, exit);
 
     memset(&ecmd, 0, sizeof(ecmd));
+
     rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
+
     when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value");
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
@@ -357,9 +368,10 @@ amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
 exit:
     amxd_trans_clean(&trans);
     return rv;
+#endif
 }
 
-static int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
+int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
     struct _capabilities {
         uint32_t caps;
         int32_t speed;
@@ -404,6 +416,9 @@ static int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
 }
 
 amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
+#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
+    return dm_ethernet_ethtool_set_linksettings(ethernet, key, value);
+#else
     amxd_status_t rv = amxd_status_invalid_value;
     struct ethtool_cmd ecmd;
     const char* name = ethernet->netdev_intf;
@@ -455,9 +470,9 @@ amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key
         }
     }
     rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
-
 exit:
     return rv;
+#endif
 }
 
 /**

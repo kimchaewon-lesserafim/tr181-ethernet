@@ -105,7 +105,11 @@ int ioctl(int d, unsigned long request, struct ifreq* ifr) {
             goto exit;
         }
 
+#ifdef ETHTOOL_GLINKSETTINGS
+        if((ETHTOOL_GSET == ecmd->cmd) || (ETHTOOL_GLINKSETTINGS == ecmd->cmd)) {
+#else
         if(ETHTOOL_GSET == ecmd->cmd) {
+#endif
             ecmd->supported = SUPPORTED_TP | SUPPORTED_Autoneg | SUPPORTED_10baseT_Half |
                 SUPPORTED_10baseT_Full | SUPPORTED_100baseT_Half | SUPPORTED_100baseT_Full |
                 SUPPORTED_1000baseT_Half | SUPPORTED_1000baseT_Full;
@@ -123,7 +127,11 @@ int ioctl(int d, unsigned long request, struct ifreq* ifr) {
             ecmd->lp_advertising = 0;
             ethtool_cmd_speed_set(ecmd, speed);
         }
+#ifdef ETHTOOL_SLINKSETTINGS
+        if((ETHTOOL_SSET == ecmd->cmd) || (ETHTOOL_SLINKSETTINGS == ecmd->cmd)) {
+#else
         if(ETHTOOL_SSET == ecmd->cmd) {
+#endif
             duplexmode = ecmd->duplex;
             speed = ethtool_cmd_speed(ecmd);
         }
