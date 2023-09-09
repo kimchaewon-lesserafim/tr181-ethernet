@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.6 - 2023-09-09(06:27:23 +0000)
+
+### Other
+
+- Add support for ioctl ETHTOOL_xLINKSETTINGS
+
 ## Release v1.10.5 - 2023-08-10(12:55:29 +0000)
 
 ### Fixes
