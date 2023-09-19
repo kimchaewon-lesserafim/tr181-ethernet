@@ -78,8 +78,8 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
+int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable);
 int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd);
-int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable);
 amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value);
 amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd);
 /* Get system uptime in seconds */

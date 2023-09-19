@@ -49,7 +49,7 @@ include "ethernet-manager_vlantermination.odl";
     // Interface events
     on event "dm:instance-added" call ethernet_interface_added
         filter 'path == "Ethernet.Interface."';
-    on event "dm:object-changed" call ethernet_interface_enable_changed
+    on event "dm:object-changed" call ethernet_enable_changed
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.Enable")';
 
     // Link events
@@ -59,11 +59,13 @@ include "ethernet-manager_vlantermination.odl";
         filter 'path matches "Ethernet\.Link\.$"';
     on event "dm:object-changed" call ethernet_link_mac_changed
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.MACAddress")';
+    on event "dm:object-changed" call ethernet_enable_changed
+        filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.Enable")';
 
     // VLANTermination events
     on event "dm:instance-added" call ethernet_vlanterm_added
         filter 'path == "Ethernet.VLANTermination."';
-    on event "dm:object-changed" call ethernet_enable_changed
+    on event "dm:object-changed" call ethernet_vlanterm_enable_changed
         filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.Enable")';
     on event "dm:object-changed" call ethernet_llayer_changed
         filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.LowerLayers")';

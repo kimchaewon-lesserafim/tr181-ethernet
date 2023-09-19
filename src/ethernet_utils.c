@@ -618,16 +618,27 @@ exit:
 }
 
 /**
- * @brief Enable or disable an ethernet interface
+ * @brief Enable or disable an interface or link.
+ *  Links can only be toggled if the LowerLayers parameter is empty.
  * @param ethernet pointer to the ethernet info structure
  * @param enable Boolean to indicate whether the interface should be
  *               enabled or disabled
  * @return 0 in case of success, non 0 otherwise
  */
-int ethernet_interface_set_enabled(ethernet_info_t* ethernet, bool enable) {
+int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
     int ret = -1;
+
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
-    when_false_trace(ethernet->type == ETHERNET_INTERFACE, exit, ERROR, "not an ethernet interface, invalid argument");
+    if(ethernet->type != ETHERNET_INTERFACE) {
+        char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
+        if((llayers != NULL) && (*llayers != 0)) {
+            SAH_TRACEZ_INFO(ME, "Link Enable only works for Links with no LowerLayers set");
+            ret = 0;
+            free(llayers);
+            goto exit;
+        }
+        free(llayers);
+    }
 
     ret = set_ethernet_enabled(ethernet->netdev_intf, enable);
 

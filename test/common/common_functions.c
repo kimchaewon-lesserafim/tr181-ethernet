@@ -149,14 +149,14 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_vlanterm_removed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_interface_added",
                                             AMXO_FUNC(_ethernet_interface_added)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_interface_enable_changed",
-                                            AMXO_FUNC(_ethernet_interface_enable_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_link_added",
                                             AMXO_FUNC(_ethernet_link_added)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanterm_added",
-                                            AMXO_FUNC(_ethernet_vlanterm_added)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_enable_changed",
                                             AMXO_FUNC(_ethernet_enable_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanterm_added",
+                                            AMXO_FUNC(_ethernet_vlanterm_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanterm_enable_changed",
+                                            AMXO_FUNC(_ethernet_vlanterm_enable_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_llayer_changed",
                                             AMXO_FUNC(_ethernet_llayer_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanid_changed",
