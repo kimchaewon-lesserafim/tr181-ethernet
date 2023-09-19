@@ -1,3 +1,9 @@
+ethernet-manager (1.11.0) unstable; urgency=medium
+
+  * Enable loopback interface at boot
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Sep 2023 09:49:54 +0000
+
 ethernet-manager (1.10.6) unstable; urgency=medium
 
   * Add support for ioctl ETHTOOL_xLINKSETTINGS

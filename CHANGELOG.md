@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.0 - 2023-09-19(09:49:53 +0000)
+
+### New
+
+- Enable loopback interface at boot
+
 ## Release v1.10.6 - 2023-09-09(06:27:23 +0000)
 
 ### Other
