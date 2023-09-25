@@ -1,3 +1,9 @@
+ethernet-manager (1.12.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop] tr181-ethernet plugin must be adapted to run as non-root and lmited capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 25 Sep 2023 12:41:50 +0000
+
 ethernet-manager (1.11.0) unstable; urgency=medium
 
   * Enable loopback interface at boot

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.0 - 2023-09-25(12:41:49 +0000)
+
+### New
+
+- [amxrt][no-root-user][capability drop] tr181-ethernet plugin must be adapted to run as non-root and lmited capabilities
+
 ## Release v1.11.0 - 2023-09-19(09:49:53 +0000)
 
 ### New
