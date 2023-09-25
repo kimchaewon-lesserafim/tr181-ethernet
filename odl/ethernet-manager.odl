@@ -67,6 +67,7 @@ import "mod-netmodel.so" as "${mod_name}";
 import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
+#include "ethernet-manager_caps.odl";
 include "${definition_file}";
 
 %define {
