@@ -1,3 +1,5 @@
+#include "mod_sahtrace.odl";
+
 %config {
     name = "ethernet-manager";
     mod_name = "mod_nm";
@@ -23,11 +25,11 @@
     // SAHTRACE
     sahtrace = {
         type = "syslog",
-        level = 200
+        level = "${default_log_level}"
     };
 
     trace-zones = {
-        ethernet = 200, actions = 200, events = 200, utils = 200, nm_populate = 200, mac = 200, rpc = 200
+        ethernet = "${default_trace_zone_level}", actions = "${default_trace_zone_level}", events = "${default_trace_zone_level}", utils = "${default_trace_zone_level}", nm_populate = "${default_trace_zone_level}", mac = "${default_trace_zone_level}", rpc = "${default_trace_zone_level}"
     };
 
     ethernet-manager = {
@@ -66,7 +68,6 @@ import "mod-dmext.so";
 import "mod-netmodel.so" as "${mod_name}";
 import "${name}.so" as "${name}";
 
-#include "mod_sahtrace.odl";
 #include "ethernet-manager_caps.odl";
 include "${definition_file}";
 
