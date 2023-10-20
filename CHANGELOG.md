@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.2 - 2023-10-20(09:30:35 +0000)
+
+### Changes
+
+- Add unique MACAddress parameter to the different instances
+
 ## Release v1.12.1 - 2023-10-13(14:13:46 +0000)
 
 ### Changes

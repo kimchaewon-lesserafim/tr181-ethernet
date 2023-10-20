@@ -1,3 +1,9 @@
+ethernet-manager (1.12.2) unstable; urgency=medium
+
+  * Add unique MACAddress parameter to the different instances
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 20 Oct 2023 09:30:35 +0000
+
 ethernet-manager (1.12.1) unstable; urgency=medium
 
   *  All applications using sahtrace logs should use default log levels
