@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.3 - 2023-10-26(13:18:21 +0000)
+
+### Fixes
+
+- Ethernet manager is not applying mac addresses correctly
+
 ## Release v1.12.2 - 2023-10-20(09:30:35 +0000)
 
 ### Changes
