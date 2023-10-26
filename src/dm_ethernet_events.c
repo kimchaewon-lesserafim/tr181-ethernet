@@ -241,14 +241,14 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     ethernet->object = link_obj;
     ethernet->type = ETHERNET_LINK;
 
-    netdev_link_added_subscription_new(ethernet);
-    netdev_link_state_subscription_new(ethernet);
-
     if((mac_addr == NULL) || (*mac_addr == 0)) {
         get_mac_address(ethernet);
     } else {
         set_mac_address(ethernet, mac_addr);
     }
+
+    netdev_link_added_subscription_new(ethernet);
+    netdev_link_state_subscription_new(ethernet);
 
     ret = ethernet_info_set_enabled(ethernet, enable);
     when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",

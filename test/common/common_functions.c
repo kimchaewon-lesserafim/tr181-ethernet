@@ -67,6 +67,7 @@
 #include "ethernet.h"
 #include "ethernet_actions.h"
 #include "ethernet_events.h"
+#include "ethernet_rpc.h"
 
 #include "../common/mock.h"
 #include "../common/common_functions.h"
@@ -169,6 +170,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_check_interface_upstream)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_set_interface_config",
                                             AMXO_FUNC(_ethernet_set_interface_config)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "EnableLink",
+                                            AMXO_FUNC(_EnableLink)), 0);
 
     dummy_resolve_mod_dmstat_functions(parser);
     dummy_resolve_netmodel_functions(parser);
