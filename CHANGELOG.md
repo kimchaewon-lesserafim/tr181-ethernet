@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.0 - 2023-10-28(07:37:45 +0000)
+
+### New
+
+- Configure VLANPriority when creating VLANs
+
 ## Release v1.12.4 - 2023-10-28(07:09:36 +0000)
 
 ### Fixes

@@ -1,3 +1,9 @@
+ethernet-manager (1.13.0) unstable; urgency=medium
+
+  * Configure VLANPriority when creating VLANs
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 28 Oct 2023 07:37:45 +0000
+
 ethernet-manager (1.12.4) unstable; urgency=medium
 
   * Changing the MAC in linux should not update the MAC in the DM
