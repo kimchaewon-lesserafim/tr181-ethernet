@@ -274,6 +274,19 @@ exit:
     return rv;
 }
 
+int handle_mac_address(ethernet_info_t* ethernet) {
+    int rv = -1;
+    char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
+    if((mac_addr == NULL) || (*mac_addr == 0)) {
+        rv = get_mac_address(ethernet);
+    } else {
+        rv = set_mac_address(ethernet, mac_addr);
+    }
+
+    free(mac_addr);
+    return rv;
+}
+
 int set_ethernet_enabled(const char* netdev_intf_name, bool enable) {
     int ret = -1;
     struct ifreq ifreq;

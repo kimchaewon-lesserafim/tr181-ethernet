@@ -223,7 +223,6 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     amxd_object_t* link_templ_obj = amxd_dm_signal_get_object(dm, data);
     amxd_object_t* link_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
-    const char* mac_addr = GETP_CHAR(data, "parameters.MACAddress");
     bool enable = GETP_BOOL(data, "parameters.Enable");
     int ret = -1;
 
@@ -241,11 +240,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     ethernet->object = link_obj;
     ethernet->type = ETHERNET_LINK;
 
-    if((mac_addr == NULL) || (*mac_addr == 0)) {
-        get_mac_address(ethernet);
-    } else {
-        set_mac_address(ethernet, mac_addr);
-    }
+    handle_mac_address(ethernet);
 
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);

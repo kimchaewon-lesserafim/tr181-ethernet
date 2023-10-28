@@ -225,14 +225,7 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
     if(ethernet->type == ETHERNET_INTERFACE) {
         netdev_link_get_initial_mac(ethernet);
     } else if(ethernet->type == ETHERNET_LINK) {
-        char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object,
-                                               "MACAddress", NULL);
-        if((mac_addr == NULL) || (*mac_addr == 0)) {
-            get_mac_address(ethernet);
-        } else {
-            set_mac_address(ethernet, mac_addr);
-        }
-        free(mac_addr);
+        handle_mac_address(ethernet);
     }
 
 exit:
@@ -294,7 +287,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
     if(strcmp(status, "up") == 0) {
         dm_ethernet_ethtool_update(ethernet);
-        get_mac_address(ethernet);
+        handle_mac_address(ethernet);
     } else {
         reset_ethtool(ethernet);
     }
