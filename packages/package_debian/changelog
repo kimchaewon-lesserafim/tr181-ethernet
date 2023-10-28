@@ -1,3 +1,9 @@
+ethernet-manager (1.12.4) unstable; urgency=medium
+
+  * Changing the MAC in linux should not update the MAC in the DM
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 28 Oct 2023 07:09:36 +0000
+
 ethernet-manager (1.12.3) unstable; urgency=medium
 
   * Ethernet manager is not applying mac addresses correctly

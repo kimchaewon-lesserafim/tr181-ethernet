@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.4 - 2023-10-28(07:09:36 +0000)
+
+### Fixes
+
+- Changing the MAC in linux should not update the MAC in the DM
+
 ## Release v1.12.3 - 2023-10-26(13:18:21 +0000)
 
 ### Fixes
