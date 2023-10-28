@@ -76,6 +76,7 @@ void test_vlanterm_create(void** state);
 void test_vlanterm_enable(void** state);
 void test_vlanterm_llayers_change(void** state);
 void test_vlanterm_vlanid_change(void** state);
+void test_vlanterm_vlanprio_change(void** state);
 void test_link_delete(void** state);
 void test_wrong_reasons(void** state);
 

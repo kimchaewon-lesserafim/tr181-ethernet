@@ -90,6 +90,9 @@ void _ethernet_llayer_changed(const char* const sig_name,
 void _ethernet_vlanid_changed(const char* const sig_name,
                               const amxc_var_t* const data,
                               void* const priv);
+void _ethernet_vlanprio_changed(const char* const sig_name,
+                                const amxc_var_t* const data,
+                                void* const priv);
 
 void _ethernet_link_deleted(const char* const sig_name,
                             const amxc_var_t* const data,

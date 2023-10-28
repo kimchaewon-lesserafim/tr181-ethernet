@@ -155,6 +155,15 @@
             %persistent uint32 TPID = 33024;
 
             /**
+            * Vlan egress priority, number between 0 and 7
+            *
+            * @version 1.0
+            */
+            %persistent uint32 VLANPriority {
+                on action validate call check_range [0, 7];
+            }
+
+            /**
             * Throughput statistics for this interface.
             *
             * The CPE MUST reset the interface's Stats parameters

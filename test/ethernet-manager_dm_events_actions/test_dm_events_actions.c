@@ -386,9 +386,11 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "VLAN20");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 20);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 6);
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
@@ -407,6 +409,7 @@ void test_vlanterm_create(UNUSED void** state) {
     assert_non_null(vlanport_name);
     assert_string_equal(vlanport_name, "vlan10");
     assert_int_equal(GETP_INT32(&ret, "vlanid"), 10);
+    assert_int_equal(GETP_INT32(&ret, "egress_priority"), 3);
 
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
@@ -493,6 +496,7 @@ void test_vlanterm_llayers_change(UNUSED void** state) {
     assert_non_null(vlanport_name);
     assert_string_equal(vlanport_name, "vlan20");
     assert_int_equal(GETP_INT32(&ret, "vlanid"), 20);
+    assert_int_equal(GETP_INT32(&ret, "egress_priority"), 6);
 
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
@@ -530,6 +534,31 @@ void test_vlanterm_vlanid_change(UNUSED void** state) {
     assert_non_null(vlanport_name);
     assert_string_equal(vlanport_name, "vlan20");
     assert_int_equal(GETP_INT32(&ret, "vlanid"), 10);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_vlanprio_change(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* vlanterm_obj = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    vlanterm_obj = amxd_dm_findf(&dm, "Ethernet.VLANTermination.VLAN20");
+    assert_int_not_equal(amxd_object_get_value(uint32_t, vlanterm_obj, "VLANPriority", NULL), 1);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 1);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_prio_arg", &data, &ret);
+    assert_int_equal(GETP_INT32(&ret, "egress_priority"), 1);
 
     amxc_var_clean(&data);
     amxc_var_clean(&ret);

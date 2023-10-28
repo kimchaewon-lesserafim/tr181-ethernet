@@ -358,7 +358,6 @@ exit:
     return;
 }
 
-
 void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
@@ -379,6 +378,30 @@ void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
         mod_vlan_execute_function("destroy-vlan", ethernet);
         ethernet_close_nm_query(ethernet);
         ethernet_create_nm_query(ethernet);
+    }
+
+exit:
+    return;
+}
+
+void _ethernet_vlanprio_changed(UNUSED const char* const sig_name,
+                                const amxc_var_t* const data,
+                                UNUSED void* const priv) {
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
+    bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
+
+    SAH_TRACEZ_INFO(ME, "VLANPriority changed from \"%d\" to \"%d\"",
+                    GETP_UINT32(data, "parameters.VLANPriority.from"),
+                    GETP_UINT32(data, "parameters.VLANPriority.to"));
+
+    if(enabled) {
+        ethernet_info_t* ethernet = NULL;
+        when_null_trace(object, exit, ERROR, "could not get object");
+        when_null_trace(object->priv, exit, ERROR, "object has no private data");
+        ethernet = (ethernet_info_t*) object->priv;
+
+        mod_vlan_execute_function("set-vlan-priority", ethernet);
     }
 
 exit:

@@ -68,6 +68,7 @@ char* test = NULL;
 
 amxc_var_t last_create_args;
 amxc_var_t last_destroy_args;
+amxc_var_t last_prio_args;
 
 static int get_last_create_arg(UNUSED const char* function_name,
                                UNUSED UNUSED amxc_var_t* args,
@@ -82,6 +83,14 @@ static int get_last_destroy_arg(UNUSED const char* function_name,
                                 amxc_var_t* ret) {
     amxc_var_copy(ret, &last_destroy_args);
     amxc_var_clean(&last_destroy_args);
+    return 0;
+}
+
+static int get_last_prio_arg(UNUSED const char* function_name,
+                             UNUSED UNUSED amxc_var_t* args,
+                             amxc_var_t* ret) {
+    amxc_var_copy(ret, &last_prio_args);
+    amxc_var_clean(&last_prio_args);
     return 0;
 }
 
@@ -110,6 +119,8 @@ static int dummy_prio_func(UNUSED const char* function_name,
                            UNUSED UNUSED amxc_var_t* args,
                            UNUSED amxc_var_t* ret) {
     int rv = 0;
+    amxc_var_clean(&last_prio_args);
+    amxc_var_copy(&last_prio_args, args);
     return rv;
 }
 
@@ -121,12 +132,17 @@ static AMXM_CONSTRUCTOR dummy_module_start(void) {
     test = strdup("If stop is not called, valgrind will report this");
     (void) test;
 
+    amxc_var_init(&last_create_args);
+    amxc_var_init(&last_destroy_args);
+    amxc_var_init(&last_prio_args);
+
     amxm_module_register(&mod, so, MOD_VLAN_CTRL);
     amxm_module_add_function(mod, "create-vlan", dummy_create_func);
     amxm_module_add_function(mod, "destroy-vlan", dummy_destroy_func);
     amxm_module_add_function(mod, "set-vlan-priority", dummy_prio_func);
     amxm_module_add_function(mod, "get_last_create_arg", get_last_create_arg);
     amxm_module_add_function(mod, "get_last_destroy_arg", get_last_destroy_arg);
+    amxm_module_add_function(mod, "get_last_prio_arg", get_last_prio_arg);
 
     return 0;
 }
@@ -135,5 +151,6 @@ static AMXM_DESTRUCTOR dummy_module_stop(void) {
     free(test);
     amxc_var_clean(&last_create_args);
     amxc_var_clean(&last_destroy_args);
+    amxc_var_clean(&last_prio_args);
     return 0;
 }

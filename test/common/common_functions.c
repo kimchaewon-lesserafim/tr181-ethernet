@@ -162,6 +162,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_llayer_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanid_changed",
                                             AMXO_FUNC(_ethernet_vlanid_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_vlanprio_changed",
+                                            AMXO_FUNC(_ethernet_vlanprio_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_link_deleted",
                                             AMXO_FUNC(_ethernet_link_deleted)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_link_mac_changed",

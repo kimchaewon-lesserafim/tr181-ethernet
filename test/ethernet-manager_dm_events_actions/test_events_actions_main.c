@@ -89,6 +89,7 @@ int main(void) {
         cmocka_unit_test(test_vlanterm_enable),
         cmocka_unit_test(test_vlanterm_llayers_change),
         cmocka_unit_test(test_vlanterm_vlanid_change),
+        cmocka_unit_test(test_vlanterm_vlanprio_change),
         cmocka_unit_test(test_link_delete),
         cmocka_unit_test(test_wrong_reasons),
     };

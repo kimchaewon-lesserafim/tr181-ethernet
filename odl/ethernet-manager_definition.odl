@@ -71,5 +71,7 @@ include "ethernet-manager_vlantermination.odl";
         filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.LowerLayers")';
     on event "dm:object-changed" call ethernet_vlanid_changed
         filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.VLANID")';
+    on event "dm:object-changed" call ethernet_vlanprio_changed
+        filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.VLANPriority")';
 
 }
