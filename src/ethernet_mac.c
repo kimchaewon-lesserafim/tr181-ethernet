@@ -132,13 +132,13 @@ exit:
     return was_enabled;
 }
 
-static int read_mac(const char* name, amxc_string_t* mac_str) {
+static int read_mac(const char* name, amxc_string_t* current_mac_str) {
     int rv = -1;
     struct ifreq ifr;
     unsigned char* mac = NULL;
 
     when_str_empty_trace(name, exit, ERROR, "Interface name is empty");
-    when_null_trace(mac_str, exit, ERROR, "Given mac_str pointer is NULL");
+    when_null_trace(current_mac_str, exit, ERROR, "Given current_mac_str pointer is NULL");
 
     memset(ifr.ifr_hwaddr.sa_data, 0x00, 6);
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
@@ -150,9 +150,9 @@ static int read_mac(const char* name, amxc_string_t* mac_str) {
     }
 
     mac = (unsigned char*) ifr.ifr_hwaddr.sa_data;
-    amxc_string_setf(mac_str, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
-
-    rv = 0;
+    amxc_string_setf(current_mac_str, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    rv = amxc_string_to_lower(current_mac_str);
+    when_failed_trace(rv, exit, ERROR, "Failed to convert current MAC '%s' to lowercase", amxc_string_get(current_mac_str, 0));
 
 exit:
     return rv;
@@ -213,9 +213,13 @@ void mac_fd_clean(void) {
 int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     int rv = -1;
     char* llayers = NULL;
-    amxc_string_t mac_str;
+    amxc_string_t current_mac_str;
+    amxc_string_t requested_mac_str;
+    const char* requested_mac = NULL;
 
-    amxc_string_init(&mac_str, 0);
+
+    amxc_string_init(&current_mac_str, 0);
+    amxc_string_init(&requested_mac_str, 0);
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
     when_null_trace(ethernet, exit, ERROR, "Given ethernet pointer is NULL");
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Given netdev intf is empty");
@@ -224,24 +228,30 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
     when_str_empty_status(llayers, exit, rv = 0);
 
-    rv = read_mac(ethernet->netdev_intf, &mac_str);
+    rv = read_mac(ethernet->netdev_intf, &current_mac_str);
     when_failed(rv, exit);
 
-    if(strcmp(mac_addr, amxc_string_get(&mac_str, 0)) == 0) {
+    amxc_string_set(&requested_mac_str, mac_addr);
+    rv = amxc_string_to_lower(&requested_mac_str);
+    when_failed_trace(rv, exit, ERROR, "Failed to convert requested MAC '%s' to lowercase", amxc_string_get(&requested_mac_str, 0));
+    requested_mac = amxc_string_get(&requested_mac_str, 0);
+
+    if(strcmp(requested_mac, amxc_string_get(&current_mac_str, 0)) == 0) {
         SAH_TRACEZ_WARNING(ME, "Interface %s already has MAC address %s, not setting it again",
-                           ethernet->netdev_intf, mac_addr);
+                           ethernet->netdev_intf, requested_mac);
         rv = 0;
         goto exit;
     }
 
-    rv = write_mac(ethernet->netdev_intf, mac_addr);
+    rv = write_mac(ethernet->netdev_intf, requested_mac);
 
 exit:
     if(rv != 0) {
         dm_ethernet_update_status(ethernet, STATUS_ERROR);
     }
     free(llayers);
-    amxc_string_clean(&mac_str);
+    amxc_string_clean(&current_mac_str);
+    amxc_string_clean(&requested_mac_str);
     return rv;
 }
 
