@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.1 - 2023-11-24(14:40:02 +0000)
+
+### Fixes
+
+- Change GLINKSETTINGS log level from error to info, so it's not constantly printed
+
 ## Release v1.13.0 - 2023-10-28(07:37:45 +0000)
 
 ### New
