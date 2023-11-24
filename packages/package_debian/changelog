@@ -1,3 +1,9 @@
+ethernet-manager (1.13.2) unstable; urgency=medium
+
+  * Issue: HOP-4994 Constant carrier changes on the wan interface
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 Nov 2023 16:05:57 +0000
+
 ethernet-manager (1.13.1) unstable; urgency=medium
 
   * Issue: HOP-4778 Change GLINKSETTINGS log level from error to info, so it's not constantly printed
