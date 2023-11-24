@@ -320,7 +320,7 @@ amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct e
     ifr.ifr_data = (caddr_t) ecmd;
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
-    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, ERROR, "ioctl call failed - %s", strerror(errno));
+    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, INFO, "ioctl call failed - %s", strerror(errno));
     rv = amxd_status_ok;
 
 close_fd:

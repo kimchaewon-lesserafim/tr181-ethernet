@@ -1,126 +1,126 @@
 ethernet-manager (1.13.0) unstable; urgency=medium
 
-  * Configure VLANPriority when creating VLANs
+  * Issue: HOP-4667 Configure VLANPriority when creating VLANs
 
  -- SAH bot <sahbot@softathome.com>  Sat, 28 Oct 2023 07:37:45 +0000
 
 ethernet-manager (1.12.4) unstable; urgency=medium
 
-  * Changing the MAC in linux should not update the MAC in the DM
+  * Issue: HOP-4828 Changing the MAC in linux should not update the MAC in the DM
 
  -- SAH bot <sahbot@softathome.com>  Sat, 28 Oct 2023 07:09:36 +0000
 
 ethernet-manager (1.12.3) unstable; urgency=medium
 
-  * Ethernet manager is not applying mac addresses correctly
+  * Issue: HOP-4779 Ethernet manager is not applying mac addresses correctly
 
  -- SAH bot <sahbot@softathome.com>  Thu, 26 Oct 2023 13:18:22 +0000
 
 ethernet-manager (1.12.2) unstable; urgency=medium
 
-  * Add unique MACAddress parameter to the different instances
+  * Issue: HOP-4673 Add unique MACAddress parameter to the different instances
 
  -- SAH bot <sahbot@softathome.com>  Fri, 20 Oct 2023 09:30:35 +0000
 
 ethernet-manager (1.12.1) unstable; urgency=medium
 
-  *  All applications using sahtrace logs should use default log levels
+  * Issue: HOP-4560  All applications using sahtrace logs should use default log levels
 
  -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 14:13:47 +0000
 
 ethernet-manager (1.12.0) unstable; urgency=medium
 
-  * [amxrt][no-root-user][capability drop] tr181-ethernet plugin must be adapted to run as non-root and lmited capabilities
+  * Issue: HOP-4436 [amxrt][no-root-user][capability drop] tr181-ethernet plugin must be adapted to run as non-root and lmited capabilities
 
  -- SAH bot <sahbot@softathome.com>  Mon, 25 Sep 2023 12:41:50 +0000
 
 ethernet-manager (1.11.0) unstable; urgency=medium
 
-  * Enable loopback interface at boot
+  * Issue: HOP-4283 Enable loopback interface at boot
 
  -- SAH bot <sahbot@softathome.com>  Tue, 19 Sep 2023 09:49:54 +0000
 
 ethernet-manager (1.10.6) unstable; urgency=medium
 
-  * Add support for ioctl ETHTOOL_xLINKSETTINGS
+  * Issue: HOP-4177 Add support for ioctl ETHTOOL_xLINKSETTINGS
 
  -- SAH bot <sahbot@softathome.com>  Sat, 09 Sep 2023 06:27:23 +0000
 
 ethernet-manager (1.10.5) unstable; urgency=medium
 
-  * [TR181-Ethernet] MAC address are not updated if set externally by the system
+  * Issue: HOP-4091 [TR181-Ethernet] MAC address are not updated if set externally by the system
 
  -- SAH bot <sahbot@softathome.com>  Thu, 10 Aug 2023 12:55:29 +0000
 
 ethernet-manager (1.10.4) unstable; urgency=medium
 
-  * The DuplexMode and MaxBitRate doesn't change the bitrate and duplex mode
+  * Issue: HOP-2860 The DuplexMode and MaxBitRate doesn't change the bitrate and duplex mode
 
  -- SAH bot <sahbot@softathome.com>  Tue, 01 Aug 2023 11:50:02 +0000
 
 ethernet-manager (1.10.3) unstable; urgency=medium
 
-  * Should not be able to have more than one upstream interface configured
+  * Issue: HOP-2853 Should not be able to have more than one upstream interface configured
 
  -- SAH bot <sahbot@softathome.com>  Wed, 19 Jul 2023 12:35:03 +0000
 
 ethernet-manager (1.10.2) unstable; urgency=medium
 
-  * Add PON interface(s) to ucode files
+  * Issue: HOP-3482 Add PON interface(s) to ucode files
 
  -- SAH bot <sahbot@softathome.com>  Thu, 08 Jun 2023 16:29:30 +0000
 
 ethernet-manager (1.10.1) unstable; urgency=medium
 
-  * - [HTTPManager][WebUI] Create plugin's ACLs permissions
+  * Issue: HOP-3501 - [HTTPManager][WebUI] Create plugin's ACLs permissions
 
  -- SAH bot <sahbot@softathome.com>  Wed, 24 May 2023 06:59:28 +0000
 
 ethernet-manager (1.10.0) unstable; urgency=medium
 
-  * Add support for GPON as physicalType in wan-manager
+  * Issue: HOP-3452 Add support for GPON as physicalType in wan-manager
 
  -- SAH bot <sahbot@softathome.com>  Thu, 18 May 2023 05:39:01 +0000
 
 ethernet-manager (1.9.11) unstable; urgency=medium
 
-  * Handle a dot in the NetDev name
+  * Issue: HOP-3347 Handle a dot in the NetDev name
 
  -- SAH bot <sahbot@softathome.com>  Fri, 21 Apr 2023 10:20:08 +0000
 
 ethernet-manager (1.9.10) unstable; urgency=medium
 
-  * Sometimes after a reboot the bridge is down
+  * Issue: HOP-3105 Sometimes after a reboot the bridge is down
 
  -- SAH bot <sahbot@softathome.com>  Wed, 12 Apr 2023 09:42:34 +0000
 
 ethernet-manager (1.9.9) unstable; urgency=medium
 
-  *  tr181-ethernet *.LastChanges are wrong in datamodel
+  * Issue: HOP-2049  tr181-ethernet *.LastChanges are wrong in datamodel
 
  -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 16:32:30 +0000
 
 ethernet-manager (1.9.8) unstable; urgency=medium
 
-  * Sometimes after a reboot the bridge is down
+  * Issue: HOP-3105 Sometimes after a reboot the bridge is down
 
  -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 16:29:12 +0000
 
 ethernet-manager (1.9.7) unstable; urgency=medium
 
-  * Add missing MACAddress parameter in ucode files
+  * Issue: HOP-3166 Add missing MACAddress parameter in ucode files
 
  -- SAH bot <sahbot@softathome.com>  Mon, 03 Apr 2023 11:44:50 +0000
 
 ethernet-manager (1.9.6) unstable; urgency=medium
 
-  * Sometimes after a reboot the bridge is down
+  * Issue: HOP-3105 Sometimes after a reboot the bridge is down
 
  -- SAH bot <sahbot@softathome.com>  Wed, 22 Mar 2023 08:33:01 +0000
 
 ethernet-manager (1.9.5) unstable; urgency=medium
 
-  * [baf] Correct typo in config option
+  * Issue: HOP-3049 [baf] Correct typo in config option
 
  -- SAH bot <sahbot@softathome.com>  Fri, 17 Mar 2023 18:34:44 +0000
 
@@ -132,19 +132,19 @@ ethernet-manager (1.9.4) unstable; urgency=medium
 
 ethernet-manager (1.9.3) unstable; urgency=medium
 
-  * Add AP config files
+  * Issue: HOP-3049 Add AP config files
 
  -- SAH bot <sahbot@softathome.com>  Thu, 16 Mar 2023 12:57:48 +0000
 
 ethernet-manager (1.9.2) unstable; urgency=medium
 
-  * [Config] enable configurable coredump generation
+  * Issue: HOP-3072 [Config] enable configurable coredump generation
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 12:02:57 +0000
 
 ethernet-manager (1.9.1) unstable; urgency=medium
 
-  * Move odl templates to components
+  * Issue: HOP-917 Move odl templates to components
 
  -- SAH bot <sahbot@softathome.com>  Thu, 02 Mar 2023 12:58:09 +0000
 
@@ -156,145 +156,145 @@ ethernet-manager (1.9.0) unstable; urgency=medium
 
 ethernet-manager (1.8.0) unstable; urgency=medium
 
-  * [import-dbg] Disable import-dbg by default for all amxrt plugin
+  * Issue: HOP-2047 [import-dbg] Disable import-dbg by default for all amxrt plugin
 
  -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 11:54:06 +0000
 
 ethernet-manager (1.7.1) unstable; urgency=medium
 
-  * [Config] coredump generation should be configurable
+  * Issue: HOP-2328 [Config] coredump generation should be configurable
 
  -- SAH bot <sahbot@softathome.com>  Fri, 09 Dec 2022 09:20:21 +0000
 
 ethernet-manager (1.7.0) unstable; urgency=medium
 
-  * Add default mac addresses for bridges
+  * Issue: HOP-1983 Add default mac addresses for bridges
 
  -- SAH bot <sahbot@softathome.com>  Tue, 27 Sep 2022 12:57:34 +0000
 
 ethernet-manager (1.6.8) unstable; urgency=medium
 
-  * [lla config] No connection to the board from lan side after a reset hard
+  * Issue: HOP-1732 [lla config] No connection to the board from lan side after a reset hard
 
  -- SAH bot <sahbot@softathome.com>  Fri, 23 Sep 2022 07:24:29 +0000
 
 ethernet-manager (1.6.7) unstable; urgency=medium
 
-  * the interface disable/enable changes more than IFF_UP bit
+  * Issue: HOP-1864 the interface disable/enable changes more than IFF_UP bit
 
  -- SAH bot <sahbot@softathome.com>  Thu, 01 Sep 2022 06:26:14 +0000
 
 ethernet-manager (1.6.6) unstable; urgency=medium
 
-  * [amxrt] All amx plugins should start with the -D option
+  * Issue: HOP-1536 [amxrt] All amx plugins should start with the -D option
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Jun 2022 17:22:01 +0000
 
 ethernet-manager (1.6.5) unstable; urgency=medium
 
-  * Vlan Interfaces are not up after creation
+  * Issue: HOP-632 Vlan Interfaces are not up after creation
 
  -- SAH bot <sahbot@softathome.com>  Wed, 13 Apr 2022 11:50:46 +0000
 
 ethernet-manager (1.6.4) unstable; urgency=medium
 
-  * Enable basic lan connectivity on LLA config
+  * Issue: HOP-1302 Enable basic lan connectivity on LLA config
 
  -- SAH bot <sahbot@softathome.com>  Fri, 08 Apr 2022 08:51:34 +0000
 
 ethernet-manager (1.6.3) unstable; urgency=medium
 
-  * [GetDebugInformation] Add data model debuginfo in component services
+  * Issue: HOP-1230 [GetDebugInformation] Add data model debuginfo in component services
 
  -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 11:00:15 +0000
 
 ethernet-manager (1.6.2) unstable; urgency=medium
 
-  * Change NetDev subscription from Name to Alias based
+  * Issue: HOP-1205 Change NetDev subscription from Name to Alias based
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 12:45:02 +0000
 
 ethernet-manager (1.6.1) unstable; urgency=medium
 
-  * Let NetDev report the lo interface status as up when it is unknown
+  * Issue: HOP-1199 Let NetDev report the lo interface status as up when it is unknown
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 10:43:54 +0000
 
 ethernet-manager (1.6.0) unstable; urgency=medium
 
-  * [CONFIG] add lcm interface to config
+  * Issue: HOP-1100 [CONFIG] add lcm interface to config
 
  -- SAH bot <sahbot@softathome.com>  Thu, 03 Mar 2022 14:30:13 +0000
 
 ethernet-manager (1.5.6) unstable; urgency=medium
 
-  * [TR181-ethernet] Apply proper default values
+  * Issue: HOP-1078 [TR181-ethernet] Apply proper default values
 
  -- SAH bot <sahbot@softathome.com>  Sun, 27 Feb 2022 07:53:21 +0000
 
 ethernet-manager (1.5.5) unstable; urgency=medium
 
-  * Enable core dumps by default
+  * Issue: HOP-1101 Enable core dumps by default
 
  -- SAH bot <sahbot@softathome.com>  Fri, 25 Feb 2022 11:09:50 +0000
 
 ethernet-manager (1.5.4) unstable; urgency=medium
 
-  * Loopback status unkown when link is up
+  * Issue: HOP-1061 Loopback status unkown when link is up
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Feb 2022 07:37:59 +0000
 
 ethernet-manager (1.5.3) unstable; urgency=medium
 
-  * create mib_ethernet
+  * Issue: HOP-832 create mib_ethernet
 
  -- SAH bot <sahbot@softathome.com>  Tue, 11 Jan 2022 08:31:07 +0000
 
 ethernet-manager (1.5.2) unstable; urgency=medium
 
-  * Apply correct default configuration for a guest network
+  * Issue: HOP-723 Apply correct default configuration for a guest network
 
  -- SAH bot <sahbot@softathome.com>  Mon, 29 Nov 2021 09:00:25 +0000
 
 ethernet-manager (1.5.1) unstable; urgency=medium
 
-  * [ACL] The EthernetManager must have default ACLS files configured
+  * Issue: HOP-575 [ACL] The EthernetManager must have default ACLS files configured
 
  -- SAH bot <sahbot@softathome.com>  Tue, 23 Nov 2021 08:18:32 +0000
 
 ethernet-manager (1.5.0) unstable; urgency=medium
 
-  * Use mod_netmodel to populate NetModel with the Ethernet instances
+  * Issue: PCF-437 Use mod_netmodel to populate NetModel with the Ethernet instances
 
  -- SAH bot <sahbot@softathome.com>  Mon, 15 Nov 2021 16:18:27 +0000
 
 ethernet-manager (1.4.0) unstable; urgency=medium
 
-  * Add mod_vlan_uci as an optional VLANController
+  * Issue: PCF-436 Add mod_vlan_uci as an optional VLANController
 
  -- SAH bot <sahbot@softathome.com>  Thu, 28 Oct 2021 07:18:30 +0000
 
 ethernet-manager (1.3.0) unstable; urgency=medium
 
-  * Fill in Device.Ethernet.Link.{i}. part
+  * Issue: PCF-107 Fill in Device.Ethernet.Link.{i}. part
 
  -- SAH bot <sahbot@softathome.com>  Tue, 19 Oct 2021 06:32:33 +0000
 
 ethernet-manager (1.2.0) unstable; urgency=medium
 
-  * Create support for VLANTerminations
+  * Issue: PCF-383 Create support for VLANTerminations
 
  -- SAH bot <sahbot@softathome.com>  Wed, 13 Oct 2021 12:54:06 +0000
 
 ethernet-manager (1.1.1) unstable; urgency=medium
 
-  * TR181 Ethernet set start up order to 21
+  * Issue: PCF-307 TR181 Ethernet set start up order to 21
 
  -- SAH bot <sahbot@softathome.com>  Mon, 11 Oct 2021 08:04:08 +0000
 
 ethernet-manager (1.1.0) unstable; urgency=medium
 
-  * Added populate section to reflect the development board status
+  * Issue: PCF-104 Added populate section to reflect the development board status
 
  -- SAH bot <support.opensource@softathome.com>  Thu, 26 Aug 2021 17:01:27 +0000
 

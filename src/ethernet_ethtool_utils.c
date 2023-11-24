@@ -102,7 +102,7 @@ amxd_status_t dm_ethernet_ethtool_linksettings_update(ethernet_info_t* ethernet)
     rv = dm_ethernet_ethtool_link_usettings_ioctl(ETHTOOL_GLINKSETTINGS, name, &elscmd);
     if(rv != amxd_status_ok) {
         ethtool_failed = true;
-        SAH_TRACEZ_ERROR(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
+        SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
         rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
     } else {
         SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS supported");
@@ -277,7 +277,7 @@ amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char*
     if(cmd == ETHTOOL_GLINKSETTINGS) {
         ecmd.req.cmd = cmd;
         ifr.ifr_data = (void*) &ecmd;
-        when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), close_fd, ERROR, "ioctl call failed, first call- %s - for device name %s - with %d", strerror(errno), ifr.ifr_name, ecmd.req.cmd);
+        when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), close_fd, INFO, "ioctl call failed, first call- %s - for device name %s - with %d", strerror(errno), ifr.ifr_name, ecmd.req.cmd);
         when_true_trace((ecmd.req.link_mode_masks_nwords >= 0) || (ecmd.req.cmd != ETHTOOL_GLINKSETTINGS), close_fd, ERROR, "ioctl call failed with mask words not negative- %s", strerror(errno));
         ecmd.req.cmd = cmd;
         ecmd.req.link_mode_masks_nwords = -ecmd.req.link_mode_masks_nwords;
