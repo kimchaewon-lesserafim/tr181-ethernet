@@ -73,6 +73,7 @@
 #define ME "utils"
 
 static const char* ethernet_get_vlan_ctrl(void) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
     const amxc_var_t* vlan_ctrl = amxd_object_get_param_value(ethernet_obj, VLAN_CTRL);
@@ -85,10 +86,12 @@ static const char* ethernet_get_vlan_ctrl(void) {
         vlan_ctrl_name = DUMMY_VLAN_MOD_NAME;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return vlan_ctrl_name;
 }
 
 static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     const char* link_name = NULL;
     amxc_var_t* extra_params = NULL;
@@ -114,10 +117,12 @@ static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* dat
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
     const char* vlan_ctrl = NULL;
@@ -143,5 +148,6 @@ int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet) {
 exit:
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

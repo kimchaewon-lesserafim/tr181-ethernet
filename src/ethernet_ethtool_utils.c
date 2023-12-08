@@ -81,7 +81,75 @@
 
 #define ME "eth-utils"
 
+static struct _capabilities {
+    uint32_t caps;
+    int32_t speed;
+    uint8_t mode;
+} capabilities[] = {
+    {ETHTOOL_LINK_MODE_10baseT_Half_BIT, 10, DUPLEX_HALF},
+    {ETHTOOL_LINK_MODE_10baseT_Full_BIT, 10, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100baseT_Half_BIT, 100, DUPLEX_HALF},
+    {ETHTOOL_LINK_MODE_100baseT_Full_BIT, 100, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_1000baseT_Half_BIT, 1000, DUPLEX_HALF},
+    {ETHTOOL_LINK_MODE_1000baseT_Full_BIT, 1000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseT_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_2500baseX_Full_BIT, 2500, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_1000baseKX_Full_BIT, 1000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseKX4_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseKR_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseR_FEC_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_20000baseMLD2_Full_BIT, 20000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_20000baseKR2_Full_BIT, 20000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_40000baseKR4_Full_BIT, 40000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_40000baseCR4_Full_BIT, 40000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_40000baseSR4_Full_BIT, 40000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_40000baseLR4_Full_BIT, 40000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_56000baseKR4_Full_BIT, 56000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_56000baseCR4_Full_BIT, 56000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_56000baseSR4_Full_BIT, 56000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_56000baseLR4_Full_BIT, 56000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_25000baseCR_Full_BIT, 25000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_25000baseKR_Full_BIT, 25000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_25000baseSR_Full_BIT, 25000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseCR2_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseKR2_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseKR4_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseSR4_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseCR4_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseLR4_ER4_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseSR2_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_1000baseX_Full_BIT, 1000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseCR_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseSR_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseLR_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseLRM_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_10000baseER_Full_BIT, 10000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_2500baseT_Full_BIT, 2500, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_5000baseT_Full_BIT, 5000, DUPLEX_FULL},
+#ifdef ETHTOOL_LINK_MODE_50000baseKR_Full_BIT
+    {ETHTOOL_LINK_MODE_50000baseKR_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseSR_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseCR_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseLR_ER_FR_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_50000baseDR_Full_BIT, 50000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseKR2_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseSR2_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseCR2_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseLR2_ER2_FR2_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100000baseDR2_Full_BIT, 100000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_200000baseKR4_Full_BIT, 200000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_200000baseSR4_Full_BIT, 200000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_200000baseLR4_ER4_FR4_Full_BIT, 200000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_200000baseDR4_Full_BIT, 200000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_200000baseCR4_Full_BIT, 200000, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_100baseT1_Full_BIT, 100, DUPLEX_FULL},
+    {ETHTOOL_LINK_MODE_1000baseT1_Full_BIT, 1000, DUPLEX_FULL},
+#endif
+};
+static size_t nr_capabilities = sizeof(capabilities) / sizeof(capabilities[0]);
+
 amxd_status_t dm_ethernet_ethtool_linksettings_update(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
@@ -117,38 +185,12 @@ amxd_status_t dm_ethernet_ethtool_linksettings_update(ethernet_info_t* ethernet)
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int32_t ethernet_ethtool_link_settings_get_biterate(struct ethtool_link_usettings* elscmd) {
-    struct _capabilities {
-        uint32_t caps;
-        int32_t speed;
-    } capabilities[] = {
-        {ETHTOOL_LINK_MODE_10baseT_Half_BIT, 10},
-        {ETHTOOL_LINK_MODE_10baseT_Full_BIT, 100},
-        {ETHTOOL_LINK_MODE_100baseT_Half_BIT, 100},
-        {ETHTOOL_LINK_MODE_100baseT_Full_BIT, 100},
-        {ETHTOOL_LINK_MODE_1000baseT_Half_BIT, 1000},
-        {ETHTOOL_LINK_MODE_1000baseT_Full_BIT, 1000},
-        {ETHTOOL_LINK_MODE_10000baseT_Full_BIT, 1000},
-        {ETHTOOL_LINK_MODE_2500baseX_Full_BIT, 2500},
-        {ETHTOOL_LINK_MODE_1000baseKX_Full_BIT, 1000},
-        {ETHTOOL_LINK_MODE_10000baseKX4_Full_BIT, 10000},
-        {ETHTOOL_LINK_MODE_10000baseKR_Full_BIT, 10000},
-        {ETHTOOL_LINK_MODE_10000baseR_FEC_BIT, 10000},
-        {ETHTOOL_LINK_MODE_20000baseMLD2_Full_BIT, 20000},
-        {ETHTOOL_LINK_MODE_20000baseKR2_Full_BIT, 20000},
-        {ETHTOOL_LINK_MODE_40000baseKR4_Full_BIT, 40000},
-        {ETHTOOL_LINK_MODE_40000baseCR4_Full_BIT, 40000},
-        {ETHTOOL_LINK_MODE_40000baseSR4_Full_BIT, 40000},
-        {ETHTOOL_LINK_MODE_40000baseLR4_Full_BIT, 40000},
-        {ETHTOOL_LINK_MODE_56000baseKR4_Full_BIT, 56000},
-        {ETHTOOL_LINK_MODE_56000baseCR4_Full_BIT, 56000},
-        {ETHTOOL_LINK_MODE_56000baseSR4_Full_BIT, 56000},
-        {ETHTOOL_LINK_MODE_56000baseLR4_Full_BIT, 56000},
-    };
-    size_t nr_capabilities = sizeof(capabilities) / sizeof(capabilities[0]);
+    SAH_TRACEZ_IN(ME);
     size_t i = 0;
     int32_t speed = 10;
 
@@ -157,67 +199,40 @@ int32_t ethernet_ethtool_link_settings_get_biterate(struct ethtool_link_usetting
             return capabilities[i].speed;
         }
     }
+    SAH_TRACEZ_OUT(ME);
     return speed;
 }
 
-amxd_status_t dm_ethernet_ethtool_set_linksettings(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
+static amxd_status_t ethtool_set(const char* name, const char* key, const amxc_var_t* value) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_value;
     struct ethtool_cmd ecmd;
-    struct ethtool_link_usettings elscmd;
-    bool ethtool_failed = false;
-    const char* name = ethernet->netdev_intf;
 
-    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change configuration");
     when_str_empty(name, exit);
 
     memset(&ecmd, 0, sizeof(ecmd));
-    memset(&elscmd, 0, sizeof(elscmd));
-    rv = dm_ethernet_ethtool_link_usettings_ioctl(ETHTOOL_GLINKSETTINGS, name, &elscmd);
-    if(rv != amxd_status_ok) {
-        ethtool_failed = true;
-        SAH_TRACEZ_ERROR(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
-        rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
-    } else {
-        SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS supported");
-    }
-
-    when_true(rv != amxd_status_ok, exit);
-    when_false_trace(ethtool_failed ? (ecmd.duplex <= 2) : (elscmd.base.duplex <= 2), exit, ERROR,
-                     "ioctl returned a malformed value %d", ethtool_failed ? (ecmd.duplex) : (elscmd.base.duplex));
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
+    when_failed_trace(rv, exit, ERROR, "Failed to perform GSET");
+    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d", ecmd.duplex);
 
     rv = amxd_status_invalid_value;
     if(!strcmp("DuplexMode", key)) {
         const char* duplex = amxc_var_constcast(cstring_t, value);
-        if(ethtool_failed) {
-            ecmd.duplex = DUPLEX_UNKNOWN;
-        } else {
-            elscmd.base.duplex = DUPLEX_UNKNOWN;
-        }
+        ecmd.duplex = DUPLEX_UNKNOWN;
         if(0 == strcmp("Full", duplex)) {
-            if(ethtool_failed) {
-                ecmd.duplex = DUPLEX_FULL;
-            } else {
-                elscmd.base.duplex = DUPLEX_FULL;
-            }
+            ecmd.duplex = DUPLEX_FULL;
         }
         if(0 == strcmp("Half", duplex)) {
-            if(ethtool_failed) {
-                ecmd.duplex = DUPLEX_HALF;
-            } else {
-                elscmd.base.duplex = DUPLEX_HALF;
-            }
+            ecmd.duplex = DUPLEX_HALF;
         }
     }
+
     if(!strcmp("MaxBitRate", key)) {
         int32_t speed = amxc_var_dyncast(int32_t, value);
         switch(speed) {
         case SPEED_UNKNOWN:     // -1
-            speed = ethtool_failed ? ethernet_ethtool_get_biterate(&ecmd) : ethernet_ethtool_link_settings_get_biterate(&elscmd);
-            if(ethtool_failed) {
-                ethtool_cmd_speed_set(&ecmd, speed);
-            } else {
-                elscmd.base.speed = speed;
-            }
+            speed = ethernet_ethtool_get_biterate(&ecmd);
+            ethtool_cmd_speed_set(&ecmd, speed);
             break;
         case 10:
         case 100:
@@ -232,34 +247,106 @@ amxd_status_t dm_ethernet_ethtool_set_linksettings(ethernet_info_t* ethernet, co
         case 50000:
         case 56000:
         case 100000:
-            if(ethtool_failed) {
-                ethtool_cmd_speed_set(&ecmd, speed);
-            } else {
-                elscmd.base.speed = speed;
-            }
+            ethtool_cmd_speed_set(&ecmd, speed);
             break;
         default:
             SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
             goto exit;
         }
     }
-    if(ethtool_failed) {
-        rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
+
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+static amxd_status_t ethtool_set_linksettings(const char* name, int32_t speed, const char* duplex, struct ethtool_link_usettings elscmd) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_value;
+    size_t i = 0;
+    uint8_t duplex_mode = DUPLEX_UNKNOWN;
+    bool auto_mode = false;
+
+    when_str_empty_trace(name, exit, ERROR, "Missing interface name");
+    when_str_empty_trace(duplex, exit, ERROR, "Duplex mode can not be empty");
+
+    if(0 == strcmp("Auto", duplex)) {
+        auto_mode = true;
+    } else if(0 == strcmp("Full", duplex)) {
+        duplex_mode = DUPLEX_FULL;
+    } else if(0 == strcmp("Half", duplex)) {
+        duplex_mode = DUPLEX_HALF;
+    }
+
+    if(speed < 0) {
+        //A value of -1 indicates automatic selection of the maximum bit rate.
+        // So all possible bit rates should be advertised
+        speed = INT32_MAX;
+    }
+
+    for(i = 0; i < nr_capabilities; i++) {
+        if((capabilities[i].speed <= speed) && (auto_mode || (capabilities[i].mode == duplex_mode))) {
+            // set link mode bit
+            elscmd.link_modes.advertising[capabilities[i].caps / 32] |= (1UL << ((capabilities[i].caps) % 32));
+        } else {
+            // clear link mode bit
+            elscmd.link_modes.advertising[capabilities[i].caps / 32] &= ~(1UL << ((capabilities[i].caps) % 32));
+        }
+    }
+
+    elscmd.base.autoneg = AUTONEG_ENABLE; // Make sure to enable the auto negotiation if not setting a single fixed speed
+    rv = dm_ethernet_ethtool_link_usettings_ioctl(ETHTOOL_SLINKSETTINGS, name, &elscmd);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+amxd_status_t dm_ethernet_ethtool_set_linksettings(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_value;
+    struct ethtool_link_usettings elscmd;
+    const char* name = ethernet->netdev_intf;
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change configuration");
+    when_str_empty(name, exit);
+
+    memset(&elscmd, 0, sizeof(elscmd));
+    rv = dm_ethernet_ethtool_link_usettings_ioctl(ETHTOOL_GLINKSETTINGS, name, &elscmd);
+    if(rv != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
+        rv = ethtool_set(name, key, value);
     } else {
-        rv = dm_ethernet_ethtool_link_usettings_ioctl(ETHTOOL_SLINKSETTINGS, name, &elscmd);
+        SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS supported");
+        int32_t speed = -1;
+        char* duplex = NULL;
+        if(strcmp("DuplexMode", key) == 0) {
+            duplex = amxc_var_dyncast(cstring_t, value);
+            speed = amxd_object_get_value(int32_t, ethernet->object, "MaxBitRate", NULL);
+        } else if(strcmp("MaxBitRate", key) == 0) {
+            speed = amxc_var_dyncast(int32_t, value);
+            duplex = amxd_object_get_value(cstring_t, ethernet->object, "DuplexMode", NULL);
+        }
+        rv = ethtool_set_linksettings(name, speed, duplex, elscmd);
+        free(duplex);
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char* name, struct ethtool_link_usettings* elscmd) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     struct ifreq ifr = {0};
     int fd = -1;
     struct {
         struct ethtool_link_settings req;
-        __u32 link_mode_data[3 * ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32];
+        // Make link_mode_data big enough for supported, advertising and lp_advertising data.
+        // Each gets a size of ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32
+        uint32_t link_mode_data[3 * ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32];
     } ecmd;
     uint32_t offset;
 
@@ -275,7 +362,7 @@ amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char*
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     if(cmd == ETHTOOL_GLINKSETTINGS) {
-        ecmd.req.cmd = cmd;
+        ecmd.req.cmd = ETHTOOL_GLINKSETTINGS;
         ifr.ifr_data = (void*) &ecmd;
         when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), close_fd, INFO, "ioctl call failed, first call- %s - for device name %s - with %d", strerror(errno), ifr.ifr_name, ecmd.req.cmd);
         when_true_trace((ecmd.req.link_mode_masks_nwords >= 0) || (ecmd.req.cmd != ETHTOOL_GLINKSETTINGS), close_fd, ERROR, "ioctl call failed with mask words not negative- %s", strerror(errno));
@@ -294,9 +381,8 @@ amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char*
         memcpy(elscmd->link_modes.lp_advertising, &ecmd.link_mode_data[offset], 4 * ecmd.req.link_mode_masks_nwords);
 
     } else {
-        when_true_trace((elscmd->base.link_mode_masks_nwords <= 0) || (elscmd->base.cmd != ETHTOOL_GLINKSETTINGS), close_fd, ERROR, "Wrong input command and/or link_mode_masks_nwords negative or equal 0");
-        ecmd.req = elscmd->base;
-        ecmd.req.cmd = cmd;
+        memcpy(&ecmd.req, &elscmd->base, sizeof(ecmd.req));
+        ecmd.req.cmd = ETHTOOL_SLINKSETTINGS;
 
         offset = 0;
         memcpy(&ecmd.link_mode_data[offset], elscmd->link_modes.supported, 4 * ecmd.req.link_mode_masks_nwords);
@@ -315,6 +401,7 @@ amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char*
 close_fd:
     close(fd);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

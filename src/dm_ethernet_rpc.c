@@ -77,6 +77,7 @@
 #define ME "rpc"
 
 amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t status = amxd_status_invalid_arg;
     int rv = -1;
     const char* netdev_intf_name = GET_CHAR(args, "Name");
@@ -96,5 +97,6 @@ amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* fun
     status = amxd_status_ok;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return status;
 }

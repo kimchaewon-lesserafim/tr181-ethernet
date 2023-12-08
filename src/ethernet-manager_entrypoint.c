@@ -71,6 +71,7 @@
 static ethernet_app_t ethernet;
 
 static int dm_mngr_load_controllers(void) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
@@ -111,10 +112,12 @@ static int dm_mngr_load_controllers(void) {
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     SAH_TRACEZ_INFO(ME, "Ethernet manager start");
 
@@ -139,10 +142,12 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int ethernet_clean(void) {
+    SAH_TRACEZ_IN(ME);
     ethernet.dm = NULL;
     ethernet.parser = NULL;
     ethernet.netdev_ctx = NULL;
@@ -153,6 +158,7 @@ static int ethernet_clean(void) {
 
     SAH_TRACEZ_INFO(ME, "Ethernet manager stop");
 
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
@@ -169,6 +175,7 @@ bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
 }
 
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     SAH_TRACEZ_INFO(ME, "entry point %s, reason: %d", __func__, reason);
@@ -182,5 +189,6 @@ int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
         break;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

@@ -89,6 +89,7 @@
 static void _netdev_link_state_cb(UNUSED const char* const sig_name,
                                   const amxc_var_t* const data,
                                   void* const priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
     const char* new_state = NULL;
     const char* old_state = NULL;
@@ -103,6 +104,7 @@ static void _netdev_link_state_cb(UNUSED const char* const sig_name,
     dm_ethernet_update_status(ethernet, new_state);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -112,6 +114,7 @@ exit:
 static void _mac_address_update_cb(UNUSED const char* const sig_name,
                                    const amxc_var_t* const data,
                                    void* const priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
     const char* new_mac = NULL;
     amxd_trans_t trans;
@@ -133,6 +136,7 @@ static void _mac_address_update_cb(UNUSED const char* const sig_name,
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -142,6 +146,7 @@ exit:
  * @param ctx pointer to the bus context that provides NetDev.Link.
  */
 static void netdev_link_get_initial_state(ethernet_info_t* ethernet, amxb_bus_ctx_t* ctx) {
+    SAH_TRACEZ_IN(ME);
     int rv = AMXB_ERROR_UNKNOWN;
     amxc_var_t data;
     const char* new_state = NULL;
@@ -171,9 +176,11 @@ static void netdev_link_get_initial_state(ethernet_info_t* ethernet, amxb_bus_ct
 exit:
     amxc_string_clean(&rel_path);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void netdev_link_get_initial_mac(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     int rv = AMXB_ERROR_UNKNOWN;
     amxb_bus_ctx_t* ctx = ethernet_get_netdev_ctx();
     amxc_string_t rel_path;
@@ -204,6 +211,7 @@ exit:
     amxc_string_clean(&rel_path);
     amxc_var_clean(&data);
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -214,6 +222,7 @@ exit:
 static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
                                       UNUSED const amxc_var_t* const data,
                                       void* const priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
 
     when_null_trace(priv, exit, ERROR, "private data should data");
@@ -229,10 +238,12 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static amxd_status_t reset_ethtool(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
@@ -249,6 +260,7 @@ static amxd_status_t reset_ethtool(ethernet_info_t* ethernet) {
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -259,6 +271,7 @@ exit:
  * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
  */
 amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* status) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
@@ -300,10 +313,12 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     struct ifreq ifr;
     int fd = -1;
@@ -326,14 +341,16 @@ amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct e
 close_fd:
     close(fd);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
-#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
-    return dm_ethernet_ethtool_linksettings_update(ethernet);
-#else
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
+#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
+    rv = dm_ethernet_ethtool_linksettings_update(ethernet);
+#else
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     struct ethtool_cmd ecmd;
@@ -360,11 +377,13 @@ amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
 
 exit:
     amxd_trans_clean(&trans);
-    return rv;
 #endif
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
+    SAH_TRACEZ_IN(ME);
     struct _capabilities {
         uint32_t caps;
         int32_t speed;
@@ -405,14 +424,16 @@ int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
             return capabilities[i].speed;
         }
     }
+    SAH_TRACEZ_OUT(ME);
     return speed;
 }
 
 amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
-#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
-    return dm_ethernet_ethtool_set_linksettings(ethernet, key, value);
-#else
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_value;
+#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
+    rv = dm_ethernet_ethtool_set_linksettings(ethernet, key, value);
+#else
     struct ethtool_cmd ecmd;
     const char* name = ethernet->netdev_intf;
 
@@ -464,8 +485,9 @@ amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key
     }
     rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
 exit:
-    return rv;
 #endif
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 /**
@@ -473,6 +495,7 @@ exit:
  * @param ethernet pointer to the ethernet info structure where to store the subscription
  */
 void netdev_link_added_subscription_new(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
 
@@ -493,6 +516,7 @@ void netdev_link_added_subscription_new(ethernet_info_t* ethernet) {
 
 exit:
     amxc_string_clean(&expr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -501,6 +525,7 @@ exit:
  * @param ethernet pointer to the ethernet info structure where to store the subscription
  */
 void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
 
@@ -525,6 +550,7 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
 
 exit:
     amxc_string_clean(&expr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -533,6 +559,7 @@ exit:
  * @param ethernet pointer to the ethernet info structure where to store the subscription
  */
 void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
 
@@ -557,6 +584,7 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
 
 exit:
     amxc_string_clean(&expr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -565,6 +593,7 @@ exit:
  * @param ethernet pointer to ethernet info structure
  */
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
@@ -585,6 +614,7 @@ clean:
         *ethernet = NULL;
     }
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -593,7 +623,7 @@ exit:
  * @param ethernet pointer to the ethernet info structure
  */
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
-
+    SAH_TRACEZ_IN(ME);
     if(!ethernet || !(*ethernet)) {
         goto exit;
     }
@@ -607,6 +637,7 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
     *ethernet = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
 
@@ -619,6 +650,7 @@ exit:
  * @return 0 in case of success, non 0 otherwise
  */
 int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
+    SAH_TRACEZ_IN(ME);
     int ret = -1;
 
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
@@ -636,14 +668,17 @@ int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
     ret = set_ethernet_enabled(ethernet->netdev_intf, enable);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return ret;
 }
 
 uint32_t get_system_uptime(void) {
+    SAH_TRACEZ_IN(ME);
     uint32_t uptime = 0;
     struct sysinfo info;
     when_failed_trace(sysinfo(&info), exit, ERROR, "Could not read total uptime of the system");
     uptime = info.uptime;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return uptime;
 }

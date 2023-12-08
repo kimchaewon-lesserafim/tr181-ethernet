@@ -77,6 +77,7 @@
 static int _ethernet_vlanterm_disable_cb(UNUSED amxd_object_t* templ,
                                          amxd_object_t* instance,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_trans_t trans;
 
@@ -90,12 +91,14 @@ static int _ethernet_vlanterm_disable_cb(UNUSED amxd_object_t* templ,
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void ethernet_link_netdevname_updated(const char* sig,
                                              const amxc_var_t* data,
                                              void* priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = (ethernet_info_t*) priv;
     const char* new_name = NULL;
     when_null_trace(ethernet, exit, ERROR, "Private data is NULL");
@@ -140,10 +143,12 @@ static void ethernet_link_netdevname_updated(const char* sig,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int ethernet_create_nm_query(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
     when_null_trace(llayers, exit, ERROR, "Failed to get LowerLayers parameter for %s", ethernet->netdev_intf);
@@ -167,19 +172,24 @@ static int ethernet_create_nm_query(ethernet_info_t* ethernet) {
 
 exit:
     free(llayers);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void ethernet_close_nm_query(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     netmodel_closeQuery(ethernet->query);
     ethernet->query = NULL;
     free(ethernet->link_name);
     ethernet->link_name = NULL;
+
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _ethernet_interface_added(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
@@ -211,12 +221,14 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_link_added(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
                           UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
@@ -250,12 +262,14 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_enable_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     int ret = -1;
     amxd_object_t* obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
     ethernet_info_t* ethernet = NULL;
@@ -270,12 +284,14 @@ void _ethernet_enable_changed(UNUSED const char* const sig_name,
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
@@ -301,12 +317,14 @@ void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_vlanterm_enable_changed(UNUSED const char* const sig_name,
                                        const amxc_var_t* const data,
                                        UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
@@ -329,12 +347,14 @@ void _ethernet_vlanterm_enable_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_llayer_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
@@ -355,12 +375,14 @@ void _ethernet_llayer_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
@@ -381,12 +403,14 @@ void _ethernet_vlanid_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_vlanprio_changed(UNUSED const char* const sig_name,
                                 const amxc_var_t* const data,
                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
@@ -405,12 +429,14 @@ void _ethernet_vlanprio_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _ethernet_link_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
     amxd_object_t* link_templ_obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
 
@@ -420,11 +446,13 @@ void _ethernet_link_deleted(UNUSED const char* const sig_name,
     amxd_object_for_all(link_templ_obj, amxc_string_get(&spath, 0), _ethernet_vlanterm_disable_cb, NULL);
 
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _ethernet_link_mac_changed(UNUSED const char* const sig_name,
                                 const amxc_var_t* const data,
                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
@@ -437,5 +465,6 @@ void _ethernet_link_mac_changed(UNUSED const char* const sig_name,
 
 exit:
     free(mac_addr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }

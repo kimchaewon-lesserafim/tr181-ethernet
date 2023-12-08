@@ -82,6 +82,7 @@
 static int ioctlfd = -1;
 
 static bool intf_is_ethernet(struct ifreq ifr) {
+    SAH_TRACEZ_IN(ME);
     bool is_ethernet = false;
     ifr.ifr_hwaddr.sa_family = 0;
 
@@ -101,10 +102,12 @@ static bool intf_is_ethernet(struct ifreq ifr) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return is_ethernet;
 }
 
 static bool ioctl_intf_enable(struct ifreq ifr, bool enable) {
+    SAH_TRACEZ_IN(ME);
     bool was_enabled = false;
 
     when_false_trace(ioctlfd > 0, exit, ERROR, "no valid file descriptor");
@@ -129,10 +132,12 @@ static bool ioctl_intf_enable(struct ifreq ifr, bool enable) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return was_enabled;
 }
 
 static int read_mac(const char* name, amxc_string_t* current_mac_str) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     struct ifreq ifr;
     unsigned char* mac = NULL;
@@ -155,10 +160,12 @@ static int read_mac(const char* name, amxc_string_t* current_mac_str) {
     when_failed_trace(rv, exit, ERROR, "Failed to convert current MAC '%s' to lowercase", amxc_string_get(current_mac_str, 0));
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int write_mac(const char* name, const char* mac) {
+    SAH_TRACEZ_IN(ME);
     struct ifreq ifr;
     int rv = -1;
     int ret = 0;
@@ -191,10 +198,12 @@ exit:
         ioctl_intf_enable(ifr, true);
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mac_fd_init(void) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     ioctlfd = socket(AF_INET, SOCK_DGRAM, 0);
     when_false_trace(ioctlfd > 0, exit, ERROR, "could not get a valid file descriptor");
@@ -202,15 +211,19 @@ int mac_fd_init(void) {
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void mac_fd_clean(void) {
+    SAH_TRACEZ_IN(ME);
     close(ioctlfd);
     ioctlfd = -1;
+    SAH_TRACEZ_OUT(ME);
 }
 
 int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     char* llayers = NULL;
     amxc_string_t current_mac_str;
@@ -252,10 +265,12 @@ exit:
     free(llayers);
     amxc_string_clean(&current_mac_str);
     amxc_string_clean(&requested_mac_str);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int get_mac_address(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_trans_t trans;
     amxc_string_t mac_addr;
@@ -281,10 +296,12 @@ int get_mac_address(ethernet_info_t* ethernet) {
 exit:
     amxd_trans_clean(&trans);
     amxc_string_clean(&mac_addr);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int handle_mac_address(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
     if((mac_addr == NULL) || (*mac_addr == 0)) {
@@ -294,10 +311,12 @@ int handle_mac_address(ethernet_info_t* ethernet) {
     }
 
     free(mac_addr);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int set_ethernet_enabled(const char* netdev_intf_name, bool enable) {
+    SAH_TRACEZ_IN(ME);
     int ret = -1;
     struct ifreq ifreq;
     ifreq.ifr_flags = 0;
@@ -312,5 +331,6 @@ int set_ethernet_enabled(const char* netdev_intf_name, bool enable) {
     ret = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return ret;
 }

@@ -77,6 +77,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     const amxc_var_t* const args,
                                     amxc_var_t* const retval,
                                     void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
 
     rv = amxd_action_param_check_is_in(object, param, reason, args, retval, priv);
@@ -89,6 +90,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
         free(input);
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -98,6 +100,7 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   UNUSED const amxc_var_t* const args,
                                   amxc_var_t* const retval,
                                   UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     ethernet_info_t* ethernet = NULL;
     uint32_t since_change = 0;
@@ -125,6 +128,7 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
     rv = amxd_status_ok;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -134,6 +138,7 @@ amxd_status_t _ethernet_instance_removed(amxd_object_t* object,
                                          UNUSED const amxc_var_t* const args,
                                          UNUSED amxc_var_t* const retval,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
@@ -159,6 +164,7 @@ amxd_status_t _ethernet_instance_removed(amxd_object_t* object,
     rv = ethernet_info_clean(&ethernet);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -168,6 +174,7 @@ amxd_status_t _ethernet_vlanterm_removed(amxd_object_t* object,
                                          UNUSED const amxc_var_t* const args,
                                          UNUSED amxc_var_t* const retval,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
@@ -198,6 +205,7 @@ amxd_status_t _ethernet_vlanterm_removed(amxd_object_t* object,
     rv = ethernet_info_clean(&ethernet);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -256,8 +264,11 @@ amxd_status_t _ethernet_set_interface_config(amxd_object_t* object,
     if((0 == strncmp("MaxBitRate", amxd_param_get_name(param), strlen("MaxBitRate"))) ||
        (0 == strncmp("DuplexMode", amxd_param_get_name(param), strlen("DuplexMode")))) {
         rv = dm_ethernet_ethtool_set(ethernet, amxd_param_get_name(param), args);
-        goto exit;
+        when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
     }
+
+    rv = amxd_action_object_write(object, param, reason, args, retval, priv);
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
