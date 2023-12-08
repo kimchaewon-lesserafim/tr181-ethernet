@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.3 - 2023-12-08(14:17:30 +0000)
+
+### Fixes
+
+- Parameters for Ethernet Ports not setting (WAN)
+
 ## Release v1.13.2 - 2023-11-24(16:05:56 +0000)
 
 ### Fixes

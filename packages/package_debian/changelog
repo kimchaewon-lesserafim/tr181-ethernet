@@ -1,3 +1,9 @@
+ethernet-manager (1.13.3) unstable; urgency=medium
+
+  * Parameters for Ethernet Ports not setting (WAN)
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Dec 2023 14:17:30 +0000
+
 ethernet-manager (1.13.2) unstable; urgency=medium
 
   * Constant carrier changes on the wan interface
