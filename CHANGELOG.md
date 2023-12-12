@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.13.4 - 2023-12-12(11:45:43 +0000)
+
+### Other
+
+- create new entry if moca  is upstream/wan interface
+
 ## Release v1.13.3 - 2023-12-08(14:17:30 +0000)
 
 ### Fixes
