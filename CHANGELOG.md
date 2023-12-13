@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.14.0 - 2023-12-13(16:29:10 +0000)
+
+### New
+
+- Make Ethernet interfaces persistent
+
 ## Release v1.13.4 - 2023-12-12(11:45:43 +0000)
 
 ### Other

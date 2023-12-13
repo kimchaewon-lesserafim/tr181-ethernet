@@ -1,3 +1,9 @@
+ethernet-manager (1.14.0) unstable; urgency=medium
+
+  * Make Ethernet interfaces persistent
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 13 Dec 2023 16:29:10 +0000
+
 ethernet-manager (1.13.4) unstable; urgency=medium
 
   * create new entry if moca  is upstream/wan interface
