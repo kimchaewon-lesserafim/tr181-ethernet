@@ -1,8 +1,7 @@
 %config {
     name = "ethernet-manager";
     %global odl = {
-        dm-defaults = "mock_defaults.odl",
-        dm-interface-defaults = "../../odl/${name}_default_interfaces.odl"
+        dm-defaults = "mock_defaults.odl"
     };
     ethernet-manager = {
         mod-dir = "../common/modules",

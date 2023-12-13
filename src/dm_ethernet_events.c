@@ -220,6 +220,9 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
+    rv = dm_ethernet_ethtool_set(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return;
@@ -467,4 +470,23 @@ exit:
     free(mac_addr);
     SAH_TRACEZ_OUT(ME);
     return;
+}
+
+void _ethernet_set_interface_config(UNUSED const char* const sig_name,
+                                    const amxc_var_t* const data,
+                                    UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_object_t* object = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(object, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) object->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    rv = dm_ethernet_ethtool_set(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
 }

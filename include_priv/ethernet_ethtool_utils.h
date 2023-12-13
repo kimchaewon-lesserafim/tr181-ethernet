@@ -86,9 +86,7 @@ struct ethtool_link_usettings {
 };
 
 amxd_status_t dm_ethernet_ethtool_linksettings_update(ethernet_info_t* ethernet);
-int32_t ethernet_ethtool_link_settings_get_biterate(struct ethtool_link_usettings* elscmd);
-amxd_status_t dm_ethernet_ethtool_set_linksettings(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value);
-amxd_status_t dm_ethernet_ethtool_link_usettings_ioctl(uint32_t cmd, const char* name, struct ethtool_link_usettings* elscmd);
+amxd_status_t dm_ethernet_ethtool_set_linksettings(const char* name, int32_t speed, const char* duplex);
 
 #ifdef __cplusplus
 }

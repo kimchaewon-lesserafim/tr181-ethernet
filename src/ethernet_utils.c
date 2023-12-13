@@ -345,6 +345,58 @@ exit:
     return rv;
 }
 
+amxd_status_t ethtool_set(const char* name, int32_t speed, const char* duplex) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_value;
+    struct ethtool_cmd ecmd;
+
+    when_str_empty(name, exit);
+
+    memset(&ecmd, 0, sizeof(ecmd));
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
+    when_failed_trace(rv, exit, ERROR, "Failed to perform GSET");
+    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d", ecmd.duplex);
+
+    rv = amxd_status_invalid_value;
+    ecmd.duplex = DUPLEX_UNKNOWN;
+    if(0 == strcmp("Full", duplex)) {
+        ecmd.duplex = DUPLEX_FULL;
+    } else if(0 == strcmp("Half", duplex)) {
+        ecmd.duplex = DUPLEX_HALF;
+    }
+
+    switch(speed) {
+    case SPEED_UNKNOWN:     // -1
+        speed = ethernet_ethtool_get_biterate(&ecmd);
+        ethtool_cmd_speed_set(&ecmd, speed);
+        break;
+    case 10:
+    case 100:
+    case 1000:
+    case 2500:
+    case 5000:
+    case 10000:
+    case 14000:
+    case 20000:
+    case 25000:
+    case 40000:
+    case 50000:
+    case 56000:
+    case 100000:
+        ethtool_cmd_speed_set(&ecmd, speed);
+        break;
+    default:
+        SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
+        goto exit;
+    }
+
+    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
@@ -428,64 +480,28 @@ int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
     return speed;
 }
 
-amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet, const char* key, const amxc_var_t* value) {
+amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_value;
-#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
-    rv = dm_ethernet_ethtool_set_linksettings(ethernet, key, value);
-#else
-    struct ethtool_cmd ecmd;
-    const char* name = ethernet->netdev_intf;
+    amxc_var_t params;
+    const char* name = NULL;
+
+    amxc_var_init(&params);
 
     when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change configuration");
-    when_str_empty(name, exit);
+    name = ethernet->netdev_intf;
+    when_str_empty_trace(name, exit, ERROR, "Interface name can not be empty");
 
-    memset(&ecmd, 0, sizeof(ecmd));
-    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
-    when_true(rv != amxd_status_ok, exit);
-    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value");
+    amxd_object_get_params(ethernet->object, &params, amxd_dm_access_protected);
 
-    rv = amxd_status_invalid_value;
-    if(!strcmp("DuplexMode", key)) {
-        const char* duplex = amxc_var_constcast(cstring_t, value);
-        ecmd.duplex = DUPLEX_UNKNOWN;
-        if(0 == strcmp("Full", duplex)) {
-            ecmd.duplex = DUPLEX_FULL;
-        }
-        if(0 == strcmp("Half", duplex)) {
-            ecmd.duplex = DUPLEX_HALF;
-        }
-    }
-    if(!strcmp("MaxBitRate", key)) {
-        int32_t speed = amxc_var_dyncast(int32_t, value);
-        switch(speed) {
-        case SPEED_UNKNOWN:     // -1
-            speed = ethernet_ethtool_get_biterate(&ecmd);
-            ethtool_cmd_speed_set(&ecmd, speed);
-            break;
-        case 10:
-        case 100:
-        case 1000:
-        case 2500:
-        case 5000:
-        case 10000:
-        case 14000:
-        case 20000:
-        case 25000:
-        case 40000:
-        case 50000:
-        case 56000:
-        case 100000:
-            ethtool_cmd_speed_set(&ecmd, speed);
-            break;
-        default:
-            SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
-            goto exit;
-        }
-    }
-    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
-exit:
+#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
+    rv = dm_ethernet_ethtool_set_linksettings(name, GET_INT32(&params, "MaxBitRate"), GET_CHAR(&params, "DuplexMode"));
+#else
+    rv = ethtool_set(name, GET_INT32(&params, "MaxBitRate"), GET_CHAR(&params, "DuplexMode"));
 #endif
+
+exit:
+    amxc_var_clean(&params);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

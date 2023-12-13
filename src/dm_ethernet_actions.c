@@ -244,32 +244,3 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
-
-amxd_status_t _ethernet_set_interface_config(amxd_object_t* object,
-                                             amxd_param_t* param,
-                                             amxd_action_t reason,
-                                             const amxc_var_t* const args,
-                                             UNUSED amxc_var_t* const retval,
-                                             UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_unknown_error;
-    ethernet_info_t* ethernet = NULL;
-
-    when_false_status(reason == action_param_write, exit, rv = amxd_status_invalid_action);
-
-    when_null_trace(object, exit, ERROR, "Could not get object");
-    ethernet = (ethernet_info_t*) object->priv;
-    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
-
-    if((0 == strncmp("MaxBitRate", amxd_param_get_name(param), strlen("MaxBitRate"))) ||
-       (0 == strncmp("DuplexMode", amxd_param_get_name(param), strlen("DuplexMode")))) {
-        rv = dm_ethernet_ethtool_set(ethernet, amxd_param_get_name(param), args);
-        when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
-    }
-
-    rv = amxd_action_object_write(object, param, reason, args, retval, priv);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}

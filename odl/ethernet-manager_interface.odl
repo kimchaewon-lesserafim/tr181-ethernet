@@ -10,7 +10,7 @@
         *
         * @version 1.0
         */
-        %read-only object Interface[] {
+        %persistent %read-only object Interface[] {
             on action destroy call ethernet_instance_removed;
 
             /**
@@ -26,7 +26,9 @@
             *
             * @version 1.0
             */
-            bool Enable;
+            %persistent bool Enable {
+                userflags %usersetting;
+            }
 
             /**
             * The current operational state of the interface (see [Section 4.2.2/TR-181i2]). Enumeration of:
@@ -50,14 +52,18 @@
             *
             * @version 1.0
             */
-            %unique %key string Alias;
+            %persistent %unique %key string Alias {
+                userflags %usersetting;
+            }
 
             /**
             * The textual name of the interface as assigned by the CPE. 
             *
             * @version 1.0
             */
-            %unique %key string Name;
+            %persistent %unique %key string Name {
+                userflags %usersetting;
+            }
 
             /**
             * The accumulated time in seconds since the interface entered its current operational state.
@@ -98,6 +104,7 @@
             */
             %persistent string MACAddress {
                 on action validate call is_valid_macaddr;
+                userflags %usersetting;
             }
 
             /**
@@ -106,8 +113,8 @@
             *
             * @version 1.0
             */
-            int32 MaxBitRate = -1 {
-                on action write call ethernet_set_interface_config;
+            %persistent int32 MaxBitRate = -1 {
+                userflags %usersetting;
             }
 
             /**
@@ -126,9 +133,9 @@
             *
             * @version 1.0
             */
-            string DuplexMode = "Auto" {
-                   on action validate call check_enum ["Half", "Full", "Auto"];
-                   on action write call ethernet_set_interface_config;
+            %persistent string DuplexMode = "Auto" {
+                on action validate call check_enum ["Half", "Full", "Auto"];
+                userflags %usersetting;
             }
 
             /**
@@ -140,7 +147,7 @@
             * @version 1.0
             */
             string CurrentDuplexMode = "Unknown" {
-                   on action validate call check_enum ["Half", "Full", "Unknown"];
+                on action validate call check_enum ["Half", "Full", "Unknown"];
             }
 
             /**
@@ -158,7 +165,7 @@
             *
             * @version 1.0
             */
-            bool EEEEnable;
+            %persistent bool EEEEnable;
 
             /**
             * Throughput statistics for this interface.

@@ -51,6 +51,10 @@ include "ethernet-manager_vlantermination.odl";
         filter 'path == "Ethernet.Interface."';
     on event "dm:object-changed" call ethernet_enable_changed
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.Enable")';
+    on event "dm:object-changed" call ethernet_set_interface_config
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.MaxBitRate")';
+    on event "dm:object-changed" call ethernet_set_interface_config
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.DuplexMode")';
 
     // Link events
     on event "dm:instance-added" call ethernet_link_added
