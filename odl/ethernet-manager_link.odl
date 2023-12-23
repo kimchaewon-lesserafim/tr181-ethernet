@@ -90,7 +90,7 @@
             *
             * @version 1.0
             */
-            %persistent string MACAddress {
+            string MACAddress {
                 on action validate call is_valid_macaddr;
             }
 
