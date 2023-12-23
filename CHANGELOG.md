@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.15.0 - 2023-12-23(13:50:51 +0000)
+
+### New
+
+- If the MAC address changes, DHCPv6 client must be retriggered
+
 ## Release v1.14.0 - 2023-12-13(16:29:10 +0000)
 
 ### New

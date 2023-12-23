@@ -1,3 +1,9 @@
+ethernet-manager (1.15.0) unstable; urgency=medium
+
+  * If the MAC address changes, DHCPv6 client must be retriggered
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 23 Dec 2023 13:50:51 +0000
+
 ethernet-manager (1.14.0) unstable; urgency=medium
 
   * Make Ethernet interfaces persistent
