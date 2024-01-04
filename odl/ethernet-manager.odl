@@ -18,6 +18,10 @@
         directory = "${storage-path}/odl"
     };
 
+    pcm_svc_config = {
+        "Objects" = "Ethernet"
+    };
+
     // main files
     definition_file = "${name}_definition.odl";
 
@@ -82,3 +86,5 @@ include "${definition_file}";
     entry-point mod_nm.mod_netmodel_main;
     entry-point ethernet-manager.ethernet_manager_main;
 }
+
+#include "mod_pcm_svc.odl";
