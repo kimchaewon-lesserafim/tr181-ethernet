@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.15.1 - 2024-01-04(08:48:02 +0000)
+
+### Fixes
+
+- MaxBitrate and DuplexMode not upgrade persistent
+
 ## Release v1.15.0 - 2023-12-23(13:50:51 +0000)
 
 ### New

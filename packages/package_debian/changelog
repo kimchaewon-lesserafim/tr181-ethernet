@@ -1,3 +1,9 @@
+ethernet-manager (1.15.1) unstable; urgency=medium
+
+  * MaxBitrate and DuplexMode not upgrade persistent
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 04 Jan 2024 08:48:02 +0000
+
 ethernet-manager (1.15.0) unstable; urgency=medium
 
   * If the MAC address changes, DHCPv6 client must be retriggered
