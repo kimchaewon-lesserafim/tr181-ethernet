@@ -14,7 +14,6 @@
         dm-save-on-changed = true,
         dm-save-delay = 1000,
         dm-defaults = "${name}_defaults/",
-        mac-defaults = "${name}_mac_defaults.odl",
         directory = "${storage-path}/odl"
     };
 

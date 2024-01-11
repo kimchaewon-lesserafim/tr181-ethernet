@@ -1,0 +1,8 @@
+%populate {
+    object 'Ethernet.Link.bridge_lan' {
+        parameter MACAddress = "$(BASEMACADDRESS_PLUS_1)";
+    }
+    object 'Ethernet.Link.bridge_guest' {
+        parameter MACAddress = "$(BASEMACADDRESS_PLUS_2)";
+    }
+}
