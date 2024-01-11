@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.15.2 - 2024-01-11(12:11:39 +0000)
+
+### Fixes
+
+- Wrong mac defaults for ap config
+
 ## Release v1.15.1 - 2024-01-04(08:48:02 +0000)
 
 ### Fixes
