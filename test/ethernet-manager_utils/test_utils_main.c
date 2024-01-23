@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -84,7 +84,6 @@ int main(void) {
         cmocka_unit_test(test_netdev_state_subscription),
         cmocka_unit_test(test_netdev_link_added_subscription),
         cmocka_unit_test(test_netdev_mac_subscription),
-        cmocka_unit_test(test_mac_address_error_cases),
     };
     return cmocka_run_group_tests(tests, test_dm_setup, test_dm_teardown);
 }

@@ -60,14 +60,16 @@
 **
 ****************************************************************************/
 
-#ifndef __COMMON_MOCK_IOCTL_H__
-#define __COMMON_MOCK_IOCTL_H__
+#ifndef __TEST_MODULE_H__
+#define __TEST_MODULE_H__
 
-#define DO_NOT_FAIL 0x00
-#define NO_ARPHRD_ETHER 0x01
+int test_setup(void** state);
+int test_teardown(void** state);
 
-void ioctl_should_fail_on(unsigned long request);
+void test_can_load_module(void** state);
+void test_has_correct_functions(void** state);
+void test_ethernet_enable(void** state);
+void test_system_uptime_get(void** state);
+void test_can_close_module(void** state);
 
-#endif // __COMMON_MOCK_IOCTL_H__
-
-
+#endif // __TEST_MODULE_H__

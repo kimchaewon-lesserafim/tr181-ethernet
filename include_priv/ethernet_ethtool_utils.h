@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -73,20 +73,8 @@ extern "C"
 
 #include "ethernet.h"
 
-#define ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32  (SCHAR_MAX)
-
-struct ethtool_link_usettings {
-    struct ethtool_link_settings base;
-
-    struct {
-        uint32_t supported[ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32];
-        uint32_t advertising[ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32];
-        uint32_t lp_advertising[ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32];
-    } link_modes;
-};
-
-amxd_status_t dm_ethernet_ethtool_linksettings_update(ethernet_info_t* ethernet);
-amxd_status_t dm_ethernet_ethtool_set_linksettings(const char* name, int32_t speed, const char* duplex);
+amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet);
+amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet);
 
 #ifdef __cplusplus
 }

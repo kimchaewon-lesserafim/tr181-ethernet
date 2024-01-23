@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -94,9 +94,11 @@ extern "C"
 
 // Name of Control Parameter in the datamodel
 #define VLAN_CTRL "VLANController"
+#define ETH_LLA_CTRL "DefaultController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_VLAN_CTRL "vlan-ctrl"
+#define MOD_ETH_LLA_CTRL "eth-lla-ctrl"
 
 // Define the name of the module to be used when the controllers fail to load
 #define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"

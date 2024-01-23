@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -59,41 +59,11 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#define _GNU_SOURCE
-#include <stdio.h>
-#include <dlfcn.h>
-#include <net/if.h>
-#include <net/if_arp.h>
-#include <linux/ethtool.h>
-#include <linux/sockios.h>
-#include "mock_ioctl.h"
 
-unsigned long request_to_fail = DO_NOT_FAIL;
-
-int ioctl(int d, unsigned long request, struct ifreq* ifr);
+#ifndef __COMMON_MOCK_IOCTL_H__
+#define __COMMON_MOCK_IOCTL_H__
 
 
-void ioctl_should_fail_on(unsigned long request) {
-    request_to_fail = request;
-}
+#endif // __COMMON_MOCK_IOCTL_H__
 
-int ioctl(int d, unsigned long request, struct ifreq* ifr) {
-    int rv = -1;
-    (void) d;
-    if(request == SIOCGIFHWADDR) {
-        if(request_to_fail == NO_ARPHRD_ETHER) {
-            (*ifr).ifr_hwaddr.sa_family = 0;
-        } else {
-            (*ifr).ifr_hwaddr.sa_family = ARPHRD_ETHER;
-        }
-    }
 
-    if(request == request_to_fail) {
-        goto exit;
-    }
-
-    rv = 0;
-
-exit:
-    return rv;
-}

@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -68,6 +68,7 @@
 
 #include "ethernet.h"
 #include "ethernet_utils.h"
+#include "ethernet_ethtool_utils.h"
 #include "ethernet_soc_utils.h"
 #include "ethernet_events.h"
 #include "ethernet_mac.h"
@@ -221,7 +222,7 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
 
     rv = dm_ethernet_ethtool_set(ethernet);
-    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
+    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
 
 exit:
     SAH_TRACEZ_OUT(ME);

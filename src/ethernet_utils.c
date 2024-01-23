@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -60,25 +60,15 @@
 **
 ****************************************************************************/
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
-#include <linux/ethtool.h>
-#include <sys/ioctl.h>
-#include <sys/sysinfo.h>
-#include <net/if.h>
-#include <errno.h>
-#include <linux/sockios.h>
 
 #include "ethernet.h"
-
-#if defined ETHTOOL_GLINKSETTINGS && defined ETHTOOL_SLINKSETTINGS
-#include "ethernet_ethtool_utils.h"
-#endif
-
 #include "ethernet_utils.h"
+#include "ethernet_soc_utils.h"
+#include "ethernet_ethtool_utils.h"
 #include "ethernet_mac.h"
 
 #define ME "utils"
@@ -299,7 +289,9 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     }
 
     if(strcmp(status, "up") == 0) {
-        dm_ethernet_ethtool_update(ethernet);
+        if(ethernet->type == ETHERNET_INTERFACE) {
+            dm_ethernet_ethtool_update(ethernet);
+        }
         handle_mac_address(ethernet);
     } else {
         reset_ethtool(ethernet);
@@ -313,195 +305,6 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
 exit:
     amxd_trans_clean(&trans);
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}
-
-amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_unknown_error;
-    struct ifreq ifr;
-    int fd = -1;
-
-    when_null(ecmd, exit);
-    when_null(name, exit);
-    when_str_empty(name, exit);
-
-    memset(&ifr, 0, sizeof(ifr));
-    fd = socket(AF_INET, SOCK_DGRAM, 0);
-    when_true_trace(fd == -1, exit, ERROR, "socket creation failed - %s", strerror(errno));
-
-    ecmd->cmd = cmd;
-    ifr.ifr_data = (caddr_t) ecmd;
-    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
-    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
-    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), close_fd, INFO, "ioctl call failed - %s", strerror(errno));
-    rv = amxd_status_ok;
-
-close_fd:
-    close(fd);
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}
-
-amxd_status_t ethtool_set(const char* name, int32_t speed, const char* duplex) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_invalid_value;
-    struct ethtool_cmd ecmd;
-
-    when_str_empty(name, exit);
-
-    memset(&ecmd, 0, sizeof(ecmd));
-    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
-    when_failed_trace(rv, exit, ERROR, "Failed to perform GSET");
-    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d", ecmd.duplex);
-
-    rv = amxd_status_invalid_value;
-    ecmd.duplex = DUPLEX_UNKNOWN;
-    if(0 == strcmp("Full", duplex)) {
-        ecmd.duplex = DUPLEX_FULL;
-    } else if(0 == strcmp("Half", duplex)) {
-        ecmd.duplex = DUPLEX_HALF;
-    }
-
-    switch(speed) {
-    case SPEED_UNKNOWN:     // -1
-        speed = ethernet_ethtool_get_biterate(&ecmd);
-        ethtool_cmd_speed_set(&ecmd, speed);
-        break;
-    case 10:
-    case 100:
-    case 1000:
-    case 2500:
-    case 5000:
-    case 10000:
-    case 14000:
-    case 20000:
-    case 25000:
-    case 40000:
-    case 50000:
-    case 56000:
-    case 100000:
-        ethtool_cmd_speed_set(&ecmd, speed);
-        break;
-    default:
-        SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
-        goto exit;
-    }
-
-    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_SSET, name, &ecmd);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}
-
-amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_unknown_error;
-#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
-    rv = dm_ethernet_ethtool_linksettings_update(ethernet);
-#else
-    amxd_dm_t* dm = ethernet_get_dm();
-    amxd_trans_t trans;
-    struct ethtool_cmd ecmd;
-    const char* duplex_mode[] = {"Half", "Full", "Unknown"};
-    const char* name = ethernet->netdev_intf;
-
-    amxd_trans_init(&trans);
-
-    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
-    when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
-    when_str_empty(name, exit);
-
-    memset(&ecmd, 0, sizeof(ecmd));
-
-    rv = dm_ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
-
-    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value");
-
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, ethernet->object);
-    amxd_trans_set_value(int32_t, &trans, "CurrentBitRate", ecmd.speed);
-    amxd_trans_set_value(cstring_t, &trans, "CurrentDuplexMode", duplex_mode[ecmd.duplex]);
-    rv = amxd_trans_apply(&trans, dm);
-
-exit:
-    amxd_trans_clean(&trans);
-#endif
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}
-
-int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd) {
-    SAH_TRACEZ_IN(ME);
-    struct _capabilities {
-        uint32_t caps;
-        int32_t speed;
-    } capabilities[] = {
-        {SUPPORTED_10baseT_Half, 10},
-        {SUPPORTED_10baseT_Full, 100},
-        {SUPPORTED_100baseT_Half, 100},
-        {SUPPORTED_100baseT_Full, 100},
-        {SUPPORTED_1000baseT_Half, 1000},
-        {SUPPORTED_1000baseT_Full, 1000},
-        {SUPPORTED_10000baseT_Full, 1000},
-        {SUPPORTED_2500baseX_Full, 2500},
-        {SUPPORTED_1000baseKX_Full, 1000},
-        {SUPPORTED_10000baseKX4_Full, 10000},
-        {SUPPORTED_10000baseKR_Full, 10000},
-        {SUPPORTED_10000baseR_FEC, 10000},
-        {SUPPORTED_20000baseMLD2_Full, 20000},
-        {SUPPORTED_20000baseKR2_Full, 20000},
-#ifdef SUPPORTED_40000baseKR4_Full
-        {SUPPORTED_40000baseKR4_Full, 40000},
-        {SUPPORTED_40000baseCR4_Full, 40000},
-        {SUPPORTED_40000baseSR4_Full, 40000},
-        {SUPPORTED_40000baseLR4_Full, 40000},
-#endif
-#ifdef SUPPORTED_56000baseKR4_Full
-        {SUPPORTED_56000baseKR4_Full, 56000},
-        {SUPPORTED_56000baseCR4_Full, 56000},
-        {SUPPORTED_56000baseSR4_Full, 56000},
-        {SUPPORTED_56000baseLR4_Full, 56000},
-#endif
-    };
-    size_t nr_capabilities = sizeof(capabilities) / sizeof(capabilities[0]);
-    size_t i = 0;
-    int32_t speed = 10;
-
-    for(i = nr_capabilities - 1; i > 0; i--) {
-        if(ecmd->supported & capabilities[i].caps) {
-            return capabilities[i].speed;
-        }
-    }
-    SAH_TRACEZ_OUT(ME);
-    return speed;
-}
-
-amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_invalid_value;
-    amxc_var_t params;
-    const char* name = NULL;
-
-    amxc_var_init(&params);
-
-    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change configuration");
-    name = ethernet->netdev_intf;
-    when_str_empty_trace(name, exit, ERROR, "Interface name can not be empty");
-
-    amxd_object_get_params(ethernet->object, &params, amxd_dm_access_protected);
-
-#ifdef __ETHERNET_MANAGER_ETHTOOL_UTILS_H__
-    rv = dm_ethernet_ethtool_set_linksettings(name, GET_INT32(&params, "MaxBitRate"), GET_CHAR(&params, "DuplexMode"));
-#else
-    rv = ethtool_set(name, GET_INT32(&params, "MaxBitRate"), GET_CHAR(&params, "DuplexMode"));
-#endif
-
-exit:
-    amxc_var_clean(&params);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
@@ -690,11 +493,23 @@ exit:
 
 uint32_t get_system_uptime(void) {
     SAH_TRACEZ_IN(ME);
+    int rv = -1;
     uint32_t uptime = 0;
-    struct sysinfo info;
-    when_failed_trace(sysinfo(&info), exit, ERROR, "Could not read total uptime of the system");
-    uptime = info.uptime;
+    amxc_var_t data;
+    amxc_var_t ret;
+    const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    SAH_TRACEZ_INFO(ME, "Calling system-uptime-get implementation (controller = '%s')", ctrl);
+    rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "system-uptime-get", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call system-uptime-get, return '%d'", rv)
+    uptime = GET_UINT32(&ret, "uptime");
+
 exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return uptime;
 }

@@ -10,6 +10,15 @@
     */
     %persistent object Ethernet {
         /**
+        * Only modules that are added to this comma separated list can be configured
+        * in the DefaultController parameter.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %read-only %protected csv_string SupportedControllers = "mod-eth-lla";
+
+        /**
         * Only vlan modules that are added to this comma seperated list can be configured
         * in the VLANController parameter under Ethernet.
         * The name used should be the name of the so file without the extension.
@@ -17,6 +26,16 @@
         * @version 1.0
         */
         %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
+
+        /**
+        * Defines the default Controller
+        * This is the controller that is used to perform the low level linux ethernet configuration
+        *
+        * @version 1.0
+        */
+        %persistent %protected string DefaultController = "mod-eth-lla" {
+            on action validate call check_is_empty_or_in "Ethernet.SupportedControllers";
+        }
 
         /**
         * Configures the module that should be used to apply this Ethernet configuration 

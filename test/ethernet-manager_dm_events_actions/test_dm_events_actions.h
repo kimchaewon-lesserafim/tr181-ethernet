@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -67,6 +67,7 @@ int test_dm_setup(void** state);
 int test_dm_teardown(void** state);
 
 void test_allowed_controllers(void** state);
+void test_allowed_vlan_controllers(void** state);
 void test_interface_create(void** state);
 void test_interface_enable(void** state);
 void test_interface_upstream(void** state);

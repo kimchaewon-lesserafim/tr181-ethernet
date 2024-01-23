@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -68,6 +68,7 @@ extern "C"
 {
 #endif
 
+const char* mod_ctrl_get(const char* ctrl_param);
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet);
 
 #ifdef __cplusplus

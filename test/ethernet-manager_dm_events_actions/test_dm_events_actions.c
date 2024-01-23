@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -83,7 +83,6 @@
 #include "ethernet_actions.h"
 
 #include "../common/mock.h"
-#include "../common/mock_ioctl.h"
 #include "test_dm_events_actions.h"
 
 static amxd_dm_t dm;
@@ -124,7 +123,7 @@ int test_dm_setup(UNUSED void** state) {
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);
 
-    _ethernet_manager_main(AMXO_START, &dm, &parser);
+    assert_int_equal(_ethernet_manager_main(AMXO_START, &dm, &parser), 0);
 
     handle_events();
 
@@ -145,6 +144,34 @@ int test_dm_teardown(UNUSED void** state) {
 }
 
 void test_allowed_controllers(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "DefaultController", "A not allowed value");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "DefaultController", "");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "DefaultController", "mod-eth-dummy");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
+void test_allowed_vlan_controllers(UNUSED void** state) {
     amxd_trans_t trans;
 
     amxd_trans_init(&trans);

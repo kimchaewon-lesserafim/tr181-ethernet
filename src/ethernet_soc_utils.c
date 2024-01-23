@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -74,14 +74,10 @@
 
 static const char* ethernet_get_vlan_ctrl(void) {
     SAH_TRACEZ_IN(ME);
-    amxd_dm_t* dm = ethernet_get_dm();
-    amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
-    const amxc_var_t* vlan_ctrl = amxd_object_get_param_value(ethernet_obj, VLAN_CTRL);
-
     const char* vlan_ctrl_name = NULL;
 
     if(ethernet_vlan_mods_are_loaded()) {
-        vlan_ctrl_name = GET_CHAR(vlan_ctrl, NULL);
+        vlan_ctrl_name = mod_ctrl_get(VLAN_CTRL);
     } else {
         vlan_ctrl_name = DUMMY_VLAN_MOD_NAME;
     }
@@ -106,7 +102,7 @@ static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* dat
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     extra_params = amxc_var_add_key(amxc_htable_t, data, "ethernet", NULL);
     vlanterm_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlanterm_params", NULL);
-    amxd_object_get_params(ethernet->object, vlanterm_params, amxd_dm_access_protected);
+    rv = amxd_object_get_params(ethernet->object, vlanterm_params, amxd_dm_access_protected);
 
     // Add mandatory arguments
     amxc_var_add_key(cstring_t, data, "port_name", link_name);
@@ -114,11 +110,19 @@ static int mod_vlan_build_data_struct(ethernet_info_t* ethernet, amxc_var_t* dat
     amxc_var_add_key(cstring_t, data, "vlanport_name", ethernet->netdev_intf);
     amxc_var_add_key(int32_t, data, "vlanid", GETP_UINT32(vlanterm_params, "VLANID"));
 
-    rv = 0;
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
+}
+
+const char* mod_ctrl_get(const char* ctrl_param) {
+    SAH_TRACEZ_IN(ME);
+    amxd_object_t* ethernet_obj = amxd_dm_findf(ethernet_get_dm(), "Ethernet");
+    const amxc_var_t* ctrl_arg = amxd_object_get_param_value(ethernet_obj, ctrl_param);
+    const char* ctrl_name = GET_CHAR(ctrl_arg, NULL);
+
+    SAH_TRACEZ_OUT(ME);
+    return ctrl_name;
 }
 
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet) {
@@ -131,9 +135,9 @@ int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet) {
     amxc_var_init(&data);
     amxc_var_init(&ret);
 
-    when_str_empty(function, exit);
-    when_null(ethernet, exit);
-    when_null_trace(ethernet->object, exit, ERROR, "can not execute %s, no object given", function);
+    when_str_empty_trace(function, exit, ERROR, "No function provided to execute");
+    when_null_trace(ethernet, exit, ERROR, "No ethernet info available");
+    when_null_trace(ethernet->object, exit, ERROR, "Can not execute %s, no object given", function);
 
     vlan_ctrl = ethernet_get_vlan_ctrl();
     when_failed(mod_vlan_build_data_struct(ethernet, &data), exit);

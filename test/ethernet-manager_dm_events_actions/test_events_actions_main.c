@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -80,6 +80,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_allowed_controllers),
+        cmocka_unit_test(test_allowed_vlan_controllers),
         cmocka_unit_test(test_interface_create),
         cmocka_unit_test(test_interface_enable),
         cmocka_unit_test(test_interface_upstream),

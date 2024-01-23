@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -69,21 +69,14 @@ extern "C"
 #endif
 
 #include <stdlib.h>
-#include <linux/ethtool.h>
 
 amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* status);
-amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet);
 void netdev_link_added_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_state_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
 int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable);
-int32_t ethernet_ethtool_get_biterate(const struct ethtool_cmd* ecmd);
-amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet);
-
-amxd_status_t dm_ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool_cmd* ecmd);
-amxd_status_t ethtool_set(const char* name, int32_t speed, const char* duplex);
 
 /* Get system uptime in seconds */
 uint32_t get_system_uptime(void);
