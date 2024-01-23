@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.16.0 - 2024-01-23(20:30:20 +0000)
+
+### New
+
+- Add the support of specific vendor module
+
 ## Release v1.15.2 - 2024-01-11(12:11:39 +0000)
 
 ### Fixes

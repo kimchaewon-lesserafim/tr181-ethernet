@@ -1,3 +1,9 @@
+ethernet-manager (1.16.0) unstable; urgency=medium
+
+  * Add the support of specific vendor module
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Jan 2024 20:30:21 +0000
+
 ethernet-manager (1.15.2) unstable; urgency=medium
 
   * Wrong mac defaults for ap config
