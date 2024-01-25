@@ -1,3 +1,9 @@
+ethernet-manager (1.17.0) unstable; urgency=medium
+
+  * Add a Description field to allow extra information
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 25 Jan 2024 14:26:11 +0000
+
 ethernet-manager (1.16.0) unstable; urgency=medium
 
   * Add the support of specific vendor module
