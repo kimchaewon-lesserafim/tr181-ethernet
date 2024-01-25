@@ -159,13 +159,23 @@
             %read-only bool EEECapability;
 
             /**
-            * Whether Energy Efficient Ethernet [Section 78/802.3-2012_section6] 
+            * Whether Energy Efficient Ethernet [Section 78/802.3-2012_section6]
             * support is currently enabled. When enabled, this ethernet port will be capable of entering or
             * exiting Low Power Idle (LPI) mode.
             *
             * @version 1.0
             */
             %persistent bool EEEEnable;
+
+
+            /**
+            * Free format parameter to add additional information about the ethernet port
+            *
+            * @version 1.0
+            */
+            %persistent string '${prefix_}Description' {
+                on action validate call check_maximum_length 256;
+            }
 
             /**
             * Throughput statistics for this interface.
