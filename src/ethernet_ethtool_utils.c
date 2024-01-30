@@ -72,9 +72,9 @@
 
 #define ME "eth-utils"
 
-amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
+int dm_ethernet_ethtool_update(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_unknown_error;
+    int rv = -1;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
@@ -111,9 +111,9 @@ exit:
     return rv;
 }
 
-amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet) {
+int dm_ethernet_ethtool_set(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_unknown_error;
+    int rv = -1;
     const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
     amxc_var_t* params = NULL;
     amxc_var_t data;

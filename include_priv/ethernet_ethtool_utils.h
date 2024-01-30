@@ -73,8 +73,8 @@ extern "C"
 
 #include "ethernet.h"
 
-amxd_status_t dm_ethernet_ethtool_update(ethernet_info_t* ethernet);
-amxd_status_t dm_ethernet_ethtool_set(ethernet_info_t* ethernet);
+int dm_ethernet_ethtool_update(ethernet_info_t* ethernet);
+int dm_ethernet_ethtool_set(ethernet_info_t* ethernet);
 
 #ifdef __cplusplus
 }

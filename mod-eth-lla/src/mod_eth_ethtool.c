@@ -219,7 +219,8 @@ static int ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool
     when_false_trace(fd > 0, exit, ERROR, "No valid file descriptor");
 
     ecmd->cmd = cmd;
-    ifr.ifr_data = (__caddr_t) ecmd;
+
+    ifr.ifr_data = (char*) ecmd;
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), exit, ERROR, "ioctl call failed - %s", strerror(errno));
@@ -329,7 +330,7 @@ exit:
 static int ethernet_ethtool_linksettings_ioctl(uint32_t cmd, const char* name, struct ethtool_link_usettings* elscmd) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
-    struct ifreq ifr = {0};
+    struct ifreq ifr;
     int fd = -1;
     struct {
         struct ethtool_link_settings req;
@@ -343,6 +344,7 @@ static int ethernet_ethtool_linksettings_ioctl(uint32_t cmd, const char* name, s
     when_str_empty_trace(name, exit, ERROR, "Name of the interface is NULL");
     when_true_trace((cmd != ETHTOOL_GLINKSETTINGS) && (cmd != ETHTOOL_SLINKSETTINGS), exit, ERROR, "Wrong cmd parameter, should be ETHTOOL_GLINKSETTINGS or ETHTOOL_SLINKSETTINGS");
 
+    memset(&ifr, 0, sizeof(ifr));
     memset(&ecmd, 0, sizeof(ecmd));
 
     fd = ioctl_fd_get();
@@ -352,12 +354,12 @@ static int ethernet_ethtool_linksettings_ioctl(uint32_t cmd, const char* name, s
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     if(cmd == ETHTOOL_GLINKSETTINGS) {
         ecmd.req.cmd = ETHTOOL_GLINKSETTINGS;
-        ifr.ifr_data = (void*) &ecmd;
+        ifr.ifr_data = (char*) &ecmd;
         when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), exit, ERROR, "ioctl call ETHTOOL_GLINKSETTINGS failed, first call- %s - for device name %s", strerror(errno), ifr.ifr_name);
         when_true_trace((ecmd.req.link_mode_masks_nwords >= 0) || (ecmd.req.cmd != ETHTOOL_GLINKSETTINGS), exit, ERROR, "ioctl call failed with mask words not negative- %s", strerror(errno));
         ecmd.req.cmd = cmd;
         ecmd.req.link_mode_masks_nwords = -ecmd.req.link_mode_masks_nwords;
-        ifr.ifr_data = (void*) &ecmd;
+        ifr.ifr_data = (char*) &ecmd;
         when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), exit, ERROR, "ioctl call ETHTOOL_GLINKSETTINGS failed, second call- %s - for device name %s", strerror(errno), ifr.ifr_name);
         when_true_trace((ecmd.req.link_mode_masks_nwords <= 0) || (ecmd.req.cmd != ETHTOOL_GLINKSETTINGS), exit, ERROR, "ioctl call failed with mask words not negative- %s", strerror(errno));
 
@@ -380,7 +382,7 @@ static int ethernet_ethtool_linksettings_ioctl(uint32_t cmd, const char* name, s
         offset += ecmd.req.link_mode_masks_nwords;
         memcpy(&ecmd.link_mode_data[offset], elscmd->link_modes.lp_advertising, 4 * ecmd.req.link_mode_masks_nwords);
 
-        ifr.ifr_data = (void*) &ecmd;
+        ifr.ifr_data = (char*) &ecmd;
         when_true_trace((ioctl(fd, SIOCETHTOOL, &ifr) == -1), exit, ERROR,
                         "ioctl call failed to set parameters to %s - %s",
                         ifr.ifr_name, strerror(errno));

@@ -71,16 +71,18 @@ static int ethernet_enable_set(UNUSED const char* function_name,
     int rv = -1;
     const char* intf_name = GET_CHAR(args, "intf_name");
     bool enable = GET_BOOL(args, "enable");
-    struct ifreq ifreq;
-    ifreq.ifr_flags = 0;
+    struct ifreq ifr;
+
+    memset(&ifr, 0, sizeof(ifr));
+    ifr.ifr_flags = 0;
 
     when_str_empty_trace(intf_name, exit, ERROR, "No netdev interface name given, invalid argument");
 
-    strncpy(ifreq.ifr_name, intf_name, IF_NAMESIZE);
-    ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
+    strncpy(ifr.ifr_name, intf_name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     SAH_TRACEZ_INFO(ME, "Set \"%s\" %s", intf_name, enable ? "up" : "down");
 
-    ioctl_intf_enable(ifreq, enable);
+    ioctl_intf_enable(ifr, enable);
     rv = 0;
 
 exit:
