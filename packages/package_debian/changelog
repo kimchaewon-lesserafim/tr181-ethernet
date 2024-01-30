@@ -1,3 +1,9 @@
+ethernet-manager (1.17.1) unstable; urgency=medium
+
+  * Build issue, undeclared identifier
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 30 Jan 2024 14:01:01 +0000
+
 ethernet-manager (1.17.0) unstable; urgency=medium
 
   * Add a Description field to allow extra information
