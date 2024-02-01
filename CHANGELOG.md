@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.18.0 - 2024-02-01(10:54:39 +0000)
+
+### New
+
+- Get description field from networklayout.json
+
 ## Release v1.17.1 - 2024-01-30(14:01:01 +0000)
 
 ### Fixes
