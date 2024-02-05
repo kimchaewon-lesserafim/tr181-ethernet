@@ -191,7 +191,7 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_invalid_function_argument;
+    int rv = -1;
     amxd_dm_t* dm = ethernet_get_dm();
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* interface_templ_obj = amxd_dm_signal_get_object(dm, data);
@@ -223,6 +223,9 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
 
     ret = dm_ethernet_ethtool_set(ethernet);
     when_failed_trace(ret, exit, ERROR, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+
+    rv = mod_ethernet_set_mtu(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -487,6 +490,24 @@ void _ethernet_set_interface_config(UNUSED const char* const sig_name,
 
     rv = dm_ethernet_ethtool_set(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_set_mtu(UNUSED const char* const sig_name,
+                       const amxc_var_t* const data,
+                       UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_object_t* object = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(object, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) object->priv;
+
+    rv = mod_ethernet_set_mtu(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
 
 exit:
     SAH_TRACEZ_OUT(ME);

@@ -106,6 +106,10 @@ void _ethernet_set_interface_config(const char* const sig_name,
                                     const amxc_var_t* const data,
                                     void* const priv);
 
+void _ethernet_set_mtu(const char* const sig_name,
+                       const amxc_var_t* const data,
+                       void* const priv);
+
 #ifdef __cplusplus
 }
 #endif

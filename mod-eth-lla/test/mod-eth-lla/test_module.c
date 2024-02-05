@@ -78,7 +78,6 @@
 #include <amxm/amxm.h>
 
 #include "../../include_priv/mod_eth_lla.h"
-#include "../common/mock_ioctl.h"
 #include "test_module.h"
 
 #define MOD_NAME "target_module"
@@ -105,6 +104,7 @@ void test_has_correct_functions(UNUSED void** state) {
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-settings-get"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-settings-set"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "system-uptime-get"));
+    assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mtu-set"));
 }
 
 void test_ethernet_enable(UNUSED void** state) {

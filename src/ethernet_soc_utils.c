@@ -155,3 +155,51 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxo_parser_t* parser = ethernet_get_parser();
+    const char* prefix = GETP_CHAR(&parser->config, "prefix_");
+    const char* mtu_mode_str = NULL;
+    amxc_string_t tmp_str;
+
+    amxc_string_init(&tmp_str, 0);
+
+    when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    amxc_string_setf(&tmp_str, "%sMTUMode", prefix);
+
+    mtu_mode_str = GET_CHAR(amxd_object_get_param_value(ethernet->object,
+                                                        amxc_string_get(&tmp_str, 0)),
+                            NULL);
+    if(!str_empty(mtu_mode_str) && (strcmp(mtu_mode_str, "manual") == 0)) {
+        const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+        const amxc_var_t* mtu = NULL;
+        amxc_var_t args;
+        amxc_var_t ret;
+
+        amxc_var_init(&args);
+        amxc_var_init(&ret);
+
+        amxc_string_setf(&tmp_str, "%sMTU", prefix);
+        mtu = amxd_object_get_param_value(ethernet->object, amxc_string_get(&tmp_str, 0));
+        amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+        amxc_var_add_key(cstring_t, &args, "intf_name", ethernet->netdev_intf);
+        amxc_var_add_key(uint32_t, &args, "mtu_size", GET_UINT32(mtu, NULL));
+
+        SAH_TRACEZ_INFO(ME, "Calling mtu-set implementation (controller = '%s')", ctrl);
+        rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mtu-set", &args, &ret);
+
+        amxc_var_clean(&args);
+        amxc_var_clean(&ret);
+        when_failed_trace(rv, exit, INFO, "Failed to call mtu-set, return '%d'", rv)
+    }
+    rv = 0;
+
+exit:
+    amxc_string_clean(&tmp_str);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}

@@ -78,7 +78,6 @@
 #include <amxm/amxm.h>
 
 #include "../../include_priv/mod_eth_lla.h"
-#include "../common/mock_ioctl.h"
 #include "test_mac.h"
 
 #define MOD_NAME "target_module"

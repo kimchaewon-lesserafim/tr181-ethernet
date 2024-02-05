@@ -2,7 +2,7 @@
 **
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
-** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -59,11 +59,92 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#ifndef __COMMON_MOCK_IOCTL_H__
-#define __COMMON_MOCK_IOCTL_H__
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
 
+#include <amxo/amxo.h>
+#include <amxm/amxm.h>
 
-#endif // __COMMON_MOCK_IOCTL_H__
+#include "../../include_priv/mod_eth_lla.h"
 
+#include "test_mtu.h"
+#define MOD_NAME "target_module"
 
+int test_setup(UNUSED void** state) {
+    amxm_shared_object_t* so = NULL;
+    assert_int_equal(amxm_so_open(&so, MOD_NAME, "../modules_under_test/target_module.so"), 0);
+
+    return 0;
+}
+
+int test_teardown(UNUSED void** state) {
+    assert_int_equal(amxm_close_all(), 0);
+    return 0;
+}
+
+static int mock_read(const char* path) {
+    int rv = -1;
+    FILE* fd = fopen(path, "r");
+    char buf[32] = {0};
+
+    assert_non_null(fd);
+    assert_non_null(fgets(buf, sizeof(buf), fd));
+    rv = atoi(buf);
+    fclose(fd);
+
+    return rv;
+}
+
+void test_mtu_set(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    // try to set without the intf_name parameter set
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mtu-set", &var, &ret), -1);
+
+    // Set the name but not the mtu size, should still fail
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "eth0");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mtu-set", &var, &ret), -1);
+
+    // Now also set the mtu size
+    amxc_var_add_key(uint32_t, &var, "mtu_size", 2000);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mtu-set", &var, &ret), 0);
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+
+    assert_int_equal(mock_read("mock_files/eth0/sys_mtu"), 2000);
+}
+
+void test_mtu_set_ra(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    // Set the name but not the mtu size, should still fail
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "eth1");
+    amxc_var_add_key(uint32_t, &var, "mtu_size", 1500);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mtu-set", &var, &ret), 0);
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+
+    assert_int_equal(mock_read("mock_files/eth1/sys_mtu"), 1500);
+    assert_int_equal(mock_read("mock_files/eth1/proc_mtu"), 1000);
+
+}

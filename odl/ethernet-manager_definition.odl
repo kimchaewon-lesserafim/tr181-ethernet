@@ -74,6 +74,10 @@ include "ethernet-manager_vlantermination.odl";
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.MaxBitRate")';
     on event "dm:object-changed" call ethernet_set_interface_config
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.DuplexMode")';
+    on event "dm:object-changed" call ethernet_set_mtu
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTU")';
+    on event "dm:object-changed" call ethernet_set_mtu
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTUMode")';
 
     // Link events
     on event "dm:instance-added" call ethernet_link_added

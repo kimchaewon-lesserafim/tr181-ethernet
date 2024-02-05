@@ -178,6 +178,10 @@ amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void) {
     return ethernet.netdev_ctx;
 }
 
+amxo_parser_t* PRIVATE ethernet_get_parser(void) {
+    return ethernet.parser;
+}
+
 bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
     return ethernet.vlan_mods_are_loaded;
 }

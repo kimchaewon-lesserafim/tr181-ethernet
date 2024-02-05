@@ -72,9 +72,6 @@
 #include <setjmp.h>
 #include <cmocka.h>
 
-#include "mock_ioctl.h"
-
-
 static char* mac_address = NULL;
 static struct _capabilities {
     uint32_t caps;

@@ -178,6 +178,35 @@
             }
 
             /**
+             * The maximum transmission unit (MTU); the largest allowed size of
+             * an IP packet (including IP headers, but excluding lower layer
+             * headers such as Ethernet, PPP, or PPPoE headers) that is allowed
+             * to be transmitted by or through this device.
+             * This value has no effect if MTUMode is not set to manual.
+             * For bridge interfaces, behavior might differ depending on the platform.
+             * It might affect the MTU value set on the bridge interface itself.
+             * It could also be that the changes are ignored.
+             *
+             * @version 1.0
+             */
+            %persistent int32 '${prefix_}MTU' = 1500 {
+                userflags %usersetting;
+            }
+
+            /**
+            * Enumaration of auto, dhcp and manuel.
+            * - auto: Lets the system choose the MTU value
+            * - dhcp: Currently, same as auto
+            * - manual: Sets the value in the interface system mtu to the value in the MTU parameter
+            *
+            * @version 1.0
+            */
+            %persistent string '${prefix_}MTUMode' = "auto" {
+                userflags %usersetting;
+                on action validate call check_enum ["auto", "dhcp", "manual"];
+            }
+
+            /**
             * Throughput statistics for this interface.
             *
             * The CPE MUST reset the interface's Stats parameters
