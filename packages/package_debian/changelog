@@ -1,3 +1,9 @@
+ethernet-manager (1.19.0) unstable; urgency=medium
+
+  * Add ability to manually configure MTU
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 05 Feb 2024 16:24:08 +0000
+
 ethernet-manager (1.18.0) unstable; urgency=medium
 
   * Get description field from networklayout.json
