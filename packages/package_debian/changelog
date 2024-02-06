@@ -1,3 +1,9 @@
+ethernet-manager (1.20.0) unstable; urgency=medium
+
+  * Dynamically add bridges based on networklayout.json
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 06 Feb 2024 14:00:35 +0000
+
 ethernet-manager (1.19.0) unstable; urgency=medium
 
   * Add ability to manually configure MTU

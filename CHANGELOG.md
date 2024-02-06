@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.20.0 - 2024-02-06(14:00:35 +0000)
+
+### New
+
+- Dynamically add bridges based on networklayout.json
+
 ## Release v1.19.0 - 2024-02-05(16:24:08 +0000)
 
 ### New
