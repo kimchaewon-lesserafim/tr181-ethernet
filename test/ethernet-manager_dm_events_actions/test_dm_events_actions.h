@@ -66,6 +66,7 @@
 int test_dm_setup(void** state);
 int test_dm_teardown(void** state);
 
+void test_link_default_mac(void** state);
 void test_allowed_controllers(void** state);
 void test_allowed_vlan_controllers(void** state);
 void test_interface_create(void** state);

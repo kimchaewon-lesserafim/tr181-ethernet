@@ -143,6 +143,13 @@ int test_dm_teardown(UNUSED void** state) {
     return 0;
 }
 
+void test_link_default_mac(UNUSED void** state) {
+    amxd_object_t* link_obj = amxd_dm_findf(&dm, "Ethernet.Link.test_link.");
+    assert_non_null(link_obj);
+
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(link_obj, "MACAddress"), NULL), "01:23:45:67:89:AB");
+}
+
 void test_allowed_controllers(UNUSED void** state) {
     amxd_trans_t trans;
 

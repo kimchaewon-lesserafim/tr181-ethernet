@@ -43,10 +43,9 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
-ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_mac_addresses.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_mac_addresses.odl.uc
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
-endif
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
@@ -62,10 +61,9 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
-ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_mac_addresses.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_mac_addresses.odl.uc
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
-endif
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
@@ -87,6 +85,7 @@ doc:
 	$(eval ODLFILES += odl/$(COMPONENT)_interface.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_link.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_vlantermination.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_default_mac_addresses.odl.uc)
 
 	mkdir -p output/xml
 	mkdir -p output/html

@@ -12,7 +12,6 @@ if (UpstreamItfIdx >= 0 ) : %}
 if (IntfIndex >= 0 ) : %}
             parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex + 1}}.";
 {% endif %}
-            parameter MACAddress = "$(BASEMACADDRESS)";
         }
 {% else %}
         instance add ("eth_wan", Name = "{{BD.Interfaces[UpstreamItfIdx].Name}}") {
@@ -21,7 +20,6 @@ if (IntfIndex >= 0 ) : %}
 if (IntfIndex >= 0 ) : %}
             parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}.";
 {% endif %}
-            parameter MACAddress = "$(BASEMACADDRESS)";
         }
 {% endif; %}
 {% endif; %}
@@ -31,14 +29,12 @@ if (IntfIndex >= 0 ) : %}
         instance add ("bridge_{{lc(Bridge)}}", Name = "{{BD.Bridges[Bridge].Name}}") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.Bridging.Bridge.{{i}}.Port.1.";
-            parameter MACAddress = "$(BASEMACADDRESS_PLUS_{{i}})";
         }
 {% endfor; %}
 {% for ( let Itf in BD.Interfaces ) : if ( Itf.Type == "xpon" ) : %}
         instance add ("eth_xpon", Name = "{{Itf.Name}}") {
             parameter Enable = "true";
             parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1.";
-            parameter MACAddress = "$(BASEMACADDRESS_PLUS_{{i+1}})";
         }
 {% endif; endfor; %}
     }

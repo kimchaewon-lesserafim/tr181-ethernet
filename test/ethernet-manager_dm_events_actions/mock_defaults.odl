@@ -21,4 +21,10 @@
             parameter Enable = "true";
         }
     }
+
+    object Ethernet.Link {
+        instance add ("test_link", Name = "test") {
+            parameter Enable = "true";
+        }
+    }
 }

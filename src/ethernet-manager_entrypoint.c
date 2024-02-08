@@ -136,7 +136,7 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     // Defaults or saved odl will be loaded here instead of in ethernet-manager.odl
     // This makes sure that the events for the defaults are only called when the plugin is started
     // and not while it is waiting on a required object from an other plugin (NetDev.)
-    rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
+    rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}'; include '${odl.mac-defaults}';", amxd_dm_get_root(dm));
     when_failed_trace(rv, exit, ERROR, "Failed to load defaults or persistency");
 
     rv = dm_mngr_load_controllers("SupportedControllers", mod_dir);

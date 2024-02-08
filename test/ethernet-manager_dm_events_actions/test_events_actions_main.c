@@ -79,6 +79,7 @@
 
 int main(void) {
     const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_link_default_mac),
         cmocka_unit_test(test_allowed_controllers),
         cmocka_unit_test(test_allowed_vlan_controllers),
         cmocka_unit_test(test_interface_create),
