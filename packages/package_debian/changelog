@@ -1,3 +1,9 @@
+ethernet-manager (1.20.2) unstable; urgency=medium
+
+  * [TR181 Ethernet] Make VLANTerminations upgrade persistent
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 07 Mar 2024 19:18:45 +0000
+
 ethernet-manager (1.20.1) unstable; urgency=medium
 
   * [TR181 Ethernet] Load default bridge MAC addresses correctly

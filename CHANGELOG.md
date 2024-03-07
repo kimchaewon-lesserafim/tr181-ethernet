@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.20.2 - 2024-03-07(19:18:45 +0000)
+
+### Changes
+
+- [TR181 Ethernet] Make VLANTerminations upgrade persistent
+
 ## Release v1.20.1 - 2024-02-08(09:14:34 +0000)
 
 ### Fixes
