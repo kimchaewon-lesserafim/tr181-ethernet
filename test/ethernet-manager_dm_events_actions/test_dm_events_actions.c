@@ -290,6 +290,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxc_var_init(&ret);
 
     amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
@@ -304,7 +305,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 6);
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
-    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
     set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);

@@ -5,6 +5,7 @@
     mod_name = "mod_nm";
     import-dbg = false;
     dm-eventing-enabled = true;
+    dm-events-before-start = true;
 
     // prefix for vendor specific objects and/or parameters
     prefix_ = " X_PRPL-COM_";

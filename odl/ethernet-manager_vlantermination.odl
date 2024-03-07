@@ -15,6 +15,7 @@
         */
         %persistent object VLANTermination[] {
             on action destroy call ethernet_vlanterm_removed;
+            on action add-inst call assign_default_string "Name";
 
             /**
             * The number of entries in the VLANTermination table.
@@ -30,7 +31,9 @@
             *
             * @version 1.0
             */
-            %persistent bool Enable;
+            %persistent bool Enable {
+                userflags %upc;
+            }
 
             /**
             * The current operational state of the VLANTermination entry (see [Section 4.2.2/TR-181i2]).
@@ -86,6 +89,7 @@
             */
             %persistent %unique %key string Alias {
                 on action validate call check_maximum_length 64;
+                userflags %upc;
             }
 
             /**
@@ -93,8 +97,9 @@
             *
             * @version 1.0
             */
-            %persistent %unique %key string Name {
+            %persistent %read-only %unique string Name {
                 on action validate call check_maximum_length 64;
+                userflags %upc;
             }
 
             /**
@@ -126,6 +131,7 @@
             %persistent string LowerLayers {
                 on action validate call check_maximum_length 1024;
                 on action validate call matches_regexp "^Device\.Ethernet\.Link\.[0-9]+\.$";
+                userflags %upc;
             }
 
             /**
@@ -137,6 +143,7 @@
             */
             %persistent uint32 VLANID = 1 {
                 on action validate call check_range [1, 4094];
+                userflags %upc;
             }
 
             /**
@@ -152,7 +159,9 @@
             *
             * @version 1.0
             */
-            %persistent uint32 TPID = 33024;
+            %persistent uint32 TPID = 33024 {
+                userflags %upc;
+            }
 
             /**
             * Vlan egress priority, number between 0 and 7
@@ -161,6 +170,7 @@
             */
             %persistent uint32 VLANPriority {
                 on action validate call check_range [0, 7];
+                userflags %upc;
             }
 
             /**
