@@ -77,7 +77,7 @@ static const char* ethernet_get_vlan_ctrl(void) {
     const char* vlan_ctrl_name = NULL;
 
     if(ethernet_vlan_mods_are_loaded()) {
-        vlan_ctrl_name = mod_ctrl_get(VLAN_CTRL);
+        vlan_ctrl_name = mod_ctrl_get(NULL, VLAN_CTRL);
     } else {
         vlan_ctrl_name = DUMMY_VLAN_MOD_NAME;
     }
@@ -115,11 +115,24 @@ exit:
     return rv;
 }
 
-const char* mod_ctrl_get(const char* ctrl_param) {
+const char* mod_ctrl_get(amxd_object_t* obj, const char* ctrl_param) {
     SAH_TRACEZ_IN(ME);
     amxd_object_t* ethernet_obj = amxd_dm_findf(ethernet_get_dm(), "Ethernet");
-    const amxc_var_t* ctrl_arg = amxd_object_get_param_value(ethernet_obj, ctrl_param);
-    const char* ctrl_name = GET_CHAR(ctrl_arg, NULL);
+    const amxc_var_t* ctrl_arg = NULL;
+    const char* ctrl_name = NULL;
+
+    // If no object is given, use the default
+    if(obj == NULL) {
+        obj = ethernet_obj;
+    }
+    ctrl_arg = amxd_object_get_param_value(obj, ctrl_param);
+
+    // If no controller value is found, try the default
+    if(ctrl_arg == NULL) {
+        ctrl_arg = amxd_object_get_param_value(ethernet_obj, ctrl_param);
+    }
+
+    ctrl_name = GET_CHAR(ctrl_arg, NULL);
 
     SAH_TRACEZ_OUT(ME);
     return ctrl_name;
@@ -168,6 +181,7 @@ int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
 
     when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
 
     amxc_string_setf(&tmp_str, "%sMTUMode", prefix);
 
@@ -175,7 +189,7 @@ int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
                                                         amxc_string_get(&tmp_str, 0)),
                             NULL);
     if(!str_empty(mtu_mode_str) && (strcmp(mtu_mode_str, "manual") == 0)) {
-        const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+        const char* ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
         const amxc_var_t* mtu = NULL;
         amxc_var_t args;
         amxc_var_t ret;

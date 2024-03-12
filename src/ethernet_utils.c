@@ -473,6 +473,7 @@ int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
     int ret = -1;
 
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
     if(ethernet->type != ETHERNET_INTERFACE) {
         char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
         if((llayers != NULL) && (*llayers != 0)) {
@@ -484,7 +485,7 @@ int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
         free(llayers);
     }
 
-    ret = set_ethernet_enabled(ethernet->netdev_intf, enable);
+    ret = set_ethernet_enabled(ethernet->netdev_intf, ethernet->object, enable);
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -497,7 +498,7 @@ uint32_t get_system_uptime(void) {
     uint32_t uptime = 0;
     amxc_var_t data;
     amxc_var_t ret;
-    const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+    const char* ctrl = mod_ctrl_get(NULL, ETH_LLA_CTRL);
 
     amxc_var_init(&data);
     amxc_var_init(&ret);

@@ -71,7 +71,7 @@ extern "C"
 int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr);
 int get_mac_address(ethernet_info_t* ethernet);
 int handle_mac_address(ethernet_info_t* ethernet);
-int set_ethernet_enabled(const char* netdev_intf_name, bool enable);
+int set_ethernet_enabled(const char* netdev_intf, amxd_object_t* obj, bool enable);
 
 #ifdef __cplusplus
 }

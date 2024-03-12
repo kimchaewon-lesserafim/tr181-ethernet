@@ -78,12 +78,13 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     char* llayers = NULL;
     amxc_var_t data;
     amxc_var_t ret;
-    const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+    const char* ctrl = NULL;
 
     amxc_var_init(&data);
     amxc_var_init(&ret);
 
     when_null_trace(ethernet, exit, ERROR, "Given ethernet pointer is NULL");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Given netdev intf is empty");
     when_str_empty_trace(mac_addr, exit, ERROR, "Given mac address is empty");
 
@@ -94,6 +95,7 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
     amxc_var_add_key(cstring_t, &data, "mac_address", mac_addr);
 
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
     SAH_TRACEZ_INFO(ME, "Calling mac-address-set implementation (controller = '%s')", ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mac-address-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call mac-address-set, return '%d'", rv);
@@ -115,18 +117,20 @@ int get_mac_address(ethernet_info_t* ethernet) {
     amxd_trans_t trans;
     amxc_var_t data;
     amxc_var_t ret;
-    const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+    const char* ctrl = NULL;
 
     amxc_var_init(&data);
     amxc_var_init(&ret);
     amxd_trans_init(&trans);
 
     when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Interface name can not be empty");
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
 
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
     SAH_TRACEZ_INFO(ME, "Calling mac-address-get implementation (controller = '%s')", ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mac-address-get", &data, &ret);
     if(rv != 0) {
@@ -162,19 +166,19 @@ int handle_mac_address(ethernet_info_t* ethernet) {
     return rv;
 }
 
-int set_ethernet_enabled(const char* netdev_intf_name, bool enable) {
+int set_ethernet_enabled(const char* netdev_intf, amxd_object_t* obj, bool enable) {
     int rv = -1;
     amxc_var_t data;
     amxc_var_t ret;
-    const char* ctrl = mod_ctrl_get(ETH_LLA_CTRL);
+    const char* ctrl = mod_ctrl_get(obj, ETH_LLA_CTRL);
 
     amxc_var_init(&data);
     amxc_var_init(&ret);
 
-    when_str_empty_trace(netdev_intf_name, exit, ERROR, "Interface name can not be empty");
+    when_str_empty_trace(netdev_intf, exit, ERROR, "Interface name can not be empty");
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &data, "intf_name", netdev_intf_name);
+    amxc_var_add_key(cstring_t, &data, "intf_name", netdev_intf);
     amxc_var_add_key(bool, &data, "enable", enable);
 
     SAH_TRACEZ_INFO(ME, "Calling ethernet-enable-set implementation (controller = '%s')", ctrl);

@@ -68,7 +68,7 @@ extern "C"
 {
 #endif
 
-const char* mod_ctrl_get(const char* ctrl_param);
+const char* mod_ctrl_get(amxd_object_t* obj, const char* ctrl_param);
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet);
 int mod_ethernet_set_mtu(ethernet_info_t* ethernet);
 

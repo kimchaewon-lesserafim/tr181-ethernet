@@ -86,7 +86,7 @@ amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* fun
     when_str_empty_trace(netdev_intf_name, exit, ERROR, "No netdev interface name given, invalid argument");
 
     SAH_TRACEZ_INFO(ME, "Setting %s to %s", netdev_intf_name, enable ? "enable" : "disable");
-    rv = set_ethernet_enabled(netdev_intf_name, enable);
+    rv = set_ethernet_enabled(netdev_intf_name, NULL, enable);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to %s ethernet link %s: %d",
                          enable ? "enable" : "disable", netdev_intf_name, rv);

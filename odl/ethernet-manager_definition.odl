@@ -1,9 +1,9 @@
 %define {
 
-    /** 
+    /**
     * Ethernet object. This object models several Ethernet interface objects,
     * each representing a different stack layer, including: Interface, Link, and VLANTermination.
-    * Interface is media-specific and models a port, the PHY layer, and the MAC layer. Link is media-independent 
+    * Interface is media-specific and models a port, the PHY layer, and the MAC layer. Link is media-independent
     * and models the Logical Link Control (LLC) layer. An "outer" VLANTermination, when present, is expected to be stacked
     * on top of Link objects to receive and send frames with a configured VLANID.
     * @version 1.0
@@ -11,7 +11,7 @@
     %persistent object Ethernet {
         /**
         * Only modules that are added to this comma separated list can be configured
-        * in the DefaultController parameter.
+        * in the Ethernet.DefaultController or Ethernet.Interface.{i}.DefaultController parameters.
         * The name used should be the name of the so file without the extension.
         *
         * @version 1.0
@@ -38,7 +38,7 @@
         }
 
         /**
-        * Configures the module that should be used to apply this Ethernet configuration 
+        * Configures the module that should be used to apply this Ethernet configuration
         * can only be one of the supported controllers configured in Ethernet.SupportedVLANControllers
         *
         * @version 1.0
