@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.20.3 - 2024-03-12(15:02:46 +0000)
+
+### Changes
+
+- Configure lla module per Ethernet.Interface instance
+
 ## Release v1.20.2 - 2024-03-07(19:18:45 +0000)
 
 ### Changes

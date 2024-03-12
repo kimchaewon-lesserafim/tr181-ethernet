@@ -1,3 +1,9 @@
+ethernet-manager (1.20.3) unstable; urgency=medium
+
+  * Configure lla module per Ethernet.Interface instance
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 12 Mar 2024 15:02:47 +0000
+
 ethernet-manager (1.20.2) unstable; urgency=medium
 
   * [TR181 Ethernet] Make VLANTerminations upgrade persistent
