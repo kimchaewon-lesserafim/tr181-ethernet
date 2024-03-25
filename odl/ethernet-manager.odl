@@ -8,7 +8,7 @@
     dm-events-before-start = true;
 
     // prefix for vendor specific objects and/or parameters
-    prefix_ = " X_PRPL-COM_";
+    prefix_ = "X_PRPL-COM_";
 
     odl = {
         dm-save = true,
