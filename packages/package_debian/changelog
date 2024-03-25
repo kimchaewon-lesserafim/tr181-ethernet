@@ -1,3 +1,9 @@
+ethernet-manager (1.21.2) unstable; urgency=medium
+
+  * - Make SupportedControllers persistent
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 25 Mar 2024 08:01:47 +0000
+
 ethernet-manager (1.21.1) unstable; urgency=medium
 
   * Remove space in odl file
