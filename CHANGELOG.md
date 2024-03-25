@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.1 - 2024-03-25(07:22:03 +0000)
+
+### Other
+
+- Remove space in odl file
+
 ## Release v1.21.0 - 2024-03-23(13:12:19 +0000)
 
 ### New
