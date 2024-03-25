@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %read-only %protected csv_string SupportedControllers = "mod-eth-lla";
+        %persistent %read-only %protected csv_string SupportedControllers = "mod-eth-lla";
 
         /**
         * Only vlan modules that are added to this comma seperated list can be configured
@@ -25,7 +25,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
+        %persistent %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
 
         /**
         * Defines the default Controller
