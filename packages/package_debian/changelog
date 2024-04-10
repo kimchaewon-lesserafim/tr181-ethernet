@@ -1,3 +1,9 @@
+ethernet-manager (1.21.3) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 10:08:23 +0000
+
 ethernet-manager (1.21.2) unstable; urgency=medium
 
   * - Make SupportedControllers persistent
