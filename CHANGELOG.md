@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.4 - 2024-04-24(11:13:55 +0000)
+
+### Fixes
+
+- rework default templates to allow multiple wan interfaces
+
 ## Release v1.21.3 - 2024-04-10(10:08:22 +0000)
 
 ### Changes
