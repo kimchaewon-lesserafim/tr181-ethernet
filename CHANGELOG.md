@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.5 - 2024-05-02(08:11:17 +0000)
+
+### Other
+
+- do not generate wan Ethernet.Link.x. instances when no...
+
 ## Release v1.21.4 - 2024-04-24(11:13:55 +0000)
 
 ### Fixes

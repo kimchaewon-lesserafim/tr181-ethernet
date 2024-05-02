@@ -1,3 +1,9 @@
+ethernet-manager (1.21.5) unstable; urgency=medium
+
+  * do not generate wan Ethernet.Link.x. instances when no...
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 02 May 2024 08:11:17 +0000
+
 ethernet-manager (1.21.4) unstable; urgency=medium
 
   * rework default templates to allow multiple wan interfaces
