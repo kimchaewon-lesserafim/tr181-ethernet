@@ -3,6 +3,7 @@
         instance add (Alias = "link_lo", Name = "lo") {
             parameter Enable = "true";
         }
+{% if (BDfn.hasAnyUpstream()) : %}
 {% let moca_count=0; let xpon_count=0; let ethernet_count=0 %}
 {# The default wan interface needs to be set first (ip manager refers to Ethernet.Link.2.)#}
 {% let DefaultItf = BD.Interfaces[BDfn.getUpstreamInterfaceIndex()] %}
@@ -31,6 +32,7 @@
 {% endif; %}
         }
 {% endif; endfor; %}
+{% endif; %}
 {% let i = 0 %}
 {% for (let Bridge in BD.Bridges) : %}
 {% i++ %}
