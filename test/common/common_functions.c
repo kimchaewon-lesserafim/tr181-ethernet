@@ -176,6 +176,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_set_mtu)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "EnableLink",
                                             AMXO_FUNC(_EnableLink)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "check_overlapping_vlantermination",
+                                            AMXO_FUNC(_check_overlapping_vlantermination)), 0);
 
     dummy_resolve_mod_dmstat_functions(parser);
     dummy_resolve_netmodel_functions(parser);

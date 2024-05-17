@@ -281,6 +281,140 @@ void test_link_create(UNUSED void** state) {
     handle_events();
 }
 
+void test_vlanterm_create_wrong_same_name(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_add_inst(&trans, 0, "VLAN10");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_null(port_name);
+
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_null(vlanport_name);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_create_wrong_same_id(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_add_inst(&trans, 0, "VLAN10");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10_bis");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_null(port_name);
+
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_null(vlanport_name);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
+
+void test_vlanterm_create_same_id_diff_name_diff_ll(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_add_inst(&trans, 0, "VLAN10");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10_bis");
+    amxd_trans_set_value(bool, &trans, "Enable", true);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_del_inst(&trans, 0, "VLAN10_BIS");
+
+    amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.");
+    amxd_trans_del_inst(&trans, 0, "VLAN10");
+
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
+    const char* port_name = GETP_CHAR(&ret, "port_name");
+    assert_null(port_name);
+
+    const char* vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    assert_null(vlanport_name);
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+}
 
 void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_t trans;
@@ -299,6 +433,16 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
+    amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
+
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "VLAN20");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 20);
@@ -311,7 +455,6 @@ void test_vlanterm_create(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
-
 
     amxm_execute_function("mod-vlan-dummy", MOD_VLAN_CTRL, "get_last_create_arg", &data, &ret);
     const char* port_name = GETP_CHAR(&ret, "port_name");

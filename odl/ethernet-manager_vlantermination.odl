@@ -32,6 +32,7 @@
             * @version 1.0
             */
             %persistent bool Enable {
+                on action validate call check_overlapping_vlantermination;
                 userflags %upc;
             }
 
@@ -97,7 +98,7 @@
             *
             * @version 1.0
             */
-            %persistent %read-only %unique string Name {
+            %persistent %read-only string Name {
                 on action validate call check_maximum_length 64;
                 userflags %upc;
             }
@@ -131,6 +132,7 @@
             %persistent string LowerLayers {
                 on action validate call check_maximum_length 1024;
                 on action validate call matches_regexp "^Device\.Ethernet\.Link\.[0-9]+\.$";
+                on action validate call check_overlapping_vlantermination;
                 userflags %upc;
             }
 
@@ -143,6 +145,7 @@
             */
             %persistent uint32 VLANID = 1 {
                 on action validate call check_range [1, 4094];
+                on action validate call check_overlapping_vlantermination;
                 userflags %upc;
             }
 

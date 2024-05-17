@@ -244,3 +244,62 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+amxd_status_t _check_overlapping_vlantermination(UNUSED amxd_object_t* const object,
+                                                 amxd_param_t* const param,
+                                                 UNUSED amxd_action_t reason,
+                                                 UNUSED const amxc_var_t* const args,
+                                                 UNUSED amxc_var_t* const retval,
+                                                 UNUSED void* priv) {
+
+    amxd_status_t ret = amxd_status_unknown_error;
+    amxd_object_t* vlanterm_templ_obj = NULL;
+    bool enable = true;
+    const char* name = NULL;
+    const char* ll = NULL;
+    uint32_t vlanid = 0;
+
+    when_true_status(reason != action_param_validate, exit, ret = amxd_status_function_not_implemented);
+    when_null_trace(object, exit, ERROR, "Ethernet object is not given");
+    vlanterm_templ_obj = amxd_object_get_parent(object);
+    when_null_trace(vlanterm_templ_obj, exit, ERROR, "Cannot get vlantermination template object");
+
+    if(strcmp(amxd_param_get_name(param), "VLANID") == 0) {
+        vlanid = GET_UINT32(args, NULL);
+        enable = GET_BOOL(amxd_object_get_param_value(object, "Enable"), NULL);
+        ll = GET_CHAR(amxd_object_get_param_value(object, "LowerLayers"), NULL);
+    } else if(strcmp(amxd_param_get_name(param), "LowerLayers") == 0) {
+        vlanid = GET_UINT32(amxd_object_get_param_value(object, "VLANID"), NULL);
+        enable = GET_BOOL(amxd_object_get_param_value(object, "Enable"), NULL);
+        ll = GET_CHAR(args, NULL);
+    } else {
+        vlanid = GET_UINT32(amxd_object_get_param_value(object, "VLANID"), NULL);
+        enable = GET_BOOL(args, NULL);
+        ll = GET_CHAR(amxd_object_get_param_value(object, "LowerLayers"), NULL);
+    }
+    name = GET_CHAR(amxd_object_get_param_value(object, "Name"), NULL);
+
+    if(!enable || str_empty(ll)) {
+        ret = amxd_status_ok;
+        goto exit;
+    }
+
+    // If the user adds an enabled instance it cannot have the same name or the same vlanid and the same lower layer as another enbaled instance.
+    ret = amxd_status_invalid_value;
+    amxd_object_for_each(instance, vlan_it, vlanterm_templ_obj) {
+        amxd_object_t* vlan_termination = amxc_container_of(vlan_it, amxd_object_t, it);
+        if(vlan_termination != object) {
+            uint32_t vlanid_current = GET_UINT32(amxd_object_get_param_value(vlan_termination, "VLANID"), NULL);
+            bool enable_current = GET_BOOL(amxd_object_get_param_value(vlan_termination, "Enable"), NULL);
+            const char* name_current = GET_CHAR(amxd_object_get_param_value(vlan_termination, "Name"), NULL);
+            const char* ll_current = GET_CHAR(amxd_object_get_param_value(vlan_termination, "LowerLayers"), NULL);
+            if(!enable_current || str_empty(ll_current)) {
+                continue;
+            }
+            when_true_trace((strcmp(name, name_current) == 0) || ((vlanid == vlanid_current) && (strcmp(ll, ll_current) == 0)), exit, WARNING, "Not allowing vlantermination to start, overlapping parameters with other instances");
+        }
+    }
+    ret = amxd_status_ok;
+exit:
+    return ret;
+}
