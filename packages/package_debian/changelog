@@ -1,3 +1,9 @@
+ethernet-manager (1.21.6) unstable; urgency=medium
+
+  * - VLAN not created after reset or mode switch
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 17 May 2024 09:12:19 +0000
+
 ethernet-manager (1.21.5) unstable; urgency=medium
 
   * do not generate wan Ethernet.Link.x. instances when no...

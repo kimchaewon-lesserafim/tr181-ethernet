@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.6 - 2024-05-17(09:12:19 +0000)
+
+### Fixes
+
+- - VLAN not created after reset or mode switch
+
 ## Release v1.21.5 - 2024-05-02(08:11:17 +0000)
 
 ### Other
