@@ -63,6 +63,7 @@
 include "ethernet-manager_interface.odl";
 include "ethernet-manager_link.odl";
 include "ethernet-manager_vlantermination.odl";
+include "ethernet-manager_rmonstats.odl";
 
 %populate {
     // Interface events
