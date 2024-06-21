@@ -16,6 +16,7 @@
 {% else %}{% ethernet_count++ %}
             parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}.";
 {% endif; %}
+            parameter Enable = "true";
         }
 {# loop over all other interfaces (except the default wan interface) #}
 {% for (let Itf in BD.Interfaces) : if (Itf.Upstream == "true" && Itf.Name != DefaultItf.Name) : %}
