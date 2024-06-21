@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.8 - 2024-06-21(19:11:34 +0000)
+
+### Other
+
+- - WAN link not enabled by default in the datamodel
+
 ## Release v1.21.7 - 2024-06-21(08:43:10 +0000)
 
 ### Other

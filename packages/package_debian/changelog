@@ -1,3 +1,9 @@
+ethernet-manager (1.21.8) unstable; urgency=medium
+
+  * - WAN link not enabled by default in the datamodel
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Jun 2024 19:11:35 +0000
+
 ethernet-manager (1.21.7) unstable; urgency=medium
 
   * - [tr181-ethernet] add RMONStats DM
