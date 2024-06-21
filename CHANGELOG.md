@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.7 - 2024-06-21(08:43:10 +0000)
+
+### Other
+
+- - [tr181-ethernet] add RMONStats DM
+
 ## Release v1.21.6 - 2024-05-17(09:12:19 +0000)
 
 ### Fixes

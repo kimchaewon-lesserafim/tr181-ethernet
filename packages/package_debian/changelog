@@ -1,3 +1,9 @@
+ethernet-manager (1.21.7) unstable; urgency=medium
+
+  * - [tr181-ethernet] add RMONStats DM
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Jun 2024 08:43:11 +0000
+
 ethernet-manager (1.21.6) unstable; urgency=medium
 
   * - VLAN not created after reset or mode switch
