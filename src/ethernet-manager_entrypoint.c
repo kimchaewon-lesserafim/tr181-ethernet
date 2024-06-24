@@ -72,7 +72,7 @@ static ethernet_app_t ethernet;
 
 static int dm_mngr_load_controllers(const char* supported_cntrlrs_param, const char* mod_dir) {
     SAH_TRACEZ_IN(ME);
-    int rv = -1;
+    int rv = 0;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* ethernet_obj = amxd_dm_findf(dm, "Ethernet");
     const amxc_var_t* controllers = amxd_object_get_param_value(ethernet_obj,
@@ -101,7 +101,7 @@ exit:
     return rv;
 }
 
-static int dm_mngr_load_dummy(const char* mod_dir) {
+static int dm_mngr_load_dummy(const char* mod_dir, const char* name) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxm_shared_object_t* so = NULL;
@@ -109,10 +109,9 @@ static int dm_mngr_load_dummy(const char* mod_dir) {
 
     amxc_string_init(&mod_path, 0);
 
-    ethernet.vlan_mods_are_loaded = false;
-    amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DUMMY_VLAN_MOD_NAME);
-    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", DUMMY_VLAN_MOD_NAME, amxc_string_get(&mod_path, 0));
-    rv = amxm_so_open(&so, DUMMY_VLAN_MOD_NAME, amxc_string_get(&mod_path, 0));
+    amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+    rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
 
     amxc_string_clean(&mod_path);
     SAH_TRACEZ_OUT(ME);
@@ -144,10 +143,21 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     rv = dm_mngr_load_controllers("SupportedVLANControllers", external_mod_dir);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedVLANControllers");
-        rv = dm_mngr_load_dummy(mod_dir);
+        ethernet.vlan_mods_are_loaded = false;
+        rv = dm_mngr_load_dummy(mod_dir, DUMMY_VLAN_MOD_NAME);
         when_failed_trace(rv, exit, ERROR, "Failed to load dummy VLANController");
     } else {
         ethernet.vlan_mods_are_loaded = true;
+    }
+
+    rv = dm_mngr_load_controllers("SupportedLEDControllers", mod_dir);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedLEDControllers");
+        ethernet.led_mods_are_loaded = false;
+        rv = dm_mngr_load_dummy(mod_dir, DUMMY_LED_MOD_NAME);
+        when_failed_trace(rv, exit, ERROR, "Failed to load dummy LEDController");
+    } else {
+        ethernet.led_mods_are_loaded = true;
     }
 
 exit:
@@ -184,6 +194,10 @@ amxo_parser_t* PRIVATE ethernet_get_parser(void) {
 
 bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
     return ethernet.vlan_mods_are_loaded;
+}
+
+bool PRIVATE ethernet_led_mods_are_loaded(void) {
+    return ethernet.led_mods_are_loaded;
 }
 
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {

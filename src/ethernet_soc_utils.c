@@ -217,3 +217,58 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+static const char* ethernet_get_led_ctrl(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    const char* led_ctrl_name = NULL;
+
+    if(ethernet_led_mods_are_loaded()) {
+        led_ctrl_name = mod_ctrl_get(ethernet->object, ETH_LED_CTRL);
+    } else {
+        led_ctrl_name = DUMMY_LED_MOD_NAME;
+    }
+
+    SAH_TRACEZ_OUT(ME);
+    return led_ctrl_name;
+}
+
+int mod_ethernet_set_led(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* led_ctrl = NULL;
+    const amxc_var_t* led_enabled = NULL;
+    amxc_var_t args;
+    amxc_var_t ret;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
+    when_null_trace(ethernet->object, exit, ERROR, "Object can not be NULL");
+    when_null_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+    when_null_trace(ethernet->led_object, exit, ERROR, "LED object can not be NULL");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    led_enabled = amxd_object_get_param_value(ethernet->led_object, "Enable");
+    when_null_trace(led_enabled, exit, ERROR, "Could not get the LED object 'Enable' parameter");
+
+    amxc_var_add_key(cstring_t, &args, "intf_name", ethernet->netdev_intf);
+    amxc_var_add_key(bool, &args, "led_enabled", GET_BOOL(led_enabled, NULL));
+
+    led_ctrl = ethernet_get_led_ctrl(ethernet);
+    if(str_empty(led_ctrl)) {
+        SAH_TRACEZ_INFO(ME, "No LEDController defined");
+        rv = 0;
+    } else {
+        SAH_TRACEZ_INFO(ME, "Calling port-led-set implementation (controller = '%s')", led_ctrl);
+        rv = amxm_execute_function(led_ctrl, MOD_ETH_LED_CTRL, "port-led-set", &args, &ret);
+        when_failed_trace(rv, exit, INFO, "Failed to call port-led-set, return '%d'", rv);
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    amxc_var_clean(&args);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}

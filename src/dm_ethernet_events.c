@@ -198,7 +198,12 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     amxd_object_t* interface_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
     bool enable = GETP_BOOL(data, "parameters.Enable");
+    amxo_parser_t* parser = ethernet_get_parser();
+    const char* prefix = GETP_CHAR(&parser->config, "prefix_");
+    amxc_string_t tmp_str;
     int ret = -1;
+
+    amxc_string_init(&tmp_str, 0);
 
     when_null_trace(interface_templ_obj, exit, ERROR, "Could not get template object");
     interface_obj = amxd_object_get_instance(interface_templ_obj, NULL, GET_UINT32(data, "index"));
@@ -217,6 +222,11 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     netdev_link_state_subscription_new(ethernet);
     netdev_link_mac_address_subscription_new(ethernet);
 
+    amxc_string_setf(&tmp_str, "%sLED", prefix);
+    ethernet->led_object = amxd_object_get_child(interface_obj, amxc_string_get(&tmp_str, 0));
+    when_null_trace(ethernet->led_object, exit, ERROR, "Could not get the LED object instance");
+    ethernet->led_object->priv = ethernet;
+
     ret = ethernet_info_set_enabled(ethernet, enable);
     when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
@@ -227,7 +237,11 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     rv = mod_ethernet_set_mtu(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
 
+    rv = mod_ethernet_set_led(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to set LED for '%s", ethernet->netdev_intf);
+
 exit:
+    amxc_string_clean(&tmp_str);
     SAH_TRACEZ_OUT(ME);
     return;
 }
@@ -508,6 +522,25 @@ void _ethernet_set_mtu(UNUSED const char* const sig_name,
 
     rv = mod_ethernet_set_mtu(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_set_interface_led(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_object_t* object = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(object, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) object->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    rv = mod_ethernet_set_led(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write led mode");
 
 exit:
     SAH_TRACEZ_OUT(ME);

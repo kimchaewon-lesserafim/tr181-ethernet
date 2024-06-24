@@ -28,6 +28,15 @@
         %persistent %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
 
         /**
+        * Only modules that are added to this comma separated list can be configured
+        * in the Ethernet.LEDController or Ethernet.Interface.{i}.LEDController parameters.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %read-only %protected csv_string SupportedLEDControllers;
+
+        /**
         * Defines the default Controller
         * This is the controller that is used to perform the low level linux ethernet configuration
         *
@@ -79,6 +88,8 @@ include "ethernet-manager_rmonstats.odl";
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTU")';
     on event "dm:object-changed" call ethernet_set_mtu
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTUMode")';
+    on event "dm:object-changed" call ethernet_set_interface_led
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.${prefix_}LED\.$" && contains("parameters.Enable")';
 
     // Link events
     on event "dm:instance-added" call ethernet_link_added

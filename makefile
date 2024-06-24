@@ -23,12 +23,14 @@ all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-vlan-dummy/src all
 	$(MAKE) -C mod-eth-lla/src all
+	$(MAKE) -C mod-led-dummy/src all
 	$(MAKE) -C odl all
 
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-vlan-dummy/src clean
 	$(MAKE) -C mod-eth-lla/src clean
+	$(MAKE) -C mod-led-dummy/src clean
 	$(MAKE) -C odl clean
 	$(MAKE) -C test clean
 	$(MAKE) -C doc clean
@@ -37,6 +39,7 @@ install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-ethernet_mapping.odl
@@ -57,6 +60,7 @@ package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-ethernet_mapping.odl

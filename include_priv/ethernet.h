@@ -95,13 +95,16 @@ extern "C"
 // Name of Control Parameter in the datamodel
 #define VLAN_CTRL "VLANController"
 #define ETH_LLA_CTRL "DefaultController"
+#define ETH_LED_CTRL "LEDController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_VLAN_CTRL "vlan-ctrl"
 #define MOD_ETH_LLA_CTRL "eth-lla-ctrl"
+#define MOD_ETH_LED_CTRL "eth-led-ctrl"
 
 // Define the name of the module to be used when the controllers fail to load
 #define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"
+#define DUMMY_LED_MOD_NAME "mod-led-dummy"
 
 typedef enum _ethernet_instance_type {
     ETHERNET_INTERFACE,
@@ -114,6 +117,7 @@ typedef struct _ethernet_app {
     amxo_parser_t* parser;
     amxb_bus_ctx_t* netdev_ctx;
     bool vlan_mods_are_loaded;
+    bool led_mods_are_loaded;
 } ethernet_app_t;
 
 typedef struct _ethernet_info {
@@ -126,12 +130,14 @@ typedef struct _ethernet_info {
     uint32_t last_change;                              // time definition for time of last status change
     netmodel_query_t* query;                           // netmodel query for the ethernet link netdev name, used for VLANs
     char* link_name;                                   // Netdev name of the ethernet link, used for VLANs
+    amxd_object_t* led_object;                         // pointer to led object
 } ethernet_info_t;
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void);
 amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void);
 amxo_parser_t* PRIVATE ethernet_get_parser(void);
 bool PRIVATE ethernet_vlan_mods_are_loaded(void);
+bool PRIVATE ethernet_led_mods_are_loaded(void);
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 
 #ifdef __cplusplus

@@ -32,6 +32,16 @@
             }
 
             /**
+            * Defines the default LED Controller for this interface
+            * This is the controller that is used to perform control operation on the phy port LED.
+            *
+            * @version 1.0
+            */
+            %protected string LEDController {
+                on action validate call check_is_empty_or_in "Ethernet.SupportedLEDControllers";
+            }
+
+            /**
             * Enables or disables the interface.
             * This parameter is based on ifAdminStatus from [RFC2863].
             *
@@ -215,6 +225,22 @@
             %persistent string '${prefix_}MTUMode' = "auto" {
                 userflags %usersetting;
                 on action validate call check_enum ["auto", "dhcp", "manual"];
+            }
+
+            /**
+            * LED object describes the PHY Interface LED.
+            *
+            * @version 1.0
+            */
+            %persistent object '${prefix_}LED' {
+                /**
+                * Indicates whether the phy port LED are turned on or off.
+                *
+                * @version 1.0
+                */
+                %persistent bool Enable = 1 {
+                    userflags %usersetting;
+                }
             }
 
             /**
