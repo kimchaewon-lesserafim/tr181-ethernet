@@ -91,6 +91,11 @@ extern "C"
 // Defines for manually used status' in this code
 #define STATUS_DOWN "down"
 #define STATUS_ERROR "Error"
+// Status used for the LED object status
+#define STATUS_ENABLED "Enabled"
+#define STATUS_DISABLED "Disabled"
+#define STATUS_NOT_PRESENT "NotPresent"
+#define STATUS_UNKNOWN "Unknown"
 
 // Name of Control Parameter in the datamodel
 #define VLAN_CTRL "VLANController"

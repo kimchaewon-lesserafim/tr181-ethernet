@@ -241,6 +241,20 @@
                 %persistent bool Enable = 1 {
                     userflags %usersetting;
                 }
+
+                /**
+                * The current operational state of the interface port LED. Enumeration of:
+                * Enabled
+                * Error
+                * Disabled
+                * NotPresent
+                * Unknown
+                *
+                * @version 1.0
+                */
+                %read-only string Status = "Unknown" {
+                    on action validate call check_enum ["Enabled", "Error", "Disabled", "NotPresent", "Unknown"];
+                }
             }
 
             /**

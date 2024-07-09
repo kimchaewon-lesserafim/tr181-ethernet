@@ -232,6 +232,42 @@ static const char* ethernet_get_led_ctrl(ethernet_info_t* ethernet) {
     return led_ctrl_name;
 }
 
+static amxd_status_t ethernet_led_update_status(ethernet_info_t* ethernet, const char* status) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_trans_t trans;
+    const char* new_status = NULL;
+    amxd_trans_init(&trans);
+
+    when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
+    when_null_trace(ethernet->led_object, exit, ERROR, "LED object can not be NULL, can not change state");
+    when_str_empty(status, exit);
+
+    if(strcmp(status, STATUS_NOT_PRESENT) == 0) {
+        new_status = STATUS_NOT_PRESENT;
+    } else if(strcmp(status, STATUS_ENABLED) == 0) {
+        new_status = STATUS_ENABLED;
+    } else if(strcmp(status, STATUS_ERROR) == 0) {
+        new_status = STATUS_ERROR;
+    } else if(strcmp(status, STATUS_DISABLED) == 0) {
+        new_status = STATUS_DISABLED;
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Setting the LED.Status '%s' is not supported", status);
+        new_status = STATUS_UNKNOWN;
+    }
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->led_object);
+    amxd_trans_set_value(cstring_t, &trans, "Status", new_status);
+    rv = amxd_trans_apply(&trans, dm);
+
+exit:
+    amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 int mod_ethernet_set_led(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
@@ -258,15 +294,21 @@ int mod_ethernet_set_led(ethernet_info_t* ethernet) {
 
     led_ctrl = ethernet_get_led_ctrl(ethernet);
     if(str_empty(led_ctrl)) {
-        SAH_TRACEZ_INFO(ME, "No LEDController defined");
-        rv = 0;
+        SAH_TRACEZ_INFO(ME, "No LEDController defined (interface = '%s')", ethernet->netdev_intf);
+        rv = ethernet_led_update_status(ethernet, STATUS_NOT_PRESENT);
+        when_failed_trace(rv, exit, ERROR, "Failed to set LED.Status NotPresent, return '%d'", rv);
     } else {
         SAH_TRACEZ_INFO(ME, "Calling port-led-set implementation (controller = '%s')", led_ctrl);
         rv = amxm_execute_function(led_ctrl, MOD_ETH_LED_CTRL, "port-led-set", &args, &ret);
-        when_failed_trace(rv, exit, INFO, "Failed to call port-led-set, return '%d'", rv);
+        when_failed_trace(rv, exit, ERROR, "Failed to call port-led-set, return '%d'", rv);
+        rv = ethernet_led_update_status(ethernet, GET_BOOL(led_enabled, NULL) ? STATUS_ENABLED : STATUS_DISABLED);
+        when_failed_trace(rv, exit, ERROR, "Failed to set LED.Status, return '%d'", rv);
     }
 
 exit:
+    if(rv != 0) {
+        ethernet_led_update_status(ethernet, STATUS_ERROR);
+    }
     amxc_var_clean(&ret);
     amxc_var_clean(&args);
     SAH_TRACEZ_OUT(ME);
