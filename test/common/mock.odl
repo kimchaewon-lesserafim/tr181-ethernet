@@ -1,5 +1,8 @@
 %config {
     name = "ethernet-manager";
+
+    prefix_ = "TEST_";
+
     %global odl = {
         dm-defaults = "mock_defaults.odl",
         mac-defaults = "mock_mac_defaults.odl"

@@ -259,6 +259,54 @@ void test_interface_upstream(UNUSED void** state) {
     handle_events();
 }
 
+void test_interface_led(UNUSED void** state) {
+    amxd_object_t* led_obj = NULL;
+    amxd_trans_t trans;
+    char* tmp_str = NULL;
+
+    // Verify the SupportedLEDControllers is defined
+    led_obj = amxd_dm_findf(&dm, "Ethernet");
+    tmp_str = amxd_object_get_value(cstring_t, led_obj, "SupportedLEDControllers", NULL);
+    assert_string_equal(tmp_str, "mod-led-dummy");
+    free(tmp_str);
+
+    // Verify the LED object is present
+    led_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH1.TEST_LED");
+    assert_non_null(led_obj);
+
+    // Verify the LED.Status is not present for interface without LEDController
+    tmp_str = amxd_object_get_value(cstring_t, led_obj, "Status", NULL);
+    assert_string_equal(tmp_str, "NotPresent");
+    free(tmp_str);
+
+    // Verify the LEDController is defined
+    led_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0");
+    tmp_str = amxd_object_get_value(cstring_t, led_obj, "LEDController", NULL);
+    assert_string_equal(tmp_str, "mod-led-dummy");
+    free(tmp_str);
+
+    // Verify the LED.Status is correctly set
+    led_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.TEST_LED");
+    tmp_str = amxd_object_get_value(cstring_t, led_obj, "Status", NULL);
+    assert_true(amxd_object_get_value(bool, led_obj, "Enable", NULL));
+    assert_string_equal(tmp_str, "Enabled");
+    free(tmp_str);
+
+    // Turn off the LED
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.TEST_LED.");
+    amxd_trans_set_value(bool, &trans, "Enable", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_false(amxd_object_get_value(bool, led_obj, "Enable", NULL));
+
+    // Verify the status changed
+    tmp_str = amxd_object_get_value(cstring_t, led_obj, "Status", NULL);
+    assert_string_equal(tmp_str, "Disabled");
+    free(tmp_str);
+}
+
 void test_link_create(UNUSED void** state) {
     amxd_trans_t trans;
 
