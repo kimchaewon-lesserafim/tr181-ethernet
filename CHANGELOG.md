@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.9 - 2024-07-12(13:43:16 +0000)
+
+### Other
+
+- - [LEDs] Dimming of rear LEDs
+
 ## Release v1.21.8 - 2024-06-21(19:11:34 +0000)
 
 ### Other
