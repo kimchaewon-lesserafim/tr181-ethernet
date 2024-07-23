@@ -1,3 +1,9 @@
+ethernet-manager (1.21.10) unstable; urgency=medium
+
+  * Better shutdown script
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Jul 2024 07:36:05 +0000
+
 ethernet-manager (1.21.9) unstable; urgency=medium
 
   * - [LEDs] Dimming of rear LEDs
