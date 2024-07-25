@@ -39,7 +39,7 @@
              */
             %read-only string Status {
                 default "Disabled";
-                on action validate call check_enum ["Disabled", "Enabled", "Error_misconfigured", "Error"];
+                on action validate call check_enum ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
             }
 
             /**
