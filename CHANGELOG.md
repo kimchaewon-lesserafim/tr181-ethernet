@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.21.11 - 2024-07-25(13:57:55 +0000)
+
+### Other
+
+- Typo in RMONSTATS.Status parameter
+
 ## Release v1.21.10 - 2024-07-23(07:36:05 +0000)
 
 ### Fixes
