@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.0 - 2024-08-23(08:30:55 +0000)
+
+### New
+
+- Problem: No support for Ethernet RMONStats (implementation)
+
 ## Release v1.21.11 - 2024-07-25(13:57:55 +0000)
 
 ### Other

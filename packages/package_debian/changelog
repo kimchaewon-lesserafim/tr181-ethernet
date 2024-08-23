@@ -1,3 +1,9 @@
+ethernet-manager (1.22.0) unstable; urgency=medium
+
+  * Problem: No support for Ethernet RMONStats (implementation)
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 Aug 2024 08:30:55 +0000
+
 ethernet-manager (1.21.11) unstable; urgency=medium
 
   * Typo in RMONSTATS.Status parameter
