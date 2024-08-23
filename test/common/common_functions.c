@@ -180,6 +180,17 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_check_overlapping_vlantermination)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_set_interface_led",
                                             AMXO_FUNC(_ethernet_set_interface_led)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_rmonstats_added",
+                                            AMXO_FUNC(_ethernet_rmonstats_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_rmonstats_intf_changed",
+                                            AMXO_FUNC(_ethernet_rmonstats_intf_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_rmonstats_enable",
+                                            AMXO_FUNC(_ethernet_rmonstats_enable)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "rmonstats_on_read",
+                                            AMXO_FUNC(_rmonstats_on_read)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "rmonstats_instance_removed",
+                                            AMXO_FUNC(_rmonstats_instance_removed)), 0);
+
 
     dummy_resolve_mod_dmstat_functions(parser);
     dummy_resolve_netmodel_functions(parser);

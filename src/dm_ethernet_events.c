@@ -75,6 +75,14 @@
 
 #define ME "events"
 
+static rmonstate_states_conv_t rmonstats_states_table[] = {
+    {RMONSTATS_STATUS_DISABLED, RMONSTATS_DISABLED},
+    {RMONSTATS_STATUS_ENABLED, RMONSTATS_ENABLED},
+    {RMONSTATS_STATUS_ERR_MISCONFIGURED, RMONSTATS_ERR_MISCONFIGURED},
+    {RMONSTATS_STATUS_ERR, RMONSTATS_ERR},
+    {NULL, RMONSTATS_NUM_STATUS}
+};
+
 static int _ethernet_vlanterm_disable_cb(UNUSED amxd_object_t* templ,
                                          amxd_object_t* instance,
                                          UNUSED void* priv) {
@@ -541,6 +549,218 @@ void _ethernet_set_interface_led(UNUSED const char* const sig_name,
 
     rv = mod_ethernet_set_led(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to write led mode");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+static amxd_status_t rmonstats_set_name(ethernet_rmonstats_info_t* rmonstats_info, const char* name) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+
+    when_null_trace(rmonstats_info, exit, ERROR, "Object private data is null");
+    when_null_trace(rmonstats_info->object, exit, ERROR, "private data has no object reference");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, rmonstats_info->object);
+
+    amxd_trans_set_value(cstring_t,
+                         &trans,
+                         "Name",
+                         name);
+    rv = amxd_trans_apply(&trans, ethernet_get_dm());
+
+exit:
+    amxd_trans_clean(&trans);
+    return rv;
+}
+
+static amxd_status_t rmonstats_set_vlanid(ethernet_rmonstats_info_t* rmonstats_info, ethernet_info_t* ethernet_info, bool set) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_trans_t trans;
+    uint32_t vlanid = 0;
+
+    amxd_trans_init(&trans);
+
+    when_null_trace(rmonstats_info, exit, ERROR, "Object private data is null");
+    when_null_trace(rmonstats_info->object, exit, ERROR, "private data has no object reference");
+
+    when_null_trace(ethernet_info, exit, ERROR, "Object private data is null");
+    when_null_trace(ethernet_info->object, exit, ERROR, "private data has no object reference");
+
+    vlanid = set ? amxd_object_get_value(uint32_t, ethernet_info->object, "VLANID", NULL) : 0;
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, rmonstats_info->object);
+
+    amxd_trans_set_value(uint32_t, &trans, "VLANID", vlanid);
+    rv = amxd_trans_apply(&trans, ethernet_get_dm());
+
+exit:
+    amxd_trans_clean(&trans);
+    return rv;
+}
+
+static amxd_status_t rmonstats_set_status(ethernet_rmonstats_info_t* rmonstats_info) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+
+    when_null_trace(rmonstats_info, exit, ERROR, "Object private data is null");
+    when_null_trace(rmonstats_info->object, exit, ERROR, "private data has no object reference");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, rmonstats_info->object);
+
+    amxd_trans_set_value(cstring_t,
+                         &trans,
+                         "Status",
+                         (rmonstats_info->status < RMONSTATS_NUM_STATUS) ? rmonstats_states_table[rmonstats_info->status].str_status:"");
+    rv = amxd_trans_apply(&trans, ethernet_get_dm());
+
+exit:
+    amxd_trans_clean(&trans);
+    return rv;
+}
+
+static void ethernet_rmonstats_intf_changed(amxd_object_t* rmonstats_obj, const char* intrf) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_object_t* link_obj = NULL;
+    ethernet_rmonstats_info_t* rmonstats_info = NULL;
+    ethernet_info_t* ethernet_info = NULL;
+    amxc_string_t intrf_str;
+
+    amxc_string_init(&intrf_str, 0);
+    when_null_trace(rmonstats_obj, exit, ERROR, "Could not get object");
+    rmonstats_info = (ethernet_rmonstats_info_t*) rmonstats_obj->priv;
+    when_null_trace(rmonstats_info, exit, ERROR, "Object private data is null");
+
+    if(str_empty(intrf)) {
+        SAH_TRACEZ_ERROR(ME, "No ethernet interface specified");
+        rmonstats_info->status = rmonstats_info->enable ? RMONSTATS_ERR_MISCONFIGURED : RMONSTATS_DISABLED;
+        goto set_status;
+    }
+
+    amxc_string_setf(&intrf_str, "%s", intrf);
+    amxc_string_replace(&intrf_str, "Device.", "", UINT32_MAX);
+    link_obj = amxd_dm_findf(ethernet_get_dm(), "%s", amxc_string_get(&intrf_str, 0));
+
+    free(rmonstats_info->interface);
+    rmonstats_info->interface = strdup(amxc_string_get(&intrf_str, 0));
+
+    if((link_obj == NULL) || (link_obj->priv == NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Could not get Link object reference");
+        rmonstats_info->status = RMONSTATS_ERR_MISCONFIGURED;
+    } else {
+        ethernet_info = (ethernet_info_t*) link_obj->priv;
+        if((ethernet_info->type != ETHERNET_LINK) && (ethernet_info->type != ETHERNET_VLANTERMINATION)) {
+            rmonstats_info->status = RMONSTATS_ERR_MISCONFIGURED;
+        } else {
+            rmonstats_info->status = rmonstats_info->enable ? RMONSTATS_ENABLED : RMONSTATS_DISABLED;
+
+            if(ethernet_info->type == ETHERNET_VLANTERMINATION) {
+                rmonstats_set_vlanid(rmonstats_info, ethernet_info, true);
+            } else {
+                rmonstats_set_vlanid(rmonstats_info, ethernet_info, false);
+            }
+        }
+    }
+
+set_status:
+    rv = rmonstats_set_status(rmonstats_info);
+    when_failed_trace(rv, exit, ERROR, "Could not apply transaction on status for Ethernet.RMONStats.%d", rmonstats_obj->index);
+exit:
+    amxc_string_clean(&intrf_str);
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_rmonstats_added(UNUSED const char* const sig_name,
+                               const amxc_var_t* const data,
+                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_dm_t* dm = ethernet_get_dm();
+    ethernet_rmonstats_info_t* rmonstats_info = NULL;
+    amxd_object_t* rmonstats_templ_obj = amxd_dm_signal_get_object(dm, data);
+    amxd_object_t* rmonstats_obj = NULL;
+    bool enable = GETP_BOOL(data, "parameters.Enable");
+    const char* alias = GETP_CHAR(data, "parameters.Alias");
+    const char* name = GETP_CHAR(data, "parameters.Name");
+    const char* interface = GETP_CHAR(data, "parameters.Interface");
+
+    when_null_trace(rmonstats_templ_obj, exit, ERROR, "Could not get template object");
+    rmonstats_obj = amxd_object_get_instance(rmonstats_templ_obj, NULL, GET_UINT32(data, "index"));
+    when_null_trace(rmonstats_obj, exit, ERROR, "Could not get the added instance");
+
+    when_not_null(rmonstats_obj->priv, exit);
+
+    rv = rmonstats_info_new(&rmonstats_info, enable);
+    when_failed(rv, exit);
+
+    rmonstats_info->object = rmonstats_obj;
+    rmonstats_obj->priv = rmonstats_info;
+    if(!rmonstats_info->enable) {
+        rmonstats_set_status(rmonstats_info);
+    }
+
+    if(str_empty(name)) {
+        when_str_empty_trace(alias, exit, ERROR, "No alias could be found");
+        rmonstats_set_name(rmonstats_info, alias);
+    }
+
+    ethernet_rmonstats_intf_changed(rmonstats_obj, interface);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+void _ethernet_rmonstats_intf_changed(UNUSED const char* const sig_name,
+                                      const amxc_var_t* const data,
+                                      UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_object_t* rmonstats_obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    const char* intrf = GETP_CHAR(data, "parameters.Interface.to");
+
+    ethernet_rmonstats_intf_changed(rmonstats_obj, intrf);
+
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_rmonstats_enable(UNUSED const char* const sig_name,
+                                const amxc_var_t* const data,
+                                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_object_t* rmonstats_obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    amxd_object_t* link_obj = NULL;
+    ethernet_rmonstats_info_t* rmonstats_info = NULL;
+    bool enable = GETP_BOOL(data, "parameters.Enable.to");
+
+    when_null_trace(rmonstats_obj, exit, ERROR, "Could not get object");
+    rmonstats_info = (ethernet_rmonstats_info_t*) rmonstats_obj->priv;
+    when_null_trace(rmonstats_info, exit, ERROR, "Object private data is null");
+
+    rmonstats_info->enable = enable;
+
+    link_obj = amxd_dm_findf(ethernet_get_dm(), "%s", rmonstats_info->interface);
+
+    if(enable) {
+        if(link_obj == NULL) {
+            rmonstats_info->status = RMONSTATS_ERR_MISCONFIGURED;
+        } else {
+            rmonstats_info->status = RMONSTATS_ENABLED;
+        }
+    } else {
+        rmonstats_info->status = RMONSTATS_DISABLED;
+    }
+
+    rv = rmonstats_set_status(rmonstats_info);
+    when_failed_trace(rv, exit, ERROR, "Could not apply transaction on status for %s", GET_CHAR(data, "path"));
 
 exit:
     SAH_TRACEZ_OUT(ME);

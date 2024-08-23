@@ -28,6 +28,15 @@
         %persistent %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
 
         /**
+        * Only RMONStats modules that are added to this comma seperated list can be configured
+        * in the RMONStatsController parameter under Ethernet.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %persistent %protected %read-only csv_string SupportedRMONStatsControllers = "mod-netdev-stats";
+
+        /**
         * Only modules that are added to this comma separated list can be configured
         * in the Ethernet.LEDController or Ethernet.Interface.{i}.LEDController parameters.
         * The name used should be the name of the so file without the extension.
@@ -54,6 +63,16 @@
         */
         %persistent %protected string VLANController = "mod-vlan-ioctl" {
             on action validate call check_is_empty_or_in "Ethernet.SupportedVLANControllers";
+        }
+
+        /**
+        * Configures the module that should be used to apply this Ethernet configuration
+        * can only be one of the supported controllers configured in Ethernet.SupportedRMONStatsControllers
+        *
+        * @version 1.0
+        */
+        %persistent %protected string RMONStatsController = "mod-netdev-stats" {
+            on action validate call check_is_empty_or_in "Ethernet.SupportedRMONStatsControllers";
         }
 
         /**
@@ -113,4 +132,11 @@ include "ethernet-manager_rmonstats.odl";
     on event "dm:object-changed" call ethernet_vlanprio_changed
         filter 'path matches "Ethernet\.VLANTermination\.[0-9]+" && contains("parameters.VLANPriority")';
 
+    // RMONStats events
+    on event "dm:instance-added" call ethernet_rmonstats_added
+        filter 'path == "Ethernet.RMONStats."';
+    on event "dm:object-changed" call ethernet_rmonstats_intf_changed
+        filter 'path matches "Ethernet\.RMONStats\.[0-9]+" && contains("parameters.Interface")';
+    on event "dm:object-changed" call ethernet_rmonstats_enable
+        filter 'path matches "Ethernet\.RMONStats\.[0-9]+" && contains("parameters.Enable")';
 }

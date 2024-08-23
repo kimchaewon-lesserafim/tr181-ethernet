@@ -96,7 +96,7 @@ int main(void) {
         cmocka_unit_test(test_vlanterm_vlanid_change),
         cmocka_unit_test(test_vlanterm_vlanprio_change),
         cmocka_unit_test(test_link_delete),
-        cmocka_unit_test(test_wrong_reasons),
+        cmocka_unit_test(test_wrong_reasons)
     };
     return cmocka_run_group_tests(tests, test_dm_setup, test_dm_teardown);
 }

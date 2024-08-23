@@ -160,6 +160,11 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         ethernet.led_mods_are_loaded = true;
     }
 
+    rv = dm_mngr_load_controllers("SupportedRMONStatsControllers", mod_dir);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedRMONStatsControllers");
+        rv = 0;
+    }
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;

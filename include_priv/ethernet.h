@@ -97,19 +97,35 @@ extern "C"
 #define STATUS_NOT_PRESENT "NotPresent"
 #define STATUS_UNKNOWN "Unknown"
 
+// Defines for status used in RMONSTATES
+#define RMONSTATS_STATUS_DISABLED "Disabled"
+#define RMONSTATS_STATUS_ENABLED "Enabled"
+#define RMONSTATS_STATUS_ERR_MISCONFIGURED "Error_Misconfigured"
+#define RMONSTATS_STATUS_ERR "Error"
+
 // Name of Control Parameter in the datamodel
 #define VLAN_CTRL "VLANController"
 #define ETH_LLA_CTRL "DefaultController"
 #define ETH_LED_CTRL "LEDController"
+#define ETH_RMONSTATS_CTRL "RMONStatsController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_VLAN_CTRL "vlan-ctrl"
 #define MOD_ETH_LLA_CTRL "eth-lla-ctrl"
 #define MOD_ETH_LED_CTRL "eth-led-ctrl"
+#define MOD_ETH_RMONSTATS_CTRL "eth-rmonstats-ctrl"
 
 // Define the name of the module to be used when the controllers fail to load
 #define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"
 #define DUMMY_LED_MOD_NAME "mod-led-dummy"
+
+typedef enum rmonstats_status {
+    RMONSTATS_DISABLED,
+    RMONSTATS_ENABLED,
+    RMONSTATS_ERR_MISCONFIGURED,
+    RMONSTATS_ERR,
+    RMONSTATS_NUM_STATUS
+} rmonstats_status_t;
 
 typedef enum _ethernet_instance_type {
     ETHERNET_INTERFACE,
@@ -137,6 +153,21 @@ typedef struct _ethernet_info {
     char* link_name;                                   // Netdev name of the ethernet link, used for VLANs
     amxd_object_t* led_object;                         // pointer to led object
 } ethernet_info_t;
+
+typedef struct rmonstate_states_conv {
+    const char* str_status;
+    rmonstats_status_t enum_status;
+} rmonstate_states_conv_t;
+
+typedef struct _ethernet_rmonstats_info {
+    bool enable;
+    rmonstats_status_t status;
+
+    //The statistics parameters
+    char* interface;
+
+    amxd_object_t* object;
+} ethernet_rmonstats_info_t;
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void);
 amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void);

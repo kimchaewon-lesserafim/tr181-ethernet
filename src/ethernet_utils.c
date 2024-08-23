@@ -514,3 +514,46 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return uptime;
 }
+
+/**
+ * @brief Initialize a new ethernet info structure
+ * @param ethernet pointer to ethernet info structure
+ */
+amxd_status_t rmonstats_info_new(ethernet_rmonstats_info_t** rmonstats_info, bool enable) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+
+    when_null_trace(rmonstats_info, exit, ERROR, "interface can not be null, invalid argument");
+
+    *rmonstats_info = (ethernet_rmonstats_info_t*) calloc(1, sizeof(ethernet_rmonstats_info_t));
+    when_null_status(*rmonstats_info, exit, rv = amxd_status_out_of_mem);
+
+    (*rmonstats_info)->enable = enable;
+    (*rmonstats_info)->status = enable ? RMONSTATS_ENABLED : RMONSTATS_DISABLED;
+    (*rmonstats_info)->object = NULL;
+
+    rv = amxd_status_ok;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+/**
+ * @brief Cleanup a ethernet info structure
+ * @param ethernet pointer to the ethernet info structure
+ */
+amxd_status_t rmonstats_info_clean(ethernet_rmonstats_info_t** rmonstats_info) {
+    SAH_TRACEZ_IN(ME);
+    if(!rmonstats_info || !(*rmonstats_info)) {
+        goto exit;
+    }
+
+    free((*rmonstats_info)->interface);
+    free(*rmonstats_info);
+    *rmonstats_info = NULL;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return amxd_status_ok;
+}

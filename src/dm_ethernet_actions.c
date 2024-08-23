@@ -303,3 +303,89 @@ amxd_status_t _check_overlapping_vlantermination(UNUSED amxd_object_t* const obj
 exit:
     return ret;
 }
+
+amxd_status_t _rmonstats_on_read(amxd_object_t* const object,
+                                 UNUSED amxd_param_t* const param,
+                                 amxd_action_t reason,
+                                 UNUSED const amxc_var_t* const args,
+                                 amxc_var_t* const retval,
+                                 UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t status = amxd_status_unknown_error;
+    ethernet_rmonstats_info_t* rmonstats_info = NULL;
+    ethernet_info_t* ethernet_info = NULL;
+    amxc_var_t data;
+    amxd_object_t* link_object = NULL;
+    const char* ctrl = mod_ctrl_get(NULL, ETH_RMONSTATS_CTRL);
+
+    amxc_var_init(&data);
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    status = amxd_action_object_read(object, param, reason, args, retval, priv);
+
+    when_true(status != amxd_status_ok &&
+              status != amxd_status_parameter_not_found,
+              exit);
+
+    when_str_empty_trace(ctrl, exit, ERROR, "No module was installed");
+
+    when_null_trace(object, exit, ERROR, "Object can not be NULL");
+    when_null_trace(object->priv, exit, ERROR, "No private structure yet available");
+    rmonstats_info = (ethernet_rmonstats_info_t*) object->priv;
+    when_null_trace(rmonstats_info, exit, ERROR, "No priv structure available");
+    when_str_empty_trace(rmonstats_info->interface, exit, ERROR, "No interface sting specified");
+    when_true_trace(rmonstats_info->status != RMONSTATS_ENABLED, exit, ERROR, "RMONStats missconfigured, not calling the module");
+
+    link_object = amxd_dm_findf(ethernet_get_dm(), "%s", rmonstats_info->interface);
+    when_null_trace(link_object, exit, ERROR, "Could not get link object");
+    when_null_trace(link_object->priv, exit, ERROR, "No private structure yet available");
+    ethernet_info = (ethernet_info_t*) link_object->priv;
+    when_null_trace(ethernet_info, exit, ERROR, "No Link priv structure found in Link object");
+
+    amxc_var_add_key(cstring_t, &data, "network_intf", str_empty(ethernet_info->netdev_intf) ? "" : ethernet_info->netdev_intf);
+
+    status = amxm_execute_function(ctrl, MOD_ETH_RMONSTATS_CTRL, "get-stats-rmonstats", &data, retval);
+    when_failed_trace(status, exit, ERROR, "Failed to call get-stats-rmonstats, return '%d'", status);
+
+exit:
+    amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
+    return status;
+}
+
+amxd_status_t _rmonstats_instance_removed(amxd_object_t* const object,
+                                          UNUSED amxd_param_t* const param,
+                                          amxd_action_t reason,
+                                          UNUSED const amxc_var_t* const args,
+                                          UNUSED amxc_var_t* const retval,
+                                          UNUSED void* priv) {
+
+    SAH_TRACEZ_IN(ME);
+    ethernet_rmonstats_info_t* rmonstats_info = NULL;
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+
+    if(reason != action_object_destroy) {
+        SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
+
+    SAH_TRACEZ_INFO(ME, "Removing: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    if(object->type != amxd_object_instance) {
+        SAH_TRACEZ_INFO(ME, "Skipping template object, only remove instances");
+        rv = amxd_status_ok;
+        goto exit;
+    }
+
+    when_null(object->priv, exit);
+    rmonstats_info = (ethernet_rmonstats_info_t*) object->priv;
+
+    rv = rmonstats_info_clean(&rmonstats_info);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}

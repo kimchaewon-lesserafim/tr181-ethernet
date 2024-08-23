@@ -1,0 +1,8 @@
+%populate {
+    object Ethernet.RMONStats {
+        instance add ("ethernet_wan", Name = "wan") {
+            parameter Enable = "false";
+            parameter Interface = "Device.Ethernet.Link.1.";
+        }
+    }
+}

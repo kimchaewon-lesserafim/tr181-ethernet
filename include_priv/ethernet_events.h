@@ -114,6 +114,18 @@ void _ethernet_set_interface_led(const char* const sig_name,
                                  const amxc_var_t* const data,
                                  void* const priv);
 
+void _ethernet_rmonstats_added(const char* const sig_name,
+                               const amxc_var_t* const data,
+                               void* const priv);
+
+void _ethernet_rmonstats_intf_changed(const char* const sig_name,
+                                      const amxc_var_t* const data,
+                                      void* const priv);
+
+void _ethernet_rmonstats_enable(const char* const sig_name,
+                                const amxc_var_t* const data,
+                                void* const priv);
+
 #ifdef __cplusplus
 }
 #endif

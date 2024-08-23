@@ -15,6 +15,9 @@
          * @version 2.4
          */
         object RMONStats[] {
+            on action read call rmonstats_on_read;
+            on action destroy call rmonstats_instance_removed;
+
             /**
              * The number of entries in the RMONStats table.
              * @version 2.4
@@ -66,7 +69,8 @@
             }
 
             /**
-             * The interface associated with this instance. The value MUST be the Path Name of an interface that is capable of transporting Ethernet-encapsulated packets.
+             * The interface associated with this instance.
+             * The value MUST be the Path Name of an interface that is capable of transporting Ethernet-encapsulated packets.
              * The term “capable of transporting Ethernet-encapsulated packets” means “has an Ethernet header” and therefore refers to any interface that is at or below an Ethernet.Link instance in the interface stack.
              * @version 2.4
              */
@@ -117,7 +121,6 @@
              * @version 2.4
              */
             %read-only uint64 Packets = 0;
-
 
             /**
              * The total number of good packets received that were directed to the broadcast address. Note that this does not include multicast packets.

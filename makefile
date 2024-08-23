@@ -24,6 +24,7 @@ all:
 	$(MAKE) -C mod-vlan-dummy/src all
 	$(MAKE) -C mod-eth-lla/src all
 	$(MAKE) -C mod-led-dummy/src all
+	$(MAKE) -C mod-netdev-stats/src all
 	$(MAKE) -C odl all
 
 clean:
@@ -31,6 +32,7 @@ clean:
 	$(MAKE) -C mod-vlan-dummy/src clean
 	$(MAKE) -C mod-eth-lla/src clean
 	$(MAKE) -C mod-led-dummy/src clean
+	$(MAKE) -C mod-netdev-stats/src clean
 	$(MAKE) -C odl clean
 	$(MAKE) -C test clean
 	$(MAKE) -C doc clean
@@ -38,6 +40,7 @@ clean:
 install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-netdev-stats.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-netdev-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -59,6 +62,7 @@ install: all
 package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-netdev-stats.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-netdev-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -100,6 +104,8 @@ doc:
 test:
 	$(MAKE) -C mod-eth-lla/test run
 	$(MAKE) -C mod-eth-lla/test coverage
+	$(MAKE) -C mod-netdev-stats/test run
+	$(MAKE) -C mod-netdev-stats/test coverage
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 
