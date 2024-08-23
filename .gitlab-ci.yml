@@ -1,6 +1,7 @@
 variables:
   PC_PACKAGE_DEPS: libamxb libamxc libamxd libamxm libamxo libamxp sah-lib-sahtrace-dev mod-dmext libnetmodel
   PC_DOC_CHECK: "on"
+  TEST_DEPS: "libamxut"
   BUILD_TARGET: ethernet-manager
   COMPONENT_EXTRA_TOOLS: "amxo-cg amxo-xml-to"
 
