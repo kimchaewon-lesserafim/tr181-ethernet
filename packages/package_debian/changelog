@@ -1,3 +1,9 @@
+ethernet-manager (1.22.2) unstable; urgency=medium
+
+  * - High Level API to support MTU, and MTU Type
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 02 Sep 2024 15:55:16 +0000
+
 ethernet-manager (1.22.1) unstable; urgency=medium
 
 
