@@ -166,9 +166,9 @@ int mtu_set(UNUSED const char* function_name,
             UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     const char* intf_name = GET_CHAR(params, "intf_name");
-    int mtu = GET_INT32(params, "mtu_size");
+    uint32_t mtu = GET_UINT32(params, "mtu_size");
     int rv = -1;
-    int ipv6_path_mtu = 0;
+    uint32_t ipv6_path_mtu = 0;
     int accept_ra_mtu = 0;
 
     when_str_empty_trace(intf_name, exit, ERROR, "No interface name provided");
@@ -190,8 +190,7 @@ int mtu_set(UNUSED const char* function_name,
      * write the original value back to procfs if it's smaller than the new MTU
      * and larger than the minimum IPv6 MTU.
      */
-    if((ipv6_path_mtu != -1) && (accept_ra_mtu == 1)
-       && (ipv6_path_mtu < mtu) && (mtu >= IPV6_MIN_MTU)) {
+    if((accept_ra_mtu == 1) && (ipv6_path_mtu < mtu) && (mtu >= IPV6_MIN_MTU)) {
         proc_file_write(intf_name, "mtu", ipv6_path_mtu);
     }
 

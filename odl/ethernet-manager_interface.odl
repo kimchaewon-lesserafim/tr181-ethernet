@@ -210,7 +210,7 @@
              *
              * @version 1.0
              */
-            %persistent int32 '${prefix_}MTU' = 1500 {
+            %persistent uint32 '${prefix_}MTU' = 1500 {
                 userflags %usersetting;
             }
 
