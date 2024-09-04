@@ -196,6 +196,7 @@
             */
             %persistent string '${prefix_}Description' {
                 on action validate call check_maximum_length 256;
+                userflags %usersetting;
             }
 
             /**
