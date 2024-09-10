@@ -1,3 +1,9 @@
+ethernet-manager (1.22.3) unstable; urgency=medium
+
+  * [AppArmor] Create AppAmor profile for plugins
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:08:28 +0000
+
 ethernet-manager (1.22.2) unstable; urgency=medium
 
   * - High Level API to support MTU, and MTU Type
