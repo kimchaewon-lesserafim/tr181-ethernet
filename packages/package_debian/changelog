@@ -1,3 +1,9 @@
+ethernet-manager (1.22.4) unstable; urgency=medium
+
+  * - "[Network Settings]: Access point edited names not restored after firmware upgrade"
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Sep 2024 16:02:30 +0000
+
 ethernet-manager (1.22.3) unstable; urgency=medium
 
   * [AppArmor] Create AppAmor profile for plugins

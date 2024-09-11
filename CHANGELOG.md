@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.4 - 2024-09-11(16:02:30 +0000)
+
+### Other
+
+- - "[Network Settings]: Access point edited names not restored after firmware upgrade"
+
 ## Release v1.22.3 - 2024-09-10(07:08:28 +0000)
 
 ### Other
