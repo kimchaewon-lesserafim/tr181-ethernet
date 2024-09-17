@@ -6,7 +6,7 @@
     "CRCErroredPackets" : 0,
     "DropEvents" : 0,
     "Enable" : true,
-    "Interface" : "Ethernet.Link.1.",
+    "Interface" : "Ethernet.Link.1",
     "MulticastPackets" : 0,
     "Name" : "cpe-RMONStats-4",
     "OversizePackets" : 0,

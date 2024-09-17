@@ -471,7 +471,7 @@ void _ethernet_link_deleted(UNUSED const char* const sig_name,
 
     amxc_string_init(&spath, 0);
 
-    amxc_string_setf(&spath, ".^.VLANTermination.[LowerLayers == 'Device.%s%d.']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
+    amxc_string_setf(&spath, ".^.VLANTermination.[LowerLayers == 'Device.%s%d']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
     amxd_object_for_all(link_templ_obj, amxc_string_get(&spath, 0), _ethernet_vlanterm_disable_cb, NULL);
 
     amxc_string_clean(&spath);

@@ -262,13 +262,13 @@ void test_netdev_link_added_subscription(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "VLAN20");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 20);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);

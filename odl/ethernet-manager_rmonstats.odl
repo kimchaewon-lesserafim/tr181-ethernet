@@ -74,7 +74,9 @@
              * The term “capable of transporting Ethernet-encapsulated packets” means “has an Ethernet header” and therefore refers to any interface that is at or below an Ethernet.Link instance in the interface stack.
              * @version 2.4
              */
-            string Interface;
+            string Interface {
+                on action write call set_object_ref_simple;
+            }
 
             /**
              * Filter criterion.

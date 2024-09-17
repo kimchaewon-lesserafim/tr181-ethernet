@@ -10,11 +10,11 @@
 {% IntfIndex = BDfn.getInterfaceIndex(DefaultItf.Name, DefaultItf.Type); %}
         instance add ("{{DefaultItf.Type}}_wan", Name = "{{DefaultItf.Name}}") {
 {% if (DefaultItf.Type == "moca") : %}{% moca_count++ %}
-            parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex + 1}}.";
+            parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex + 1}}";
 {% elif (DefaultItf.Type == "xpon") : %}{% xpon_count++ %}
-            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1.";
+            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1";
 {% else %}{% ethernet_count++ %}
-            parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}.";
+            parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}";
 {% endif; %}
             parameter Enable = "true";
         }
@@ -23,13 +23,13 @@
 {% IntfIndex = BDfn.getInterfaceIndex(Itf.Name, Itf.Type); %}
 {% if (Itf.Type == "moca") : %}{% moca_count++ %}
         instance add ("{{Itf.Type}}_wan{% if (moca_count > 1) : %}_{{ moca_count }}{% endif; %}", Name = "{{Itf.Name}}") {
-            parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex + 1}}.";
+            parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex + 1}}";
 {% elif (Itf.Type == "xpon") : %}{% xpon_count++ %}
         instance add ("{{Itf.Type}}_wan{% if (xpon_count > 1) : %}_{{ xpon_count }}{% endif; %}", Name = "{{Itf.Name}}") {
-            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1.";
+            parameter LowerLayers = "Device.XPON.ONU.1.EthernetUNI.1";
 {% else %}{% ethernet_count++ %}
         instance add ("{{Itf.Type}}_wan{% if (ethernet_count > 1) : %}_{{ ethernet_count }}{% endif; %}", Name = "{{Itf.Name}}") {
-            parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}.";
+            parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex + 1}}";
 {% endif; %}
         }
 {% endif; endfor; %}
@@ -39,7 +39,7 @@
 {% i++ %}
         instance add ("bridge_{{lc(Bridge)}}", Name = "{{BD.Bridges[Bridge].Name}}") {
             parameter Enable = "true";
-            parameter LowerLayers = "Device.Bridging.Bridge.{{i}}.Port.1.";
+            parameter LowerLayers = "Device.Bridging.Bridge.{{i}}.Port.1";
         }
 {% endfor; %}
     }

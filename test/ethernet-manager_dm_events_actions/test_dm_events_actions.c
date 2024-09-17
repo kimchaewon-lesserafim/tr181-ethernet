@@ -315,12 +315,12 @@ void test_link_create(UNUSED void** state) {
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_add_inst(&trans, 0, "ETH0");
     amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interface.1");
     amxd_trans_set_value(bool, &trans, "Enable", true);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "LAN");
     amxd_trans_set_value(cstring_t, &trans, "Name", "br-lan");
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1");
     amxd_trans_set_value(cstring_t, &trans, "MACAddress", "12:34:56:78:9A:BC");
     amxd_trans_set_value(bool, &trans, "Enable", true);
 
@@ -342,7 +342,7 @@ void test_vlanterm_create_wrong_same_name(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -351,7 +351,7 @@ void test_vlanterm_create_wrong_same_name(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -384,7 +384,7 @@ void test_vlanterm_create_wrong_same_id(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -393,7 +393,7 @@ void test_vlanterm_create_wrong_same_id(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10_bis");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -426,7 +426,7 @@ void test_vlanterm_create_same_id_diff_name_diff_ll(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -435,7 +435,7 @@ void test_vlanterm_create_same_id_diff_name_diff_ll(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10_bis");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -477,7 +477,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -486,7 +486,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
     amxd_trans_set_value(bool, &trans, "Enable", false);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
@@ -496,7 +496,7 @@ void test_vlanterm_create(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 20);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 6);
     amxd_trans_set_value(bool, &trans, "Enable", false);
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.2");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_set_value(cstring_t, &trans, "Name", "vlan20");
     set_query_getResult_value("eth0");
@@ -580,7 +580,7 @@ void test_vlanterm_llayers_change(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.VLANTermination.VLAN20");
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);

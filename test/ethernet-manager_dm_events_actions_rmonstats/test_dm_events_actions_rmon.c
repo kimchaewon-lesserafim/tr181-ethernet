@@ -157,12 +157,12 @@ void test_rmonstats_create(UNUSED void** state) {
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_add_inst(&trans, 0, "ETH0");
     amxd_trans_set_value(cstring_t, &trans, "Name", "eth0");
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Interface.1");
     amxd_trans_set_value(bool, &trans, "Enable", true);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "LAN");
     amxd_trans_set_value(cstring_t, &trans, "Name", "br-lan");
-    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1.");
+    amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Bridging.Bridge.1.Port.1");
     amxd_trans_set_value(cstring_t, &trans, "MACAddress", "12:34:56:78:9A:BC");
     amxd_trans_set_value(bool, &trans, "Enable", true);
 

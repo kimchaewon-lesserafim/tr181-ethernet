@@ -7,7 +7,7 @@
     }
     object Ethernet.VLANTermination {
         instance add(Alias = "VLAN1", Name = "vlan1") {
-            parameter LowerLayers = "Device.Ethernet.Link.1.";
+            parameter LowerLayers = "Device.Ethernet.Link.1";
         }
     }
 
