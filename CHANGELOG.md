@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.5 - 2024-09-26(07:49:36 +0000)
+
+### Other
+
+- - [Terminating dot][tr181] fix Ethernet Manager
+
 ## Release v1.22.4 - 2024-09-11(16:02:30 +0000)
 
 ### Other
