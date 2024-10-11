@@ -1,3 +1,9 @@
+ethernet-manager (1.22.6) unstable; urgency=medium
+
+  * - [Terminating dot][tr181] fix Ethernet Manager
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 11 Oct 2024 09:20:12 +0000
+
 ethernet-manager (1.22.5) unstable; urgency=medium
 
   * - [Terminating dot][tr181] fix Ethernet Manager
