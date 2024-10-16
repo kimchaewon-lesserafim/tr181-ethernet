@@ -37,7 +37,7 @@
             *
             * @version 1.0
             */
-            %protected string LEDController {
+            %persistent %protected string LEDController {
                 on action validate call check_is_empty_or_in "Ethernet.SupportedLEDControllers";
             }
 

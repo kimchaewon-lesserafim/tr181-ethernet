@@ -43,7 +43,7 @@
         *
         * @version 1.0
         */
-        %read-only %protected csv_string SupportedLEDControllers;
+        %persistent %read-only %protected csv_string SupportedLEDControllers;
 
         /**
         * Defines the default Controller
