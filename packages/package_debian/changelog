@@ -1,3 +1,9 @@
+ethernet-manager (1.22.7) unstable; urgency=medium
+
+  * - [odl][tr181] Remove failing line in unit tests
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 21 Oct 2024 16:19:36 +0000
+
 ethernet-manager (1.22.6) unstable; urgency=medium
 
   * - [Terminating dot][tr181] fix Ethernet Manager

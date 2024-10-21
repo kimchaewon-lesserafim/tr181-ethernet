@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.7 - 2024-10-21(16:19:35 +0000)
+
+### Other
+
+- - [odl][tr181] Remove failing line in unit tests
+
 ## Release v1.22.6 - 2024-10-11(09:20:12 +0000)
 
 ### Other
