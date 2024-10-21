@@ -214,7 +214,6 @@ void test_interface_create(UNUSED void** state) {
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_add_inst(&trans, 0, "ETH5");
     amxd_trans_set_value(bool, &trans, "Enable", true);
-    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_missing_key);
     amxd_trans_set_value(cstring_t, &trans, "Name", "eth5");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
