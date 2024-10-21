@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.8 - 2024-10-21(16:27:00 +0000)
+
+### Other
+
+- - [LEDs] Rear leds not turned off by Ethernet API after reboot
+
 ## Release v1.22.7 - 2024-10-21(16:19:35 +0000)
 
 ### Other
