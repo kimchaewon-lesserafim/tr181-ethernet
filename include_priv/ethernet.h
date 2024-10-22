@@ -84,6 +84,8 @@ extern "C"
 
 #include <amxm/amxm.h>
 
+#include <amxs/amxs.h>
+
 #include <netmodel/client.h>
 
 #define str_empty(x) ((x == NULL) || (*x == '\0'))
@@ -152,6 +154,8 @@ typedef struct _ethernet_info {
     netmodel_query_t* query;                           // netmodel query for the ethernet link netdev name, used for VLANs
     char* link_name;                                   // Netdev name of the ethernet link, used for VLANs
     amxd_object_t* led_object;                         // pointer to led object
+    amxs_sync_ctx_t* sync_to_switch;                   // pointer to data model sync context to sync to switch
+    amxs_sync_ctx_t* sync_from_switch;                 // pointer to data model sync context to sync from switch
 } ethernet_info_t;
 
 typedef struct rmonstate_states_conv {

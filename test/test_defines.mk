@@ -12,7 +12,7 @@ SOURCES = $(wildcard $(SRCDIR)/*.c) \
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 		  --std=gnu99 -fPIC -g3 -Wmissing-declarations \
-		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. \
+		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. -I../common/\
 		  -fkeep-inline-functions -fkeep-static-functions \
 		  -Wno-format-nonliteral \
 		  $(shell pkg-config --cflags cmocka) -pthread -DUNIT_TEST \
@@ -20,4 +20,4 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxb -lamxc -lamxd -lamxm -lamxo -lamxp -ldl -lsahtrace -lpthread -lnetmodel
+		   -lamxb -lamxc -lamxd -lamxm -lamxo -lamxs -lamxp -ldl -lsahtrace -lpthread -lnetmodel -lamxut

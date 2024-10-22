@@ -32,6 +32,17 @@
             }
 
             /**
+            * Defines the RMONStatsController for this interface
+            * This is the controller that is used to get the RMONStats for this interface
+            * This value will have priority over the value in Ethernet.RMONStatsController
+            *
+            * @version 1.0
+            */
+            %persistent %protected string RMONStatsController = "mod-netdev-stats" {
+                on action validate call check_is_empty_or_in "Ethernet.SupportedRMONStatsControllers";
+            }
+
+            /**
             * Defines the default LED Controller for this interface
             * This is the controller that is used to perform control operation on the phy port LED.
             *
@@ -105,6 +116,16 @@
             * @version 1.0
             */
             %persistent string LowerLayers {
+                on action write call set_object_ref_simple;
+                on action validate call check_maximum_length 1024;
+            }
+
+            /**
+            * MUST be the Path Name of the Switch.Port instance that is used by this interface.
+            *
+            * @version 1.0
+            */
+            %persistent %protected string SwitchPort {
                 on action write call set_object_ref_simple;
                 on action validate call check_maximum_length 1024;
             }
@@ -217,7 +238,7 @@
             }
 
             /**
-            * Enumaration of auto, dhcp and manuel.
+            * Enumeration of auto, dhcp and manuel.
             * - auto: Lets the system choose the MTU value
             * - dhcp: Currently, same as auto
             * - manual: Sets the value in the interface system mtu to the value in the MTU parameter

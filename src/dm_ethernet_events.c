@@ -72,6 +72,7 @@
 #include "ethernet_soc_utils.h"
 #include "ethernet_events.h"
 #include "ethernet_mac.h"
+#include "ethernet_switch.h"
 
 #define ME "events"
 
@@ -195,6 +196,12 @@ static void ethernet_close_nm_query(ethernet_info_t* ethernet) {
     SAH_TRACEZ_OUT(ME);
 }
 
+static void ethernet_netdev_init(ethernet_info_t* ethernet) {
+    netdev_link_added_subscription_new(ethernet);
+    netdev_link_state_subscription_new(ethernet);
+    netdev_link_mac_address_subscription_new(ethernet);
+}
+
 void _ethernet_interface_added(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
@@ -208,10 +215,10 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     bool enable = GETP_BOOL(data, "parameters.Enable");
     amxo_parser_t* parser = ethernet_get_parser();
     const char* prefix = GETP_CHAR(&parser->config, "prefix_");
-    amxc_string_t tmp_str;
-    int ret = -1;
+    const char* switch_port = NULL;
+    amxc_string_t led;
 
-    amxc_string_init(&tmp_str, 0);
+    amxc_string_init(&led, 0);
 
     when_null_trace(interface_templ_obj, exit, ERROR, "Could not get template object");
     interface_obj = amxd_object_get_instance(interface_templ_obj, NULL, GET_UINT32(data, "index"));
@@ -226,21 +233,25 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     ethernet->object = interface_obj;
     ethernet->type = ETHERNET_INTERFACE;
 
-    netdev_link_added_subscription_new(ethernet);
-    netdev_link_state_subscription_new(ethernet);
-    netdev_link_mac_address_subscription_new(ethernet);
+    // Query NetDev or Switch
+    switch_port = GET_CHAR(amxd_object_get_param_value(interface_obj, "SwitchPort"), NULL);
+    if((switch_port == NULL) || (*switch_port == 0)) {
+        ethernet_netdev_init(ethernet);
+    } else {
+        ethernet_switch_init(interface_obj, ethernet, switch_port);
+    }
 
-    amxc_string_setf(&tmp_str, "%sLED", prefix);
-    ethernet->led_object = amxd_object_get_child(interface_obj, amxc_string_get(&tmp_str, 0));
+    amxc_string_setf(&led, "%sLED", prefix);
+    ethernet->led_object = amxd_object_get_child(interface_obj, amxc_string_get(&led, 0));
     when_null_trace(ethernet->led_object, exit, ERROR, "Could not get the LED object instance");
     ethernet->led_object->priv = ethernet;
 
-    ret = ethernet_info_set_enabled(ethernet, enable);
-    when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
-                      enable ? "enable" : "disable", ethernet->netdev_intf, ret);
+    rv = ethernet_info_set_enabled(ethernet, enable);
+    when_failed_trace(rv, exit, ERROR, "Failed to %s interface '%s': %d",
+                      enable ? "enable" : "disable", ethernet->netdev_intf, rv);
 
-    ret = dm_ethernet_ethtool_set(ethernet);
-    when_failed_trace(ret, exit, ERROR, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+    rv = dm_ethernet_ethtool_set(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
 
     rv = mod_ethernet_set_mtu(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
@@ -249,7 +260,7 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     when_failed_trace(rv, exit, ERROR, "Failed to set LED for '%s", ethernet->netdev_intf);
 
 exit:
-    amxc_string_clean(&tmp_str);
+    amxc_string_clean(&led);
     SAH_TRACEZ_OUT(ME);
     return;
 }
@@ -657,16 +668,16 @@ static void ethernet_rmonstats_intf_changed(amxd_object_t* rmonstats_obj, const 
         rmonstats_info->status = RMONSTATS_ERR_MISCONFIGURED;
     } else {
         ethernet_info = (ethernet_info_t*) link_obj->priv;
-        if((ethernet_info->type != ETHERNET_LINK) && (ethernet_info->type != ETHERNET_VLANTERMINATION)) {
-            rmonstats_info->status = RMONSTATS_ERR_MISCONFIGURED;
-        } else {
-            rmonstats_info->status = rmonstats_info->enable ? RMONSTATS_ENABLED : RMONSTATS_DISABLED;
+        rmonstats_info->status = rmonstats_info->enable ? RMONSTATS_ENABLED : RMONSTATS_DISABLED;
 
-            if(ethernet_info->type == ETHERNET_VLANTERMINATION) {
-                rmonstats_set_vlanid(rmonstats_info, ethernet_info, true);
-            } else {
-                rmonstats_set_vlanid(rmonstats_info, ethernet_info, false);
-            }
+        if(ethernet_info->type == ETHERNET_VLANTERMINATION) {
+            rmonstats_set_vlanid(rmonstats_info, ethernet_info, true);
+        } else {
+            rmonstats_set_vlanid(rmonstats_info, ethernet_info, false);
+        }
+
+        if(ethernet_info->type == ETHERNET_INTERFACE) {
+            ethernet_switch_rmon_stats_init(rmonstats_obj, rmonstats_info->interface);
         }
     }
 

@@ -89,7 +89,7 @@ static amxb_bus_ctx_t* bus_ctx = NULL;
 static const char* odl_config = "../common/mock.odl";
 static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
-static const char* odl_mock_netdev = "mock_netdev_dm.odl";
+static const char* odl_mock_netdev = "../common/mock_netdev_dm.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {

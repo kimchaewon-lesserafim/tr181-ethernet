@@ -5,5 +5,8 @@
 **/core
 *.swp
 *.out
+test/common/modules/*.o
+test/common/modules/*.d
+test/common/modules/*.so
 tags
 odl/ethernet-manager_caps.odl

@@ -447,6 +447,8 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
         goto exit;
     }
 
+    amxs_sync_ctx_delete(&(*ethernet)->sync_to_switch);
+    amxs_sync_ctx_delete(&(*ethernet)->sync_from_switch);
     free((*ethernet)->netdev_intf);
     amxb_subscription_delete(&(*ethernet)->netdev_status_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_new_link_subscription);

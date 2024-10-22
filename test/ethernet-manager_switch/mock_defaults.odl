@@ -1,0 +1,9 @@
+%populate {
+    object Ethernet {
+        parameter SupportedControllers = "mod-eth-dummy";
+        parameter DefaultController = "mod-eth-dummy";
+        parameter SupportedVLANControllers = "mod-vlan-dummy";
+        parameter VLANController = "mod-vlan-dummy";
+        parameter SupportedRMONStatsControllers = "mod-rmonstats-dummy";
+    }
+}

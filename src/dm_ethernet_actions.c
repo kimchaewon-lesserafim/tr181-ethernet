@@ -333,7 +333,7 @@ amxd_status_t _rmonstats_on_read(amxd_object_t* const object,
     when_null_trace(object->priv, exit, ERROR, "No private structure yet available");
     rmonstats_info = (ethernet_rmonstats_info_t*) object->priv;
     when_null_trace(rmonstats_info, exit, ERROR, "No priv structure available");
-    when_str_empty_trace(rmonstats_info->interface, exit, ERROR, "No interface sting specified");
+    when_str_empty_trace(rmonstats_info->interface, exit, ERROR, "No interface string specified");
     when_true_trace(rmonstats_info->status != RMONSTATS_ENABLED, exit, ERROR, "RMONStats missconfigured, not calling the module");
 
     link_object = amxd_dm_findf(ethernet_get_dm(), "%s", rmonstats_info->interface);
@@ -343,6 +343,11 @@ amxd_status_t _rmonstats_on_read(amxd_object_t* const object,
     when_null_trace(ethernet_info, exit, ERROR, "No Link priv structure found in Link object");
 
     amxc_var_add_key(cstring_t, &data, "network_intf", str_empty(ethernet_info->netdev_intf) ? "" : ethernet_info->netdev_intf);
+
+    if(ethernet_info->type == ETHERNET_INTERFACE) {
+        ctrl = mod_ctrl_get(ethernet_info->object, ETH_RMONSTATS_CTRL);
+        when_str_empty_trace(ctrl, exit, ERROR, "Failed to get ctrl");
+    }
 
     status = amxm_execute_function(ctrl, MOD_ETH_RMONSTATS_CTRL, "get-stats-rmonstats", &data, retval);
     when_failed_trace(status, exit, ERROR, "Failed to call get-stats-rmonstats, return '%d'", status);

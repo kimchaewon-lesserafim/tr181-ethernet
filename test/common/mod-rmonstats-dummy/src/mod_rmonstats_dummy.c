@@ -68,7 +68,7 @@
 static int dummy_func(const char* function_name,
                       UNUSED amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
-    SAH_TRACEZ_ERROR(ME, "function %s not implemented, no module loaded", function_name);
+    SAH_TRACEZ_INFO(ME, "function %s not implemented, no module loaded", function_name);
     return 0;
 }
 
