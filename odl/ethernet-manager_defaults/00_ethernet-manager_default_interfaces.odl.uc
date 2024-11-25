@@ -1,3 +1,4 @@
+{% let SwitchPortIndex = 1 %}
 %populate {
     object Ethernet.Interface {
 {%	for ( let Itf in BD.Interfaces ) : if ( Itf.Type == "ethernet" ) : %}
@@ -8,6 +9,13 @@
             {% endif %}
             {% if (Itf.Description) : %}
             parameter "${prefix_}Description" = "{{ Itf.Description }}";
+            {% endif %}
+            {% if (Itf.SwitchPort) : %}
+            parameter SwitchPort = "Switch.Port.{{SwitchPortIndex}}";
+            parameter DefaultController = "mod-eth-switch";
+            parameter RMONStatsController = "mod-switch-stats";
+            parameter LEDController = "mod-switch-led";
+            {% SwitchPortIndex++ %}
             {% endif %}
         }
 {% endif; endfor; %}
