@@ -1,3 +1,10 @@
+ethernet-manager (1.22.9) unstable; urgency=medium
+
+  * [odl-generator] add support for cellular-manager
+  * [ethernet-manager] Sync Ethernet data model with Switch data model
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 25 Nov 2024 13:33:42 +0000
+
 ethernet-manager (1.22.8) unstable; urgency=medium
 
   * - [LEDs] Rear leds not turned off by Ethernet API after reboot

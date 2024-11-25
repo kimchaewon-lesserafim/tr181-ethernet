@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.9 - 2024-11-25(13:33:42 +0000)
+
+### Other
+
+- [odl-generator] add support for cellular-manager
+- [ethernet-manager] Sync Ethernet data model with Switch data model
+
 ## Release v1.22.8 - 2024-10-21(16:27:00 +0000)
 
 ### Other
