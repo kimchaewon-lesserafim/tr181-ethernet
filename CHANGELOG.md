@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.10 - 2024-12-06(15:03:55 +0000)
+
+### Other
+
+- [switch-manager] add odl templates
+
 ## Release v1.22.9 - 2024-11-25(13:33:42 +0000)
 
 ### Other
