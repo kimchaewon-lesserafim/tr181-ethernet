@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.22.11 - 2024-12-11(12:59:33 +0000)
+
+### Other
+
+- [ethernet-manager] Update list of default controllers
+
 ## Release v1.22.10 - 2024-12-06(15:03:55 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+ethernet-manager (1.22.11) unstable; urgency=medium
+
+  * [ethernet-manager] Update list of default controllers
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Dec 2024 12:59:33 +0000
+
 ethernet-manager (1.22.10) unstable; urgency=medium
 
   * [switch-manager] add odl templates
