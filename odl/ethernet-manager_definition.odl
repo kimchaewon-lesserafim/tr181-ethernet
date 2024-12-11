@@ -16,7 +16,7 @@
         *
         * @version 1.0
         */
-        %persistent %read-only %protected csv_string SupportedControllers = "mod-eth-lla";
+        %persistent %read-only %protected csv_string SupportedControllers = "mod-eth-lla,mod-eth-switch";
 
         /**
         * Only vlan modules that are added to this comma seperated list can be configured
@@ -34,7 +34,7 @@
         *
         * @version 1.0
         */
-        %persistent %protected %read-only csv_string SupportedRMONStatsControllers = "mod-netdev-stats";
+        %persistent %protected %read-only csv_string SupportedRMONStatsControllers = "mod-netdev-stats,mod-switch-stats";
 
         /**
         * Only modules that are added to this comma separated list can be configured
@@ -43,7 +43,7 @@
         *
         * @version 1.0
         */
-        %persistent %read-only %protected csv_string SupportedLEDControllers;
+        %persistent %read-only %protected csv_string SupportedLEDControllers = "mod-switch-led";
 
         /**
         * Defines the default Controller
