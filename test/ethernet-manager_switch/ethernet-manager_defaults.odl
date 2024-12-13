@@ -1,0 +1,12 @@
+%populate {
+    object Ethernet.Interface {
+        instance add(1, "CPU_SWITCHPORT") {
+            parameter "CPUPort" = true;
+            parameter "MACAddress" = "AA:BB:CC:DD:EE:FF";
+        }
+    }
+}
+
+%config {
+    %global cpu-port = "Ethernet.Interface.CPU_SWITCHPORT.";
+}

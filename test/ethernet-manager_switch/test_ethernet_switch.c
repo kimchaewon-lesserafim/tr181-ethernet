@@ -81,8 +81,11 @@
 #include "test_ethernet_switch.h"
 #include "common_functions.h"
 
+#define ETH_INTF_TEST "Ethernet.Interface.test-intf."
+
 int test_ethernet_switch_setup(void** state) {
     const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
+    const char* odl_defaults = "ethernet-manager_defaults.odl";
     const char* odl_mock_netdev = "../common/mock_netdev_dm.odl";
     const char* odl_config = "../common/mock.odl";
     const char* odl_mock_netmodel = "../common/mock_netmodel.odl";
@@ -96,6 +99,7 @@ int test_ethernet_switch_setup(void** state) {
     amxut_dm_load_odl(odl_mock_netmodel);
     amxut_dm_load_odl(odl_config);
     amxut_dm_load_odl(odl_defs);
+    amxut_dm_load_odl(odl_defaults);
     amxut_dm_load_odl(odl_mock_switch);
 
     assert_int_equal(_ethernet_manager_main(AMXO_START, amxut_bus_dm(), amxut_bus_parser()), 0);
@@ -123,6 +127,7 @@ void test_can_add_interface_with_switch_port(UNUSED void** state) {
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_add_inst(&trans, 0, NULL);
     amxd_trans_set_value(cstring_t, &trans, "SwitchPort", "Switch.Port.1.");
+    amxd_trans_set_value(cstring_t, &trans, "Alias", "test-intf");
     amxd_trans_set_value(cstring_t, &trans, "Name", "test-intf");
     amxd_trans_set_value(cstring_t, &trans, "DefaultController", "mod-eth-dummy");
     amxd_trans_set_value(cstring_t, &trans, "RMONStatsController", "mod-rmonstats-dummy");
@@ -143,7 +148,7 @@ void test_can_sync_to_switch(UNUSED void** state) {
     assert_false(GETP_BOOL(&ret, "0.0.Enable"));
 
     amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "Ethernet.Interface.1.");
+    amxd_trans_select_pathf(&trans, ETH_INTF_TEST);
     amxd_trans_set_value(bool, &trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
     amxd_trans_clean(&trans);
@@ -166,7 +171,7 @@ void test_can_sync_led_to_switch(UNUSED void** state) {
 
     amxc_var_init(&ret);
     amxc_string_init(&led_obj, 0);
-    amxc_string_setf(&led_obj, "Ethernet.Interface.1.%sLED.", prefix);
+    amxc_string_setf(&led_obj, "%s%sLED.", ETH_INTF_TEST, prefix);
 
     // Interface.LED is initially enabled, so Port.LED is also enabled
     amxb_get(amxut_bus_ctx(), "Switch.Port.1.LED.Enable", 0, &ret, 5);
@@ -195,7 +200,7 @@ void test_can_sync_from_switch(UNUSED void** state) {
     amxc_var_init(&ret);
 
     // Initial Status is Down
-    amxb_get(amxut_bus_ctx(), "Ethernet.Interface.1.Status", 0, &ret, 5);
+    amxb_get(amxut_bus_ctx(), ETH_INTF_TEST "Status", 0, &ret, 5);
     assert_string_equal(GETP_CHAR(&ret, "0.0.Status"), "Down");
 
     amxd_trans_init(&trans);
@@ -208,7 +213,7 @@ void test_can_sync_from_switch(UNUSED void** state) {
     amxut_bus_handle_events();
 
     // Interface is kept in sync with Port
-    amxb_get(amxut_bus_ctx(), "Ethernet.Interface.1.Status", 0, &ret, 5);
+    amxb_get(amxut_bus_ctx(), ETH_INTF_TEST "Status", 0, &ret, 5);
     assert_string_equal(GETP_CHAR(&ret, "0.0.Status"), "Up");
 
     amxc_var_clean(&ret);
@@ -233,7 +238,7 @@ void test_can_get_stats_from_switch(UNUSED void** state) {
     amxut_bus_handle_events();
 
     // Now get Ethernet stats, which will in turn get Port stats
-    amxb_get(amxut_bus_ctx(), "Ethernet.Interface.1.Stats.", 0, &ret, 5);
+    amxb_get(amxut_bus_ctx(), ETH_INTF_TEST "Stats.", 0, &ret, 5);
     assert_int_equal(GETP_UINT32(&ret, "0.0.BytesSent"), value);
     assert_int_equal(GETP_UINT32(&ret, "0.0.BytesReceived"), value);
     assert_int_equal(GETP_UINT32(&ret, "0.0.UnicastPacketsSent"), 0);
@@ -261,7 +266,7 @@ void test_can_get_rmon_stats_from_switch(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.RMONStats.");
     amxd_trans_add_inst(&trans, 0, NULL);
-    amxd_trans_set_value(cstring_t, &trans, "Interface", "Ethernet.Interface.1");
+    amxd_trans_set_value(cstring_t, &trans, "Interface", ETH_INTF_TEST);
     amxd_trans_set_value(bool, &trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
     amxd_trans_clean(&trans);
@@ -273,6 +278,33 @@ void test_can_get_rmon_stats_from_switch(UNUSED void** state) {
     assert_int_equal(GETP_UINT32(&ret, "0.0.Bytes"), value);
     assert_int_equal(GETP_UINT32(&ret, "0.0.Packets"), value);
     assert_int_equal(GETP_UINT32(&ret, "0.0.DropEvents"), 0);
+
+    amxc_var_clean(&ret);
+}
+
+void test_can_sync_mac_address(UNUSED void** state) {
+    amxc_var_t ret;
+    amxd_trans_t trans;
+    const char* new_mac = "11:22:33:44:55:66";
+
+    amxc_var_init(&ret);
+
+    // Initial MACAddress is already synced from CPU_SWITCHPORT Interface
+    amxb_get(amxut_bus_ctx(), ETH_INTF_TEST "MACAddress", 0, &ret, 5);
+    assert_string_equal(GETP_CHAR(&ret, "0.0.MACAddress"), "AA:BB:CC:DD:EE:FF");
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.CPU_SWITCHPORT.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", new_mac);
+    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
+    amxd_trans_clean(&trans);
+
+    amxut_bus_handle_events();
+
+    // MACAddress is kept in sync
+    amxb_get(amxut_bus_ctx(), ETH_INTF_TEST "MACAddress", 0, &ret, 5);
+    assert_string_equal(GETP_CHAR(&ret, "0.0.MACAddress"), new_mac);
 
     amxc_var_clean(&ret);
 }

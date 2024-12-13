@@ -60,6 +60,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_rmonstats.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_rmonstats.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_config.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_config.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_mac_addresses.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_mac_addresses.odl.uc
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
@@ -85,6 +86,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_rmonstats.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_rmonstats.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_config.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_config.odl.uc
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_default_mac_addresses.odl.uc $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_default_mac_addresses.odl.uc
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/

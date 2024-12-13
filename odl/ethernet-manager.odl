@@ -83,6 +83,7 @@ import "mod-netmodel.so" as "${mod_name}";
 import "${name}.so" as "${name}";
 
 #include "ethernet-manager_caps.odl";
+#include "ethernet-manager_config.odl";
 include "${definition_file}";
 
 %define {

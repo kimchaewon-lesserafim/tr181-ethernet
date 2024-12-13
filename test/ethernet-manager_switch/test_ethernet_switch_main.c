@@ -76,6 +76,7 @@ int main(void) {
         cmocka_unit_test(test_can_sync_from_switch),
         cmocka_unit_test(test_can_get_stats_from_switch),
         cmocka_unit_test(test_can_get_rmon_stats_from_switch),
+        cmocka_unit_test(test_can_sync_mac_address),
     };
     return cmocka_run_group_tests(tests, test_ethernet_switch_setup, test_ethernet_switch_teardown);
 }

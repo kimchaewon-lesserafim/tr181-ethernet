@@ -309,6 +309,32 @@ exit:
     return status;
 }
 
+static amxs_status_t ethernet_switch_sync_from_cpu_port(amxs_sync_ctx_t** ctx,
+                                                        const char* ethernet_path) {
+    amxs_status_t status = amxs_status_unknown_error;
+    amxc_var_t* config = amxo_parser_get_config(ethernet_get_parser(), "cpu-port");
+    const char* cpu_port_path = GET_CHAR(config, NULL);
+
+    when_str_empty_trace(cpu_port_path, exit, WARNING, "No cpu-port config option found");
+
+    status = amxs_sync_ctx_new(ctx, cpu_port_path, ethernet_path, AMXS_SYNC_ONLY_A_TO_B);
+    when_failed_trace(status, exit, ERROR, "Failed to create sync ctx, status: %d", status);
+
+    status = amxs_sync_ctx_set_local_dm(*ctx, NULL, ethernet_get_dm());
+    when_failed_trace(status, exit, ERROR, "Failed to set local dm, status: %d", status);
+
+    // Sync MAC address from CPU port to Ethernet Interface that corresponds to a switch port
+    status = amxs_sync_ctx_add_new_copy_param(*ctx, "MACAddress", "MACAddress",
+                                              AMXS_SYNC_ONLY_A_TO_B);
+    when_failed_trace(status, exit, ERROR, "Failed to sync params from CPU port interface to Ethernet interface, status: %d", status);
+
+    status = amxs_sync_ctx_start_sync(*ctx);
+    when_failed_trace(status, exit, ERROR, "Failed to start sync, status: %d", status);
+
+exit:
+    return status;
+}
+
 static void ethernet_switch_setup_sync(amxd_object_t* interface_obj,
                                        ethernet_info_t* ethernet,
                                        const char* switch_port) {
@@ -321,6 +347,8 @@ static void ethernet_switch_setup_sync(amxd_object_t* interface_obj,
     amxc_string_init(&switch_path, 0);
     amxc_string_setf(&switch_path, "%s.", switch_port);
 
+    when_null(ethernet, exit);
+
     status = ethernet_switch_sync_to_switch(&ethernet->sync_to_switch, amxc_string_get(&switch_path, 0),
                                             amxc_string_get(&instance_path, 0));
     when_failed_trace(status, exit, ERROR, "Failed to setup sync to switch, status: %d", status);
@@ -328,6 +356,10 @@ static void ethernet_switch_setup_sync(amxd_object_t* interface_obj,
     status = ethernet_switch_sync_from_switch(&ethernet->sync_from_switch, amxc_string_get(&switch_path, 0),
                                               amxc_string_get(&instance_path, 0));
     when_failed_trace(status, exit, ERROR, "Failed to setup sync from switch, status: %d", status);
+
+    status = ethernet_switch_sync_from_cpu_port(&ethernet->sync_from_cpu_port,
+                                                amxc_string_get(&instance_path, 0));
+    when_failed_trace(status, exit, ERROR, "Failed to setup sync from cpu port, status: %d", status);
 
 exit:
     amxc_string_clean(&switch_path);

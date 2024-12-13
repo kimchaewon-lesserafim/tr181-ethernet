@@ -156,6 +156,7 @@ typedef struct _ethernet_info {
     amxd_object_t* led_object;                         // pointer to led object
     amxs_sync_ctx_t* sync_to_switch;                   // pointer to data model sync context to sync to switch
     amxs_sync_ctx_t* sync_from_switch;                 // pointer to data model sync context to sync from switch
+    amxs_sync_ctx_t* sync_from_cpu_port;               // pointer to data model sync context to sync from cpu port interface
 } ethernet_info_t;
 
 typedef struct rmonstate_states_conv {
