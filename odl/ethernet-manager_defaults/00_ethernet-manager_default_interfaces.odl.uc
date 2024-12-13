@@ -8,7 +8,7 @@
             parameter Upstream = "true";
             {% endif %}
             {% if (Itf.Description) : %}
-            parameter "${prefix_}Description" = "{{ Itf.Description }}";
+            parameter "${global_vendor_prefix_}Description" = "{{ Itf.Description }}";
             {% endif %}
             {% if (Itf.SwitchPort) : %}
             parameter SwitchPort = "Switch.Port.{{SwitchPortIndex}}";

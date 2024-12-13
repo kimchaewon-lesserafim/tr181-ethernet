@@ -1,6 +1,6 @@
 #include "mod_sahtrace.odl";
 #include "mod_apparmor.odl";
-#include "global_amxb_timeouts.odl";
+#include "global_variables.odl";
 
 %config {
     name = "ethernet-manager";
@@ -8,9 +8,6 @@
     import-dbg = false;
     dm-eventing-enabled = true;
     dm-events-before-start = true;
-
-    // prefix for vendor specific objects and/or parameters
-    prefix_ = "X_PRPL-COM_";
 
     odl = {
         dm-save = true,
