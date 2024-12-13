@@ -108,11 +108,11 @@ include "ethernet-manager_rmonstats.odl";
     on event "dm:object-changed" call ethernet_set_interface_edpd
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EDPDEnable")';    
     on event "dm:object-changed" call ethernet_set_mtu
-        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTU")';
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${global_vendor_prefix_}MTU")';
     on event "dm:object-changed" call ethernet_set_mtu
-        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTUMode")';
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${global_vendor_prefix_}MTUMode")';
     on event "dm:object-changed" call ethernet_set_interface_led
-        filter 'path matches "Ethernet\.Interface\.[0-9]+\.${prefix_}LED\.$" && contains("parameters.Enable")';
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.${global_vendor_prefix_}LED\.$" && contains("parameters.Enable")';
 
     // Link events
     on event "dm:instance-added" call ethernet_link_added

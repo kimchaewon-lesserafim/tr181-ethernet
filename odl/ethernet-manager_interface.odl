@@ -284,7 +284,7 @@
             *
             * @version 1.0
             */
-            %persistent string '${prefix_}Description' {
+            %persistent string '${global_vendor_prefix_}Description' {
                 on action validate call check_maximum_length 256;
                 userflags %usersetting;
             }
@@ -301,7 +301,7 @@
              *
              * @version 1.0
              */
-            %persistent uint32 '${prefix_}MTU' = 1500 {
+            %persistent uint32 '${global_vendor_prefix_}MTU' = 1500 {
                 userflags %usersetting;
             }
 
@@ -313,7 +313,7 @@
             *
             * @version 1.0
             */
-            %persistent string '${prefix_}MTUMode' = "auto" {
+            %persistent string '${global_vendor_prefix_}MTUMode' = "auto" {
                 userflags %usersetting;
                 on action validate call check_enum ["auto", "dhcp", "manual"];
             }
@@ -323,7 +323,7 @@
             *
             * @version 1.0
             */
-            %persistent object '${prefix_}LED' {
+            %persistent object '${global_vendor_prefix_}LED' {
                 /**
                 * Indicates whether the phy port LED are turned on or off.
                 *
