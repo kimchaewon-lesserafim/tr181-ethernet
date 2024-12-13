@@ -131,6 +131,12 @@
             }
 
             /**
+            *  When true, this interface corresponds with the CPU port of the switch.
+            * @version 1.0
+            */
+            %persistent %protected bool CPUPort = false;
+
+            /**
             *  Indicates whether the interface points towards
             *  the Internet (true) or towards End Devices (false).
             *

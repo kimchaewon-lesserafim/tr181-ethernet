@@ -17,6 +17,9 @@
             parameter LEDController = "mod-switch-led";
             {% SwitchPortIndex++ %}
             {% endif %}
+            {% if (Itf.CPUPort) : %}
+            parameter CPUPort = "true";
+            {% endif %}
         }
 {% endif; endfor; %}
     }
