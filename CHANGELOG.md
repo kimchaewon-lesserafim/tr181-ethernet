@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.23.0 - 2024-12-13(14:06:35 +0000)
+
+### Other
+
+- Additional ETH0 instance in Device.Ethernet.Interface.
+
 ## Release v1.22.11 - 2024-12-11(12:59:33 +0000)
 
 ### Other
