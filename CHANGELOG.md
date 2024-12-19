@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.24.0 - 2024-12-19(13:37:21 +0000)
+
+### Other
+
+- LAN Eth devices with empty MACAddress
+
 ## Release v1.23.0 - 2024-12-13(14:06:35 +0000)
 
 ### Other

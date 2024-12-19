@@ -1,3 +1,9 @@
+ethernet-manager (1.24.0) unstable; urgency=medium
+
+  * LAN Eth devices with empty MACAddress
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 Dec 2024 13:37:23 +0000
+
 ethernet-manager (1.23.0) unstable; urgency=medium
 
   * Additional ETH0 instance in Device.Ethernet.Interface.
