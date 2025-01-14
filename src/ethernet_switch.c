@@ -298,6 +298,8 @@ static amxs_status_t ethernet_switch_sync_from_switch(amxs_sync_ctx_t** ctx,
                                               AMXS_SYNC_ONLY_A_TO_B);
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "CurrentBitRate", "CurrentBitRate",
                                                AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_ctx_add_new_copy_param(*ctx, "CurrentDuplexMode", "CurrentDuplexMode",
+                                               AMXS_SYNC_ONLY_A_TO_B);
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "EEECapability", "EEECapability",
                                                AMXS_SYNC_ONLY_A_TO_B);
     when_failed_trace(status, exit, ERROR, "Failed to sync params from Switch to Ethernet, status: %d", status);
@@ -349,6 +351,8 @@ static void ethernet_switch_setup_sync(amxd_object_t* interface_obj,
 
     when_null(ethernet, exit);
 
+    SAH_TRACEZ_INFO(ME, "Setting up sync between %s and %s", amxc_string_get(&instance_path, 0),
+                    amxc_string_get(&switch_path, 0));
     status = ethernet_switch_sync_to_switch(&ethernet->sync_to_switch, amxc_string_get(&switch_path, 0),
                                             amxc_string_get(&instance_path, 0));
     when_failed_trace(status, exit, ERROR, "Failed to setup sync to switch, status: %d", status);
