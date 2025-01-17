@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.25.0 - 2025-01-17(10:26:52 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- [Switch] Implement CurrentDuplexMode parameter
+
 ## Release v1.24.0 - 2024-12-19(13:37:21 +0000)
 
 ### Other
