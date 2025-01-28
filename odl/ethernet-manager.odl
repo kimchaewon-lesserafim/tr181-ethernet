@@ -43,7 +43,8 @@
         nm_populate = "${default_trace_zone_level}",
         mac = "${default_trace_zone_level}",
         rpc = "${default_trace_zone_level}",
-        eth-utils = "${default_trace_zone_level}"
+        eth-utils = "${default_trace_zone_level}",
+        ll-stats = "${default_trace_zone_level}"
     };
 
     ethernet-manager = {
