@@ -66,6 +66,7 @@
 #include <cmocka.h>
 #include <regex.h>
 #include <linux/sockios.h>
+#include <linux/ethtool.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -85,10 +86,28 @@
 #include <amxo/amxo.h>
 #include <amxm/amxm.h>
 
-#include "../../include_priv/mod_netdev_stats.h"
+#include "../../include_priv/mod_ll_stats.h"
 #include "test_module.h"
 
 #define MOD_NAME "target_module"
+
+#define NB_STAT 16
+#define RX_DROP_EVENTS_VALUE 1000
+#define TX_DROP_EVENTS_VALUE 1000
+#define GOOD_BYTES_VALUE 1001
+#define BAD_BYTES_VALUE 1001
+#define GOOD_PACKETS_VALUE 1002
+#define BROADCAST_PACKETS_VALUE 1003
+#define MULTICAST_PACKETS_VALUE 1004
+#define CRC_ERRORED_PACKETS_VALUE 1005
+#define UNDERSIZE_PACKETS_VALUE 1006
+#define OVERSIZE_PACKETS_VALUE 1007
+#define PACKETS64_BYTES_VALUE 1008
+#define PACKETS65TO127_BYTES_VALUE 1009
+#define PACKETS128TO255_BYTES_VALUE 1010
+#define PACKETS256TO511_BYTES_VALUE 1011
+#define PACKETS512TO1023_BYTES_VALUE 1012
+#define PACKETS1024TO1518_BYTES_VALUE 1013
 
 int test_setup(UNUSED void** state) {
 
@@ -109,26 +128,32 @@ void test_has_correct_functions(UNUSED void** state) {
     assert_true(amxm_has_function(MOD_NAME, MOD_RMONSTATS_CTRL, "get-stats-rmonstats"));
 }
 
-void test_can_fetch_netdev_data(UNUSED void** state) {
+void test_can_fetch_ethtool_data(UNUSED void** state) {
     amxc_var_t var;
     amxc_var_t* on_read = NULL;
 
     amxc_var_init(&var);
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "network_intf", "eth0");
 
     on_read = amxut_util_read_json_from_file("test_data/on_read_rmonstats_data.json");
 
-    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &var, "link_name", "eth0");
-    amxc_var_add_key(cstring_t, &var, "network_intf", "eth0");
-    amxc_var_add_key(uint32_t, &var, "VLANID", 10);
-    amxc_var_add_key(bool, &var, "AllQueues", true);
-    amxc_var_add_key(cstring_t, &var, "Queue", "");
-
     assert_int_equal(amxm_execute_function(MOD_NAME, MOD_RMONSTATS_CTRL, "get-stats-rmonstats", &var, on_read), 0);
 
-    assert_int_equal(GET_UINT32(on_read, "CRCErroredPackets"), 1000);
-    assert_int_equal(GET_UINT32(on_read, "Bytes"), 1000);
-    assert_int_equal(GET_UINT32(on_read, "Packets"), 1000);
+    assert_int_equal(GET_UINT32(on_read, "DropEvents"), RX_DROP_EVENTS_VALUE + TX_DROP_EVENTS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Bytes"), GOOD_BYTES_VALUE + BAD_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets"), GOOD_PACKETS_VALUE + CRC_ERRORED_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "BroadcastPackets"), BROADCAST_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "MulticastPackets"), MULTICAST_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "CRCErroredPackets"), CRC_ERRORED_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "UndersizePackets"), UNDERSIZE_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "OversizePackets"), OVERSIZE_PACKETS_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets64Bytes"), PACKETS64_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets65to127Bytes"), PACKETS65TO127_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets128to255Bytes"), PACKETS128TO255_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets256to511Bytes"), PACKETS256TO511_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets512to1023Bytes"), PACKETS512TO1023_BYTES_VALUE);
+    assert_int_equal(GET_UINT32(on_read, "Packets1024to1518Bytes"), PACKETS1024TO1518_BYTES_VALUE);
 
     amxc_var_clean(&var);
     amxc_var_delete(&on_read);
@@ -138,10 +163,71 @@ void test_can_close_module(UNUSED void** state) {
     assert_int_equal(amxm_close_all(), 0);
 }
 
-int __wrap_amxb_get(UNUSED amxb_bus_ctx_t* const bus_ctx, UNUSED const char* object, UNUSED int32_t depth, UNUSED amxc_var_t* ret, UNUSED int timeout) {
-    amxc_var_t* data = NULL;
-    data = amxut_util_read_json_from_file("test_data/netdev_data.json");
-    amxc_var_copy(ret, data);
-    amxc_var_delete(&data);
+int __wrap_ioctl(int d, unsigned long op, struct ifreq* ifr) {
+    int i;
+
+    typedef struct {
+        const char* ethtool_name;
+        uint32_t int_value;
+    } StatsMapping;
+
+    StatsMapping mappings[] = {
+        {"RxDroppedPkts", RX_DROP_EVENTS_VALUE},
+        {"TxDroppedPkts", TX_DROP_EVENTS_VALUE},
+        {"RxGoodBytes", GOOD_BYTES_VALUE},
+        {"RxBadBytes", BAD_BYTES_VALUE},
+        {"RxGoodPkts", GOOD_PACKETS_VALUE},
+        {"RxFCSErrorPkts", CRC_ERRORED_PACKETS_VALUE},
+        {"RxBroadcastPkts", BROADCAST_PACKETS_VALUE},
+        {"RxMulticastPkts", MULTICAST_PACKETS_VALUE},
+        {"RxUnderSizeErrorPkts", UNDERSIZE_PACKETS_VALUE},
+        {"RxOversizeErrorPkts", OVERSIZE_PACKETS_VALUE},
+        {"Rx64BytePkts", PACKETS64_BYTES_VALUE},
+        {"Rx127BytePkts", PACKETS65TO127_BYTES_VALUE},
+        {"Rx255BytePkts", PACKETS128TO255_BYTES_VALUE},
+        {"Rx511BytePkts", PACKETS256TO511_BYTES_VALUE},
+        {"Rx1023BytePkts", PACKETS512TO1023_BYTES_VALUE},
+        {"RxMaxBytePkts", PACKETS1024TO1518_BYTES_VALUE},
+        {NULL, 0}
+    };
+
+    struct ethtool_cmd {
+        u_int32_t cmd;
+    };
+
+    struct ethtool_cmd* cmd;
+    struct ethtool_sset_info* sset_info;
+    struct ethtool_gstrings* strings;
+    struct ethtool_stats* stats;
+
+    cmd = (struct ethtool_cmd*) ifr->ifr_data;
+
+    assert_string_equal(ifr->ifr_name, "eth0");
+    assert_int_not_equal(d, 0);
+    assert_int_equal(op, SIOCETHTOOL);
+
+    switch(cmd->cmd) {
+    case ETHTOOL_GSSET_INFO:
+        sset_info = (struct ethtool_sset_info*) ifr->ifr_data;
+        sset_info->sset_mask = 1;
+        sset_info->data[0] = NB_STAT;
+        break;
+    case ETHTOOL_GSTRINGS:
+        strings = (struct ethtool_gstrings*) ifr->ifr_data;
+
+        for(i = 0; i < NB_STAT; i++) {
+            char* stat_name = (char*) (strings->data + i * ETH_GSTRING_LEN);
+            strcpy(stat_name, mappings[i].ethtool_name);
+        }
+        break;
+    case ETHTOOL_GSTATS:
+        stats = (struct ethtool_stats*) ifr->ifr_data;
+
+        for(i = 0; i < NB_STAT; i++) {
+            stats->data[i] = mappings[i].int_value;
+        }
+        break;
+    }
+
     return 0;
 }

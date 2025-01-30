@@ -1,6 +1,6 @@
 PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$(PKG_CONFIG_LIBDIR)
 MACHINE = $(shell $(CC) -dumpmachine)
-SUBDIRS := $(wildcard mod-netdev-*)
+SUBDIRS := $(wildcard mod-ll-*)
 OBJDIR = ../output/$(MACHINE)/mod_coverage
 COVERREPORT = mod_report
 MOT_DIR = modules_under_test

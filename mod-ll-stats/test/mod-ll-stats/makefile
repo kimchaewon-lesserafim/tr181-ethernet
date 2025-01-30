@@ -6,7 +6,7 @@ SOURCES += $(wildcard ./*.c)
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 WRAP_FUNC=-Wl,--wrap=
-MOCK_WRAP = amxb_get
+MOCK_WRAP = ioctl
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
 include ../test_targets.mk

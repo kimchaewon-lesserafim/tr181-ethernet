@@ -34,7 +34,7 @@
         *
         * @version 1.0
         */
-        %persistent %protected %read-only csv_string SupportedRMONStatsControllers = "mod-netdev-stats,mod-switch-stats";
+        %persistent %protected %read-only csv_string SupportedRMONStatsControllers = "mod-netdev-stats, mod-switch-stats, mod-ll-stats";
 
         /**
         * Only modules that are added to this comma separated list can be configured

@@ -74,14 +74,16 @@
 #include <amxd/amxd_action.h>
 #include <amxb/amxb.h>
 
+#include <net/if.h>
+
 int test_setup(void** state);
 int test_teardown(void** state);
 
 void test_can_load_module(void** state);
 void test_has_correct_functions(void** state);
-void test_can_fetch_netdev_data(void** state);
+void test_can_fetch_ethtool_data(void** state);
 void test_can_close_module(void** state);
 
-int __wrap_amxb_get(amxb_bus_ctx_t* const bus_ctx, const char* object, int32_t depth, amxc_var_t* ret, int timeout);
+int __wrap_ioctl(int d, unsigned long op, struct ifreq* ifr);
 
 #endif // __TEST_MODULE_H__
