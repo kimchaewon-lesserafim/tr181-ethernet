@@ -197,9 +197,15 @@ static void ethernet_close_nm_query(ethernet_info_t* ethernet) {
 }
 
 static void ethernet_netdev_init(ethernet_info_t* ethernet) {
+    char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
-    netdev_link_mac_address_subscription_new(ethernet);
+    if((mac_addr == NULL) || (*mac_addr == 0)) {
+        netdev_link_mac_address_subscription_new(ethernet);
+    } else {
+        set_mac_address(ethernet, mac_addr);
+    }
+    free(mac_addr);
 }
 
 void _ethernet_interface_added(UNUSED const char* const sig_name,

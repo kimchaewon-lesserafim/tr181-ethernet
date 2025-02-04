@@ -214,6 +214,7 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
                                       void* const priv) {
     SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
+    char* mac_addr = NULL;
 
     when_null_trace(priv, exit, ERROR, "private data should data");
     ethernet = (ethernet_info_t*) priv;
@@ -221,13 +222,15 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
     SAH_TRACEZ_INFO(ME, "%s interface was added to NetDev", ethernet->netdev_intf);
     netdev_link_get_initial_state(ethernet, ethernet_get_netdev_ctx());
 
-    if(ethernet->type == ETHERNET_INTERFACE) {
+    mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
+    if((ethernet->type == ETHERNET_INTERFACE) && str_empty(mac_addr)) {
         netdev_link_get_initial_mac(ethernet);
-    } else if(ethernet->type == ETHERNET_LINK) {
+    } else {
         handle_mac_address(ethernet);
     }
 
 exit:
+    free(mac_addr);
     SAH_TRACEZ_OUT(ME);
     return;
 }

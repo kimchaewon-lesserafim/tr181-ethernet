@@ -12,4 +12,9 @@
         parameter MACAddress = "$(BASEMACADDRESS_PLUS_{{i}})";
     }
 {% endfor; %}
+{%  for ( let Itf in BD.Interfaces ) : if (( Itf.Type == "ethernet" ) && !(Itf.SwitchPort) && !(Itf.Upstream)) : %}
+    object Ethernet.Interface.{{Itf.Alias}} {
+        parameter MACAddress = "$(BASEMACADDRESS)";
+    }
+{% endif; endfor; %}
 }

@@ -89,7 +89,11 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     when_str_empty_trace(mac_addr, exit, ERROR, "Given mac address is empty");
 
     llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
-    when_str_empty_status(llayers, exit, rv = 0);
+
+    if((ethernet->type == ETHERNET_LINK) && str_empty(llayers)) {
+        rv = 0;
+        goto exit;
+    }
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);

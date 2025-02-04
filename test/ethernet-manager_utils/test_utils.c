@@ -340,6 +340,14 @@ void test_netdev_mac_subscription(UNUSED void** state) {
     free(mac);
 
     amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", "");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "NetDev.Link.");
     amxd_trans_add_inst(&trans, 0, "eth0");
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);

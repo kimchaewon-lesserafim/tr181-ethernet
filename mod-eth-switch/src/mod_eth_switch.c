@@ -64,7 +64,7 @@
 static int mod_eth_switch_noop(UNUSED const char* function_name,
                                UNUSED amxc_var_t* args,
                                UNUSED amxc_var_t* ret) {
-    SAH_TRACEZ_INFO(ME, "Nothing to be done, handled by amxs");
+    SAH_TRACEZ_INFO(ME, "Nothing to be done, handled by amxs or Function %s not supported", function_name);
     return 0;
 }
 
@@ -109,7 +109,7 @@ static AMXM_CONSTRUCTOR module_start(void) {
     amxm_module_add_function(mod, "link-disable-arp", mod_eth_switch_noop);
     amxm_module_add_function(mod, "mtu-set", mod_eth_switch_noop);
     amxm_module_add_function(mod, "mac-address-get", mod_eth_switch_not_supported);
-    amxm_module_add_function(mod, "mac-address-set", mod_eth_switch_not_supported);
+    amxm_module_add_function(mod, "mac-address-set", mod_eth_switch_noop);
     amxm_module_add_function(mod, "system-uptime-get", system_uptime_get);
 
     SAH_TRACEZ_OUT(ME);
