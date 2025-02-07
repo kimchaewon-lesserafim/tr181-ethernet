@@ -111,6 +111,14 @@
             %persistent bool FlowControl;
 
             /**
+            * Disables or enables sending of ARP messages on the Ethernet link. 
+            * If true, the kernel will not send ARP requests and won’t send ARP replies.
+            *
+            * @version 1.0
+            */
+            %persistent bool NoARP = false;            
+
+            /**
             * Throughput statistics for this interface.
             *
             * @version 1.0

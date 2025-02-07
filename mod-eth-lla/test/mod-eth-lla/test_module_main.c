@@ -82,6 +82,7 @@ int main(void) {
         cmocka_unit_test(test_can_load_module),
         cmocka_unit_test(test_has_correct_functions),
         cmocka_unit_test(test_ethernet_enable),
+        cmocka_unit_test(test_link_arp),
         cmocka_unit_test(test_system_uptime_get),
         cmocka_unit_test(test_can_close_module),
     };
