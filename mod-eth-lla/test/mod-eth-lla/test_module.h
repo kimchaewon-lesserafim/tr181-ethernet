@@ -69,6 +69,7 @@ int test_teardown(void** state);
 void test_can_load_module(void** state);
 void test_has_correct_functions(void** state);
 void test_ethernet_enable(void** state);
+void test_link_arp(void** state);
 void test_system_uptime_get(void** state);
 void test_can_close_module(void** state);
 

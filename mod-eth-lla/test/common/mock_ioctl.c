@@ -255,6 +255,22 @@ int __wrap_ioctl(int d, unsigned long request, struct ifreq* ifr) {
             assert_int_equal(ifr->ifr_flags, IFF_UP);
         }
         rv = 0;
+    } else if(strcmp(ifr->ifr_name, "noarp") == 0) {
+        if(request == SIOCGIFFLAGS) {
+            ifr->ifr_flags = (short int) 0;
+        } else if(request == SIOCSIFFLAGS) {
+            // Check if the IFF_NOARP flag is set (enabled)
+            assert_int_equal(ifr->ifr_flags, IFF_NOARP);
+        }
+        rv = 0;
+    } else if(strcmp(ifr->ifr_name, "arp") == 0) {
+        if(request == SIOCGIFFLAGS) {
+            ifr->ifr_flags = (short int) 0;
+        } else if(request == SIOCSIFFLAGS) {
+            // Check if the IFF_NOARP flag is not set (disabled)
+            assert_int_equal(ifr->ifr_flags, 0);
+        }
+        rv = 0;
     } else if(strcmp(ifr->ifr_name, "fail_during_set") == 0) {
         if(request == SIOCSIFHWADDR) {
             // Fail the set
