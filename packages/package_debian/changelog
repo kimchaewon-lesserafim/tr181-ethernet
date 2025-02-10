@@ -1,3 +1,9 @@
+ethernet-manager (2.0.0) unstable; urgency=medium
+
+  * [Tr181-Ethernet] Add NOARP option
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 10 Feb 2025 16:12:15 +0000
+
 ethernet-manager (1.25.0) unstable; urgency=medium
 
   * adapt synt to prpl-foundation

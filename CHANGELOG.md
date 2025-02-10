@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.0 - 2025-02-10(16:12:15 +0000)
+
+### Other
+
+- [Tr181-Ethernet] Add NOARP option
+
 ## Release v1.25.0 - 2025-01-17(10:26:52 +0000)
 
 ### Other
