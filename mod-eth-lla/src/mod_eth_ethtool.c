@@ -216,7 +216,7 @@ static int ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool
 
     memset(&ifr, 0, sizeof(ifr));
     fd = ioctl_fd_get();
-    when_false_trace(fd > 0, exit, ERROR, "No valid file descriptor");
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
 
     ecmd->cmd = cmd;
 
@@ -247,7 +247,7 @@ static int ethernet_ethtool_get(const char* name, unsigned char* duplex_mode_ind
 
     when_str_empty_trace(name, exit, ERROR, "Interface name is required to read settings");
 
-    when_failed_trace(ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd), exit, INFO, "Failed to get link settings for '%s'", name);
+    when_failed_trace(ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd), exit, ERROR, "Failed to get link settings for '%s'", name);
     when_false_trace(ecmd.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl");
     *speed = ecmd.speed;
     *duplex_mode_index = ecmd.duplex;
@@ -274,7 +274,7 @@ static int ethernet_ethtool_set(const char* name, int32_t speed, const char* dup
 
     memset(&ecmd, 0, sizeof(ecmd));
     rv = ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
-    when_failed_trace(rv, exit, INFO, "Failed to perform GSET on '%s'", name);
+    when_failed_trace(rv, exit, ERROR, "Failed to perform GSET on '%s'", name);
     when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d", ecmd.duplex);
 
     rv = -1;
@@ -348,7 +348,7 @@ static int ethernet_ethtool_linksettings_ioctl(uint32_t cmd, const char* name, s
     memset(&ecmd, 0, sizeof(ecmd));
 
     fd = ioctl_fd_get();
-    when_false_trace(fd > 0, exit, ERROR, "No valid file descriptor");
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
 
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
@@ -411,7 +411,7 @@ static int ethernet_ethtool_linksettings_get(const char* name, uint32_t* speed, 
     if(rv != 0) {
         SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
         rv = ethernet_ethtool_get(name, duplex_mode_index, speed);
-        when_failed_trace(rv, exit, INFO, "Failed to get duplex mode and speed using SET commands");
+        when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands");
     } else {
         SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS supported");
         when_false_trace(elscmd.base.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl");
@@ -504,6 +504,50 @@ exit:
 }
 #endif
 
+#if defined ETHTOOL_GEEE && defined ETHTOOL_SEEE
+static int ethernet_ethtool_eee_get(struct ifreq* ifr, struct ethtool_eee* eeecmd) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    int fd = -1;
+
+    when_null_trace(ifr, exit, ERROR, "ifreq struct can not be NULL");
+    when_null_trace(eeecmd, exit, ERROR, "ethtool_eee struct can not be NULL");
+
+    fd = ioctl_fd_get();
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
+
+    eeecmd->cmd = ETHTOOL_GEEE;
+    ifr->ifr_data = (char*) eeecmd;
+    when_failed_trace(ioctl(fd, SIOCETHTOOL, ifr), exit, ERROR, "ioctl call ETHTOOL_GEEE failed, %m - for device name %s", ifr->ifr_name);
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+static int ethernet_ethtool_eee_set(struct ifreq* ifr, struct ethtool_eee* eeecmd) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    int fd = -1;
+
+    when_null_trace(ifr, exit, ERROR, "ifreq struct can not be NULL");
+    when_null_trace(eeecmd, exit, ERROR, "ethtool_eee struct can not be NULL");
+
+    fd = ioctl_fd_get();
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
+
+    eeecmd->cmd = ETHTOOL_SEEE;
+    ifr->ifr_data = (char*) eeecmd;
+    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1), exit, ERROR, "ioctl call ETHTOOL_SEEE failed, %m - for device name %s", ifr->ifr_name);
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+#endif
+
 int link_settings_get(UNUSED const char* function_name,
                       amxc_var_t* args,
                       amxc_var_t* ret) {
@@ -518,10 +562,10 @@ int link_settings_get(UNUSED const char* function_name,
 
 #if !defined(LEGACY_ETHTOOL_MODE)
     rv = ethernet_ethtool_linksettings_get(intf_name, &speed, &duplex_mode_index);
-    when_failed_trace(rv, exit, INFO, "Failed to get duplex mode and speed");
+    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed");
 #else
     rv = ethernet_ethtool_get(intf_name, &duplex_mode_index, &speed);
-    when_failed_trace(rv, exit, INFO, "Failed to get duplex mode and speed using SET commands");
+    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands");
 #endif
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
@@ -554,6 +598,78 @@ int link_settings_set(UNUSED const char* function_name,
     rv = ethernet_ethtool_set(intf_name, max_bitrate, duplex_mode);
 #endif
 
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int link_eee_get(UNUSED const char* function_name,
+                 amxc_var_t* args,
+                 amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+
+    when_str_empty_trace(intf_name, exit, ERROR, "Interface name is required to read settings");
+
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+#if defined ETHTOOL_GEEE && defined ETHTOOL_SEEE
+    struct ifreq ifr;
+    struct ethtool_eee eeecmd;
+
+    memset(&ifr, 0, sizeof(ifr));
+    strncpy(ifr.ifr_name, intf_name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    memset(&eeecmd, 0, sizeof(eeecmd));
+
+    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings");
+    amxc_var_add_key(bool, ret, "supported", eeecmd.supported);
+    amxc_var_add_key(bool, ret, "enabled", eeecmd.eee_enabled);
+    amxc_var_add_key(bool, ret, "active", eeecmd.eee_active);
+#else
+    SAH_TRACEZ_ERROR(ME, "Getting EEE status via ethtool is not supported on this kernel version");
+    amxc_var_add_key(bool, ret, "supported", false);
+    amxc_var_add_key(bool, ret, "enabled", false);
+    amxc_var_add_key(bool, ret, "active", false);
+#endif
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int link_eee_set(UNUSED const char* function_name,
+                 amxc_var_t* args,
+                 UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+
+    when_str_empty_trace(intf_name, exit, ERROR, "Interface name can not be empty");
+
+#if defined ETHTOOL_GEEE && defined ETHTOOL_SEEE
+    bool enabled = GET_BOOL(args, "eee_enable");
+    struct ifreq ifr;
+    struct ethtool_eee eeecmd;
+
+    memset(&ifr, 0, sizeof(ifr));
+    strncpy(ifr.ifr_name, intf_name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    memset(&eeecmd, 0, sizeof(eeecmd));
+
+    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings");
+
+    if(eeecmd.eee_enabled != enabled) {
+        eeecmd.eee_enabled = enabled;
+        when_failed_trace(ethernet_ethtool_eee_set(&ifr, &eeecmd), exit, ERROR, "Failed to set EEE settings");
+    }
+#else
+    SAH_TRACEZ_ERROR(ME, "Setting EEE via ethtool is not supported on this kernel version");
+#endif
+
+    rv = 0;
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
