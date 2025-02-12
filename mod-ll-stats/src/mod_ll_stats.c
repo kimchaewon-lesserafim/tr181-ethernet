@@ -99,9 +99,8 @@ static int get_ethtool_stats_nb(int sockfd,
 
     num_stats = sset_info->sset_mask ? sset_info->data[0] : 0;
 
-    free(sset_info);
-
 exit:
+    free(sset_info);
 
     SAH_TRACEZ_OUT(ME);
     return num_stats;
@@ -114,7 +113,7 @@ static int get_ethtool_stats_names(int sockfd,
     SAH_TRACEZ_IN(ME);
 
     amxd_status_t rv = amxd_status_unknown_error;
-    struct ethtool_gstrings* strings;
+    struct ethtool_gstrings* strings = NULL;
 
     // Allocate memory for statistics names
     strings = (struct ethtool_gstrings*) malloc(sizeof(struct ethtool_gstrings) + num_stats * ETH_GSTRING_LEN);
@@ -135,6 +134,9 @@ static int get_ethtool_stats_names(int sockfd,
     rv = amxd_status_ok;
 
 exit:
+    if(rv != amxd_status_ok) {
+        free(strings);
+    }
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
@@ -146,7 +148,7 @@ static int get_ethtool_stats_values(int sockfd,
     SAH_TRACEZ_IN(ME);
 
     amxd_status_t rv = amxd_status_unknown_error;
-    struct ethtool_stats* stats;
+    struct ethtool_stats* stats = NULL;
 
     // Allocate memory for statistics values
     stats = (struct ethtool_stats*) malloc(sizeof(struct ethtool_stats) + num_stats * sizeof(uint64_t));
@@ -167,6 +169,9 @@ static int get_ethtool_stats_values(int sockfd,
     rv = amxd_status_ok;
 
 exit:
+    if(rv != amxd_status_ok) {
+        free(stats);
+    }
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
@@ -181,8 +186,8 @@ static int get_ethtool_stats(const char* interface_name,
     struct ifreq ifr;
     int num_stats;
     amxd_status_t rv = amxd_status_unknown_error;
-    struct ethtool_gstrings* strings;
-    struct ethtool_stats* stats;
+    struct ethtool_gstrings* strings = NULL;
+    struct ethtool_stats* stats = NULL;
 
     // Open a socket to interact with the network driver
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -213,6 +218,11 @@ static int get_ethtool_stats(const char* interface_name,
 exit:
     close(sockfd);
 
+    if(rv != amxd_status_ok) {
+        free(stats);
+        free(strings);
+    }
+
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
@@ -227,6 +237,7 @@ static int set_rmonstats(const char* rmon_name,
     amxc_var_t* help_var = NULL;
 
     help_var = amxc_var_get_key(ret, rmon_name, AMXC_VAR_FLAG_DEFAULT);
+    when_null_trace(help_var, exit, ERROR, "Stats not found");
 
     switch(int_type) {
     case 32:
@@ -239,6 +250,7 @@ static int set_rmonstats(const char* rmon_name,
         SAH_TRACEZ_INFO(ME, "Unknown option: %d", int_type);
     }
 
+exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
