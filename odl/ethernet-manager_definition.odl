@@ -43,7 +43,7 @@
         *
         * @version 1.0
         */
-        %persistent %read-only %protected csv_string SupportedLEDControllers = "mod-switch-led";
+        %persistent %read-only %protected csv_string SupportedLEDControllers;
 
         /**
         * Defines the default Controller

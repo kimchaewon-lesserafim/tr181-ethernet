@@ -233,24 +233,6 @@ exit:
     return status;
 }
 
-static amxs_status_t ethernet_switch_sync_led_to_switch(amxs_sync_ctx_t* ctx) {
-    amxs_status_t status = amxs_status_ok;
-    amxs_sync_object_t* led_obj = NULL;
-    amxo_parser_t* parser = ethernet_get_parser();
-    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "prefix_"), NULL);
-    amxc_string_t led_obj_name;
-
-    amxc_string_init(&led_obj_name, 0);
-    amxc_string_setf(&led_obj_name, "%sLED.", prefix == NULL ? "" : prefix);
-
-    status = amxs_sync_object_new_copy(&led_obj, "LED.", amxc_string_get(&led_obj_name, 0), AMXS_SYNC_ONLY_B_TO_A | AMXS_SYNC_INIT_B);
-    status |= amxs_sync_object_add_new_copy_param(led_obj, "Enable", "Enable", AMXS_SYNC_ONLY_B_TO_A | AMXS_SYNC_INIT_B);
-    status |= amxs_sync_ctx_add_object(ctx, led_obj);
-
-    amxc_string_clean(&led_obj_name);
-    return status;
-}
-
 static amxs_status_t ethernet_switch_sync_to_switch(amxs_sync_ctx_t** ctx,
                                                     const char* switch_path,
                                                     const char* ethernet_path) {
@@ -270,10 +252,6 @@ static amxs_status_t ethernet_switch_sync_to_switch(amxs_sync_ctx_t** ctx,
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "MaxBitRate", "MaxBitRate",
                                                AMXS_SYNC_ONLY_B_TO_A | AMXS_SYNC_INIT_B);
     when_failed_trace(status, exit, ERROR, "Failed to sync params from Ethernet to Switch, status: %d", status);
-
-    // Sync Ethernet.Interface.x.LED.Enable to Switch.Port.x.LED.Enable
-    status = ethernet_switch_sync_led_to_switch(*ctx);
-    when_failed_trace(status, exit, ERROR, "Failed to sync LED.Enable from Ethernet to Switch, status: %d", status);
 
     status = amxs_sync_ctx_start_sync(*ctx);
     when_failed_trace(status, exit, ERROR, "Failed to start sync, status: %d", status);

@@ -71,7 +71,6 @@ void test_can_sync_to_switch(void** state);
 void test_can_sync_from_switch(void** state);
 void test_can_get_stats_from_switch(void** state);
 void test_can_get_rmon_stats_from_switch(void** state);
-void test_can_sync_led_to_switch(void** state);
 void test_can_sync_mac_address(void** state);
 
 #endif // __TEST_ETHERNET_SWITCH_H__

@@ -162,37 +162,6 @@ void test_can_sync_to_switch(UNUSED void** state) {
     amxc_var_clean(&ret);
 }
 
-void test_can_sync_led_to_switch(UNUSED void** state) {
-    amxo_parser_t* parser = amxut_bus_parser();
-    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "prefix_"), NULL);
-    amxc_var_t ret;
-    amxd_trans_t trans;
-    amxc_string_t led_obj;
-
-    amxc_var_init(&ret);
-    amxc_string_init(&led_obj, 0);
-    amxc_string_setf(&led_obj, "%s%sLED.", ETH_INTF_TEST, prefix);
-
-    // Interface.LED is initially enabled, so Port.LED is also enabled
-    amxb_get(amxut_bus_ctx(), "Switch.Port.1.LED.Enable", 0, &ret, 5);
-    assert_true(GETP_BOOL(&ret, "0.0.Enable"));
-
-    amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, amxc_string_get(&led_obj, 0));
-    amxd_trans_set_value(bool, &trans, "Enable", false);
-    assert_int_equal(amxd_trans_apply(&trans, amxut_bus_dm()), 0);
-    amxd_trans_clean(&trans);
-
-    amxut_bus_handle_events();
-
-    // Port is kept in sync with Interface
-    amxb_get(amxut_bus_ctx(), "Switch.Port.1.LED.Enable", 0, &ret, 5);
-    assert_false(GETP_BOOL(&ret, "0.0.Enable"));
-
-    amxc_string_clean(&led_obj);
-    amxc_var_clean(&ret);
-}
-
 void test_can_sync_from_switch(UNUSED void** state) {
     amxc_var_t ret;
     amxd_trans_t trans;

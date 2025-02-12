@@ -72,7 +72,6 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_add_interface_with_switch_port),
         cmocka_unit_test(test_can_sync_to_switch),
-        cmocka_unit_test(test_can_sync_led_to_switch),
         cmocka_unit_test(test_can_sync_from_switch),
         cmocka_unit_test(test_can_get_stats_from_switch),
         cmocka_unit_test(test_can_get_rmon_stats_from_switch),
