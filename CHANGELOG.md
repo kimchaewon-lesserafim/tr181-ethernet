@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.1 - 2025-02-13(07:58:18 +0000)
+
+### Other
+
+- Don't sync LED data model to and from switch
+
 ## Release v2.0.0 - 2025-02-10(16:12:15 +0000)
 
 ### Other
