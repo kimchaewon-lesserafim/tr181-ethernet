@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2025-02-13(17:05:06 +0000)
+
+### New
+
+- [ethernet] map stats to ethtool output
+
 ## Release v2.0.1 - 2025-02-13(07:58:18 +0000)
 
 ### Other

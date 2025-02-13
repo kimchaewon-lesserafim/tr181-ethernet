@@ -1,3 +1,9 @@
+ethernet-manager (2.1.0) unstable; urgency=medium
+
+  * [ethernet] map stats to ethtool output
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 13 Feb 2025 17:05:07 +0000
+
 ethernet-manager (2.0.1) unstable; urgency=medium
 
   * Don't sync LED data model to and from switch
