@@ -548,6 +548,83 @@ exit:
 }
 #endif
 
+#ifdef ETHTOOL_PHY_EDPD_DISABLE
+static int ethernet_ethtool_edpd_get(const char* name, bool* supported, bool* enabled) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    int fd = -1;
+    struct ifreq ifr;
+    struct {
+        struct ethtool_tunable req;
+        uint16_t tx_wakeup_ms;
+    } edpdcmd;
+
+    memset(&edpdcmd, 0, sizeof(edpdcmd));
+    memset(&ifr, 0, sizeof(ifr));
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+
+    fd = ioctl_fd_get();
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
+
+    edpdcmd.req.cmd = ETHTOOL_PHY_GTUNABLE;
+    edpdcmd.req.id = ETHTOOL_PHY_EDPD;
+    edpdcmd.req.type_id = ETHTOOL_TUNABLE_U16;
+    edpdcmd.req.len = 2;
+
+    ifr.ifr_data = (char*) &edpdcmd;
+
+    if(ioctl(fd, SIOCETHTOOL, &ifr) < 0) {
+        when_true_trace(errno != EOPNOTSUPP, exit, ERROR, "ioctl call ETHTOOL_PHY_GTUNABLE:ETHTOOL_PHY_EDPD failed, %s - for device name %s", strerror(errno), ifr.ifr_name);
+        *supported = false;
+        *enabled = false;
+    } else {
+        *supported = true;
+        *enabled = edpdcmd.tx_wakeup_ms != ETHTOOL_PHY_EDPD_DISABLE;
+    }
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+static int ethernet_ethtool_edpd_set(const char* name, bool enabled) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    int fd = -1;
+    struct ifreq ifr;
+    struct {
+        struct ethtool_tunable req;
+        uint16_t tx_wakeup_ms;
+    } edpdcmd;
+
+    memset(&edpdcmd, 0, sizeof(edpdcmd));
+    memset(&ifr, 0, sizeof(ifr));
+    strncpy(ifr.ifr_name, name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+
+    fd = ioctl_fd_get();
+    when_false_trace(fd >= 0, exit, ERROR, "No valid file descriptor");
+
+    edpdcmd.req.cmd = ETHTOOL_PHY_STUNABLE;
+    edpdcmd.req.id = ETHTOOL_PHY_EDPD;
+    edpdcmd.req.type_id = ETHTOOL_TUNABLE_U16;
+    edpdcmd.req.len = 2;
+    edpdcmd.tx_wakeup_ms = enabled ? ETHTOOL_PHY_EDPD_DFLT_TX_MSECS : ETHTOOL_PHY_EDPD_DISABLE;
+
+    ifr.ifr_data = (char*) &edpdcmd;
+    if(ioctl(fd, SIOCETHTOOL, &ifr) < 0) {
+        when_true_trace(errno != EOPNOTSUPP, exit, ERROR, "ioctl call ETHTOOL_PHY_STUNABLE:ETHTOOL_PHY_EDPD failed, %s - for device name %s", strerror(errno), ifr.ifr_name);
+    }
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+#endif
+
 int link_settings_get(UNUSED const char* function_name,
                       amxc_var_t* args,
                       amxc_var_t* ret) {
@@ -671,6 +748,61 @@ int link_eee_set(UNUSED const char* function_name,
     }
 #else
     SAH_TRACEZ_ERROR(ME, "Setting EEE via ethtool is not supported on this kernel version");
+#endif
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int link_edpd_get(UNUSED const char* function_name,
+                  amxc_var_t* args,
+                  amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+    bool supported = false;
+    bool enabled = false;
+
+    when_str_empty_trace(intf_name, exit, ERROR, "Interface name is required to read settings");
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+#if defined ETHTOOL_PHY_EDPD_DISABLE
+    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &enabled), exit, ERROR, "Failed to get EDPD status");
+#else
+    SAH_TRACEZ_ERROR(ME, "Getting EDPD status via ethtool is not supported on this kernel version");
+#endif
+
+    amxc_var_add_key(bool, ret, "supported", supported);
+    amxc_var_add_key(bool, ret, "enabled", enabled);
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int link_edpd_set(UNUSED const char* function_name,
+                  amxc_var_t* args,
+                  UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+
+    when_str_empty_trace(intf_name, exit, ERROR, "Interface name can not be empty");
+#if defined ETHTOOL_PHY_EDPD_DISABLE
+    bool supported = false;
+    bool is_enabled = false;
+    bool enabled = GET_BOOL(args, "enable");
+
+    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &is_enabled), exit, ERROR, "Failed to get EDPD settings");
+
+    if(supported && (is_enabled != enabled)) {
+        when_failed_trace(ethernet_ethtool_edpd_set(intf_name, enabled), exit, ERROR, "Failed to set EDPD settings");
+    }
+#else
+    SAH_TRACEZ_ERROR(ME, "Setting EDPD via ethtool is not supported on this kernel version");
 #endif
 
     rv = 0;

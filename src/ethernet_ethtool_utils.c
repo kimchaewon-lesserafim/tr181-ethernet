@@ -168,6 +168,57 @@ exit:
     return rv;
 }
 
+int dm_ethernet_ethtool_update_edpd(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_trans_t trans;
+    const char* ctrl = NULL;
+    bool supported = false;
+    bool enabled = false;
+    amxc_var_t data;
+    amxc_var_t ret;
+
+    amxd_trans_init(&trans);
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_null_trace(ethernet, exit, ERROR, "object can not be NULL, no valid path");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    // Add mandatory arguments
+    amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
+
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
+    SAH_TRACEZ_INFO(ME, "Calling link-edpd-get implementation (controller = '%s')", ctrl);
+    rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-edpd-get", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call link-edpd-get, return '%d'", rv);
+
+    supported = GET_BOOL(&ret, "supported");
+    enabled = GET_BOOL(&ret, "enabled");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(bool, &trans, "EDPDCapability", supported);
+    if(!supported) {
+        amxd_trans_set_value(cstring_t, &trans, "EDPDStatus", "Unsupported");
+    } else {
+        amxd_trans_set_value(cstring_t, &trans, "EDPDStatus", enabled ? "Enabled" : "Disabled");
+    }
+    rv = amxd_trans_apply(&trans, dm);
+    when_failed_trace(rv, exit, ERROR, "Failed to update EDPD parameters");
+
+exit:
+    amxd_trans_clean(&trans);
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 int dm_ethernet_ethtool_set_speed(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
@@ -235,6 +286,43 @@ int dm_ethernet_ethtool_set_eee(ethernet_info_t* ethernet) {
     when_failed_trace(rv, exit, ERROR, "Failed to call link-eee-set, return '%d'", rv);
 
     rv = dm_ethernet_ethtool_update_eee(ethernet);
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int dm_ethernet_ethtool_set_edpd(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* ctrl = NULL;
+    amxc_var_t* params = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_null_trace(ethernet, exit, ERROR, "object can not be NULL, no valid path");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    params = amxc_var_add_key(amxc_htable_t, &data, "ethernet", NULL);
+    amxd_object_get_params(ethernet->object, params, amxd_dm_access_protected);
+
+    // Add mandatory arguments
+    amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
+    amxc_var_add_key(bool, &data, "enable", GET_BOOL(params, "EDPDEnable"));
+
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
+    SAH_TRACEZ_INFO(ME, "Calling link-edpd-set implementation (controller = '%s')", ctrl);
+    rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-edpd-set", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call link-edpd-set, return '%d'", rv);
+
+    rv = dm_ethernet_ethtool_update_edpd(ethernet);
 
 exit:
     amxc_var_clean(&data);

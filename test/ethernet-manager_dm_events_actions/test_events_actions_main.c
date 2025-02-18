@@ -87,6 +87,7 @@ int main(void) {
         cmocka_unit_test(test_interface_upstream),
         cmocka_unit_test(test_interface_led),
         cmocka_unit_test(test_interface_eee),
+        cmocka_unit_test(test_interface_edpd),
         cmocka_unit_test(test_link_create),
         cmocka_unit_test(test_vlanterm_create_wrong_same_id),
         cmocka_unit_test(test_vlanterm_create_wrong_same_name),

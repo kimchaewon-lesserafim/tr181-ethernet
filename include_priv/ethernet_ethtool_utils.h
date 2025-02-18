@@ -75,8 +75,10 @@ extern "C"
 
 int dm_ethernet_ethtool_update_speed(ethernet_info_t* ethernet);
 int dm_ethernet_ethtool_update_eee(ethernet_info_t* ethernet);
+int dm_ethernet_ethtool_update_edpd(ethernet_info_t* ethernet);
 int dm_ethernet_ethtool_set_speed(ethernet_info_t* ethernet);
 int dm_ethernet_ethtool_set_eee(ethernet_info_t* ethernet);
+int dm_ethernet_ethtool_set_edpd(ethernet_info_t* ethernet);
 
 #ifdef __cplusplus
 }

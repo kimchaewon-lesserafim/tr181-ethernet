@@ -82,7 +82,12 @@ int link_eee_get(const char* function_name,
 int link_eee_set(const char* function_name,
                  amxc_var_t* args,
                  amxc_var_t* ret);
-
+int link_edpd_get(const char* function_name,
+                  amxc_var_t* args,
+                  amxc_var_t* ret);
+int link_edpd_set(const char* function_name,
+                  amxc_var_t* args,
+                  amxc_var_t* ret);
 #ifdef __cplusplus
 }
 #endif

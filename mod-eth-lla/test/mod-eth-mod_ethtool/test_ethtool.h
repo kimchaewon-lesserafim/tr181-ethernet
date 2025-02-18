@@ -72,5 +72,7 @@ void test_linksettings_get_fallback(void** state);
 void test_linksettings_set_fallback(void** state);
 void test_eee_get(void** state);
 void test_eee_set(void** state);
+void test_edpd_get(void** state);
+void test_edpd_set(void** state);
 
 #endif // __TEST_ETHTOOl_H__

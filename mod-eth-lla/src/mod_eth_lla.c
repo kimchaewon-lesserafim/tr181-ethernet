@@ -162,6 +162,8 @@ static AMXM_CONSTRUCTOR module_start(void) {
     amxm_module_add_function(mod, "link-settings-set", link_settings_set);
     amxm_module_add_function(mod, "link-eee-get", link_eee_get);
     amxm_module_add_function(mod, "link-eee-set", link_eee_set);
+    amxm_module_add_function(mod, "link-edpd-get", link_edpd_get);
+    amxm_module_add_function(mod, "link-edpd-set", link_edpd_set);
     amxm_module_add_function(mod, "system-uptime-get", system_uptime_get);
     amxm_module_add_function(mod, "mtu-set", mtu_set);
 

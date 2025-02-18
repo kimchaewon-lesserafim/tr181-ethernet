@@ -68,6 +68,8 @@ char* test = NULL;
 bool eee_enable_state_eth0 = false;
 bool eee_enable_state_eth1 = false;
 bool eee_enable_state_eth2 = false;
+bool edpd_enable_state_eth0 = false;
+bool edpd_enable_state_eth1 = false;
 
 static int mac_dummy_get(UNUSED const char* function_name,
                          UNUSED amxc_var_t* args,
@@ -133,6 +135,41 @@ static int link_eee_dummy_set(UNUSED const char* function_name,
     return rv;
 }
 
+static int link_edpd_dummy_get(UNUSED const char* function_name,
+                               amxc_var_t* args,
+                               amxc_var_t* ret) {
+    int rv = 0;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+
+    if(strcmp(intf_name, "eth0") == 0) {
+        amxc_var_add_key(bool, ret, "supported", false);
+        amxc_var_add_key(bool, ret, "enabled", edpd_enable_state_eth0);
+    } else if(strcmp(intf_name, "eth1") == 0) {
+        amxc_var_add_key(bool, ret, "supported", true);
+        amxc_var_add_key(bool, ret, "enabled", edpd_enable_state_eth1);
+    } else {
+        amxc_var_add_key(bool, ret, "supported", true);
+        amxc_var_add_key(bool, ret, "enabled", true);
+    }
+
+    return rv;
+}
+
+static int link_edpd_dummy_set(UNUSED const char* function_name,
+                               amxc_var_t* args,
+                               UNUSED amxc_var_t* ret) {
+    int rv = 0;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+
+    if(strcmp(intf_name, "eth0") == 0) {
+        edpd_enable_state_eth0 = GET_BOOL(args, "enable");
+    } else if(strcmp(intf_name, "eth1") == 0) {
+        edpd_enable_state_eth1 = GET_BOOL(args, "enable");
+    }
+    return rv;
+}
+
 static int dummy_func(UNUSED const char* function_name,
                       UNUSED amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
@@ -156,6 +193,8 @@ static AMXM_CONSTRUCTOR dummy_module_start(void) {
     amxm_module_add_function(mod, "link-settings-set", dummy_func);
     amxm_module_add_function(mod, "link-eee-get", link_eee_dummy_get);
     amxm_module_add_function(mod, "link-eee-set", link_eee_dummy_set);
+    amxm_module_add_function(mod, "link-edpd-get", link_edpd_dummy_get);
+    amxm_module_add_function(mod, "link-edpd-set", link_edpd_dummy_set);
     amxm_module_add_function(mod, "link-disable-arp", dummy_func);
     amxm_module_add_function(mod, "system-uptime-get", dummy_func);
 
