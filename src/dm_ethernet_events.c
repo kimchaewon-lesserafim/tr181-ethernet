@@ -276,6 +276,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     amxd_object_t* link_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
     bool enable = GETP_BOOL(data, "parameters.Enable");
+    bool noarp = GETP_BOOL(data, "parameters.NoARP");
     int ret = -1;
 
     when_str_empty_trace(intf_name, exit, ERROR, "Link Name not set");
@@ -297,6 +298,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
 
+    link_disable_arp(ethernet, noarp);
     ret = ethernet_info_set_enabled(ethernet, enable);
     when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
@@ -322,6 +324,28 @@ void _ethernet_enable_changed(UNUSED const char* const sig_name,
     ret = ethernet_info_set_enabled(ethernet, enable);
     when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
                       enable ? "enable" : "disable", ethernet->netdev_intf, ret);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+void _ethernet_link_noarp_changed(UNUSED const char* const sig_name,
+                                  const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int ret = -1;
+    amxd_object_t* obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+    bool noarp = GETP_BOOL(data, "parameters.NoARP.to");
+
+    when_null_trace(obj, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) obj->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    ret = link_disable_arp(ethernet, noarp);
+    when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
+                      noarp ? "NoARP" : "ARP", ethernet->netdev_intf, ret);
 
 exit:
     SAH_TRACEZ_OUT(ME);

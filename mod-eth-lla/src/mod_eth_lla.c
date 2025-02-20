@@ -53,6 +53,10 @@
 ****************************************************************************/
 #include <string.h>
 #include <sys/sysinfo.h>
+#include <errno.h>
+#include <net/if.h>
+#include <sys/ioctl.h>
+#include <linux/sockios.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -91,6 +95,41 @@ exit:
     return rv;
 }
 
+static int link_disable_arp(UNUSED const char* function_name,
+                            amxc_var_t* args,
+                            UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* intf_name = GET_CHAR(args, "intf_name");
+    bool noarp = GET_BOOL(args, "noarp");
+    struct ifreq ifr;
+
+    memset(&ifr, 0, sizeof(ifr));
+
+    when_str_empty_trace(intf_name, exit, ERROR, "No netdev interface name given, invalid argument");
+
+    strncpy(ifr.ifr_name, intf_name, IF_NAMESIZE);
+    ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
+    SAH_TRACEZ_INFO(ME, "Set \"%s\" %s", intf_name, noarp ? "NoARP" : "ARP");
+
+    when_false_trace(ioctl_fd_get() > 0, exit, ERROR, "no valid file descriptor");
+
+    when_failed_trace(ioctl(ioctl_fd_get(), SIOCGIFFLAGS, &ifr), exit, ERROR, "Get flags failed for %s: %s", ifr.ifr_name, strerror(errno));
+
+    if(noarp) {
+        ifr.ifr_flags |= IFF_NOARP;
+    } else {
+        ifr.ifr_flags &= ~IFF_NOARP;
+    }
+
+    when_failed_trace(ioctl(ioctl_fd_get(), SIOCSIFFLAGS, &ifr), exit, ERROR, "Set flags failed for %s: %s", ifr.ifr_name, strerror(errno));
+    rv = 0;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 static int system_uptime_get(UNUSED const char* function_name,
                              UNUSED amxc_var_t* args,
                              amxc_var_t* ret) {
@@ -118,6 +157,7 @@ static AMXM_CONSTRUCTOR module_start(void) {
     amxm_module_add_function(mod, "mac-address-get", mac_address_get);
     amxm_module_add_function(mod, "mac-address-set", mac_address_set);
     amxm_module_add_function(mod, "ethernet-enable-set", ethernet_enable_set);
+    amxm_module_add_function(mod, "link-disable-arp", link_disable_arp);
     amxm_module_add_function(mod, "link-settings-get", link_settings_get);
     amxm_module_add_function(mod, "link-settings-set", link_settings_set);
     amxm_module_add_function(mod, "system-uptime-get", system_uptime_get);

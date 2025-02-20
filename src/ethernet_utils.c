@@ -495,6 +495,35 @@ exit:
     return ret;
 }
 
+int link_disable_arp(ethernet_info_t* ethernet, bool noarp) {
+    int rv = -1;
+    amxc_var_t data;
+    amxc_var_t ret;
+    const char* ctrl = NULL;
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
+
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Interface name can not be empty");
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
+    amxc_var_add_key(bool, &data, "noarp", noarp);
+
+    SAH_TRACEZ_INFO(ME, "Calling link-disable-arp implementation (controller = '%s')", ctrl);
+    rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-disable-arp", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call link-disable-arp, return '%d'", rv);
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    return rv;
+}
+
 uint32_t get_system_uptime(void) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;

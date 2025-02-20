@@ -101,6 +101,7 @@ void test_has_correct_functions(UNUSED void** state) {
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mac-address-get"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "mac-address-set"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "ethernet-enable-set"));
+    assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-disable-arp"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-settings-get"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-settings-set"));
     assert_true(amxm_has_function(MOD_NAME, MOD_ETH_LLA_CTRL, "system-uptime-get"));
@@ -137,6 +138,29 @@ void test_ethernet_enable(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &var, "intf_name", "enable");
     amxc_var_add_key(bool, &var, "enable", true);
     assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "ethernet-enable-set", &var, &ret), 0);
+
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+}
+
+void test_link_arp(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-disable-arp", &var, &ret), -1);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "noarp");
+    amxc_var_add_key(bool, &var, "noarp", true);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-disable-arp", &var, &ret), 0);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "arp");
+    amxc_var_add_key(bool, &var, "noarp", false);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-disable-arp", &var, &ret), 0);
 
     amxc_var_clean(&var);
     amxc_var_clean(&ret);
