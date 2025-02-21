@@ -84,7 +84,7 @@
             *
             * @version 1.0
             */
-            %persistent %unique %key string Alias {
+            %persistent %unique %key %write-once string Alias {
                 userflags %usersetting;
             }
 
@@ -93,7 +93,7 @@
             *
             * @version 1.0
             */
-            %persistent %unique %key string Name {
+            %persistent %unique %key %write-once string Name {
                 userflags %usersetting;
             }
 
@@ -115,7 +115,7 @@
             *
             * @version 1.0
             */
-            %persistent string LowerLayers {
+            %persistent csv_string LowerLayers {
                 on action write call set_object_ref_simple;
                 on action validate call check_maximum_length 1024;
             }
@@ -142,7 +142,7 @@
             *
             * @version 1.0
             */
-            %persistent bool Upstream {
+            %persistent %read-only bool Upstream {
                 on action validate call ethernet_check_interface_upstream;
             }
 
@@ -151,7 +151,7 @@
             *
             * @version 1.0
             */
-            %persistent string MACAddress {
+            %persistent %read-only string MACAddress {
                 on action validate call is_valid_macaddr;
                 userflags %usersetting;
             }
@@ -195,7 +195,7 @@
             *
             * @version 1.0
             */
-            string CurrentDuplexMode = "Unknown" {
+            %read-only string CurrentDuplexMode = "Unknown" {
                 on action validate call check_enum ["Half", "Full", "Unknown"];
             }
 

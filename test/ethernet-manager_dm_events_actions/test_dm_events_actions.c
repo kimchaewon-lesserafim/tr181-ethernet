@@ -237,6 +237,7 @@ void test_interface_upstream(UNUSED void** state) {
     // remove the default upstream value
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_set_value(bool, &trans, "Upstream", false);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
@@ -244,6 +245,7 @@ void test_interface_upstream(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_set_value(bool, &trans, "Upstream", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
@@ -251,6 +253,7 @@ void test_interface_upstream(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH1.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_set_value(bool, &trans, "Upstream", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
     amxd_trans_clean(&trans);
@@ -424,7 +427,7 @@ void test_vlanterm_create_wrong_same_name(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "VLANID", 10);
     amxd_trans_set_value(uint32_t, &trans, "VLANPriority", 3);
 
-    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_duplicate);
     amxd_trans_clean(&trans);
     handle_events();
 
@@ -552,7 +555,7 @@ void test_vlanterm_create(UNUSED void** state) {
 
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "VLAN10_BIS");
-    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10");
+    amxd_trans_set_value(cstring_t, &trans, "Name", "vlan10bis");
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "LowerLayers", "Device.Ethernet.Link.1");
     amxd_trans_set_value(cstring_t, &trans, "Status", "Up");

@@ -139,6 +139,7 @@ int get_mac_address(ethernet_info_t* ethernet) {
         goto exit;
     }
 
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, ethernet->object);
     amxd_trans_set_value(cstring_t, &trans, "MACAddress", GET_CHAR(&ret, "mac_address"));
     rv = amxd_trans_apply(&trans, ethernet_get_dm());

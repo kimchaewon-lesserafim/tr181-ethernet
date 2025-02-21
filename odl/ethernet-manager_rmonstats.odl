@@ -56,7 +56,7 @@
              * The Agent MUST choose an initial value that doesn’t conflict with any existing entries.
              * version 2.4
              */
-            %unique %key string Alias {
+            %unique %key %write-once string Alias {
                 on action validate call check_maximum_length 64;
             }
 
@@ -74,7 +74,7 @@
              * The term “capable of transporting Ethernet-encapsulated packets” means “has an Ethernet header” and therefore refers to any interface that is at or below an Ethernet.Link instance in the interface stack.
              * @version 2.4
              */
-            string Interface {
+            %key string Interface {
                 on action write call set_object_ref_simple;
             }
 
@@ -85,7 +85,7 @@
              * A non-zero value indicates that only packets that have the the specified VLAN ID will be considered.
              * @version 2.4
              */
-            uint16 VLANID = 0 {
+            %key uint16 VLANID = 0 {
                 on action validate call check_maximum 4094;
             }
 
@@ -95,7 +95,7 @@
              * Only packets that are sent to the referenced queue will be considered.
              * @version 2.4
              */
-            string Queue;
+            %key string Queue;
 
             /**
              * Indicates whether this instance applies to all queues. If true, the value of Queue is ignored since all egress queues are indicated.

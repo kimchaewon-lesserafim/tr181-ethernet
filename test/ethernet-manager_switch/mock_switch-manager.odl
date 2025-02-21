@@ -83,7 +83,7 @@
             *
             * @version 1.0
             */
-            %persistent string LowerLayers;
+            %persistent csv_string LowerLayers;
 
             /**
             * The accumulated time in seconds since the interface entered its current operational

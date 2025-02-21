@@ -54,14 +54,14 @@
             *
             * @version 1.0
             */
-            %persistent %unique %key string Alias;
+            %persistent %unique %key %write-once string Alias;
 
             /**
             * The textual name of the link as assigned by the CPE.
             *
             * @version 1.0
             */
-            %persistent %unique %key string Name;
+            %persistent %unique %key %write-once string Name;
 
             /**
             * The accumulated time in seconds since the link entered its current operational state.
@@ -80,7 +80,7 @@
             *
             * @version 1.0
             */
-            %persistent string LowerLayers {
+            %persistent csv_string LowerLayers {
                 on action write call set_object_ref_simple;
                 on action validate call check_maximum_length 1024;
             }

@@ -88,7 +88,7 @@
             *
             * @version 1.0
             */
-            %persistent %unique %key string Alias {
+            %persistent %unique %key %write-once string Alias {
                 on action validate call check_maximum_length 64;
                 userflags %upc;
             }
@@ -98,7 +98,7 @@
             *
             * @version 1.0
             */
-            %persistent %read-only string Name {
+           %persistent %unique %key %write-once string Name {
                 on action validate call check_maximum_length 64;
                 userflags %upc;
             }
@@ -129,7 +129,7 @@
             *
             * @version 1.0
             */
-            %persistent string LowerLayers {
+            %persistent csv_string LowerLayers {
                 on action write call set_object_ref_simple;
                 on action validate call check_maximum_length 1024;
                 on action validate call check_overlapping_vlantermination;
@@ -167,12 +167,12 @@
             }
 
             /**
-            * Vlan egress priority, number between 0 and 7
+            * Vlan egress priority, number between -1 and 7
             *
             * @version 1.0
             */
-            %persistent uint32 VLANPriority {
-                on action validate call check_range [0, 7];
+            %persistent int32 VLANPriority {
+                on action validate call check_range [-1, 7];
                 userflags %upc;
             }
 
