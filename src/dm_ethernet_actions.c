@@ -330,11 +330,10 @@ amxd_status_t _rmonstats_on_read(amxd_object_t* const object,
     when_str_empty_trace(ctrl, exit, ERROR, "No module was installed");
 
     when_null_trace(object, exit, ERROR, "Object can not be NULL");
-    when_null_trace(object->priv, exit, ERROR, "No private structure yet available");
+    when_null_trace(object->priv, exit, INFO, "No private structure yet available");
     rmonstats_info = (ethernet_rmonstats_info_t*) object->priv;
-    when_null_trace(rmonstats_info, exit, ERROR, "No priv structure available");
+    when_true_trace(rmonstats_info->status != RMONSTATS_ENABLED, exit, INFO, "RMONStats not enabled, not calling the module");
     when_str_empty_trace(rmonstats_info->interface, exit, ERROR, "No interface string specified");
-    when_true_trace(rmonstats_info->status != RMONSTATS_ENABLED, exit, ERROR, "RMONStats missconfigured, not calling the module");
 
     link_object = amxd_dm_findf(ethernet_get_dm(), "%s", rmonstats_info->interface);
     when_null_trace(link_object, exit, ERROR, "Could not get link object");
