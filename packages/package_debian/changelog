@@ -1,3 +1,9 @@
+ethernet-manager (3.0.0) unstable; urgency=medium
+
+  * Ethernet Energy Efficiency support
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 25 Feb 2025 16:46:33 +0000
+
 ethernet-manager (2.1.0) unstable; urgency=medium
 
   * [ethernet] map stats to ethtool output

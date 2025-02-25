@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v3.0.0 - 2025-02-25(16:46:33 +0000)
+
+### Other
+
+- Ethernet Energy Efficiency support
+
 ## Release v2.1.0 - 2025-02-13(17:05:06 +0000)
 
 ### New
