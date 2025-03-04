@@ -98,6 +98,9 @@ int dm_ethernet_ethtool_update_speed(ethernet_info_t* ethernet) {
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-settings-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-settings-get, return '%d'", rv);
 
+    when_null(GET_ARG(&ret, "current_bit_rate"), exit);
+    when_null(GET_ARG(&ret, "current_duplex_mode"), exit);
+
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, ethernet->object);
     amxd_trans_set_value(int32_t, &trans, "CurrentBitRate", GET_INT32(&ret, "current_bit_rate"));
@@ -142,6 +145,10 @@ int dm_ethernet_ethtool_update_eee(ethernet_info_t* ethernet) {
     SAH_TRACEZ_INFO(ME, "Calling link-eee-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-eee-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-eee-get, return '%d'", rv);
+
+    when_null(GET_ARG(&ret, "supported"), exit);
+    when_null(GET_ARG(&ret, "enabled"), exit);
+    when_null(GET_ARG(&ret, "active"), exit);
 
     supported = GET_BOOL(&ret, "supported");
     enabled = GET_BOOL(&ret, "enabled");
@@ -196,6 +203,9 @@ int dm_ethernet_ethtool_update_edpd(ethernet_info_t* ethernet) {
     SAH_TRACEZ_INFO(ME, "Calling link-edpd-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-edpd-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-edpd-get, return '%d'", rv);
+
+    when_null(GET_ARG(&ret, "supported"), exit);
+    when_null(GET_ARG(&ret, "enabled"), exit);
 
     supported = GET_BOOL(&ret, "supported");
     enabled = GET_BOOL(&ret, "enabled");
