@@ -68,7 +68,7 @@
 #include "mod_eth_common.h"
 #include "mod_eth_mac.h"
 
-#define ME "ethernet"
+#define ME "mod-eth-lla"
 
 static int read_mac(const char* name, amxc_string_t* current_mac_str) {
     SAH_TRACEZ_IN(ME);

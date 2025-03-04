@@ -44,7 +44,13 @@
         mac = "${default_trace_zone_level}",
         rpc = "${default_trace_zone_level}",
         eth-utils = "${default_trace_zone_level}",
-        ll-stats = "${default_trace_zone_level}"
+        mod-eth-lla = "${default_trace_zone_level}",
+        mod-eth-switch = "${default_trace_zone_level}",
+        mod-led-dummy = "${default_trace_zone_level}",
+        mod-ll-stats = "${default_trace_zone_level}",
+        mod-netdev-stats = "${default_trace_zone_level}",
+        mod-switch-stats = "${default_trace_zone_level}",
+        mod-vlan-dummy = "${default_trace_zone_level}"
     };
 
     ethernet-manager = {

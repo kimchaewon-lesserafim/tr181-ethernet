@@ -67,7 +67,7 @@
 
 #include "mod_eth_common.h"
 
-#define ME "ethernet"
+#define ME "mod-eth-lla"
 
 static int ioctlfd = -1;
 

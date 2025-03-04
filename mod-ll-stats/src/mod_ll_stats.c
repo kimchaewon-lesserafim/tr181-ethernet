@@ -74,7 +74,7 @@
 
 #include "mod_ll_stats.h"
 
-#define ME "ll-stats"
+#define ME "mod-ll-stats"
 
 static int get_ethtool_stats_nb(int sockfd,
                                 struct ifreq ifr) {
