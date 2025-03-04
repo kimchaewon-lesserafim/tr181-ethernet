@@ -94,7 +94,7 @@ int dm_ethernet_ethtool_update_speed(ethernet_info_t* ethernet) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-settings-get implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-settings-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-settings-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-settings-get, return '%d'", rv);
 
@@ -139,7 +139,7 @@ int dm_ethernet_ethtool_update_eee(ethernet_info_t* ethernet) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-eee-get implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-eee-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-eee-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-eee-get, return '%d'", rv);
 
@@ -193,7 +193,7 @@ int dm_ethernet_ethtool_update_edpd(ethernet_info_t* ethernet) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-edpd-get implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-edpd-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-edpd-get", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-edpd-get, return '%d'", rv);
 
@@ -244,7 +244,7 @@ int dm_ethernet_ethtool_set_speed(ethernet_info_t* ethernet) {
     amxc_var_add_key(int32_t, &data, "max_bit_rate", GET_INT32(params, "MaxBitRate"));
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-settings-set implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-settings-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-settings-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-settings-set, return '%d'", rv);
 
@@ -281,7 +281,7 @@ int dm_ethernet_ethtool_set_eee(ethernet_info_t* ethernet) {
     amxc_var_add_key(bool, &data, "eee_enable", GET_BOOL(params, "EEEEnable"));
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-eee-set implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-eee-set implementation for interface '%s'(controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-eee-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-eee-set, return '%d'", rv);
 
@@ -318,7 +318,7 @@ int dm_ethernet_ethtool_set_edpd(ethernet_info_t* ethernet) {
     amxc_var_add_key(bool, &data, "enable", GET_BOOL(params, "EDPDEnable"));
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling link-edpd-set implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-edpd-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-edpd-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-edpd-set, return '%d'", rv);
 

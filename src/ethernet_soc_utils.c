@@ -203,7 +203,7 @@ int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
         amxc_var_add_key(cstring_t, &args, "intf_name", ethernet->netdev_intf);
         amxc_var_add_key(uint32_t, &args, "mtu_size", GET_UINT32(mtu, NULL));
 
-        SAH_TRACEZ_INFO(ME, "Calling mtu-set implementation (controller = '%s')", ctrl);
+        SAH_TRACEZ_INFO(ME, "Calling mtu-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
         rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mtu-set", &args, &ret);
 
         amxc_var_clean(&args);
@@ -298,7 +298,7 @@ int mod_ethernet_set_led(ethernet_info_t* ethernet) {
         rv = ethernet_led_update_status(ethernet, STATUS_NOT_PRESENT);
         when_failed_trace(rv, exit, ERROR, "Failed to set LED.Status NotPresent, return '%d'", rv);
     } else {
-        SAH_TRACEZ_INFO(ME, "Calling port-led-set implementation (controller = '%s')", led_ctrl);
+        SAH_TRACEZ_INFO(ME, "Calling port-led-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, led_ctrl);
         rv = amxm_execute_function(led_ctrl, MOD_ETH_LED_CTRL, "port-led-set", &args, &ret);
         when_failed_trace(rv, exit, ERROR, "Failed to call port-led-set, return '%d'", rv);
         rv = ethernet_led_update_status(ethernet, GET_BOOL(led_enabled, NULL) ? STATUS_ENABLED : STATUS_DISABLED);
