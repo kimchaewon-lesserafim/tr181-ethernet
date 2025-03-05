@@ -632,7 +632,7 @@ int link_settings_get(UNUSED const char* function_name,
     int rv = -1;
     const char* intf_name = GET_CHAR(args, "intf_name");
     const char* duplex_mode[3] = {"Half", "Full", "Unknown"};
-    unsigned char duplex_mode_index = 0;
+    unsigned char duplex_mode_index = 2;
     uint32_t speed = 0;
 
     when_str_empty_trace(intf_name, exit, ERROR, "Interface name is required to read settings");
