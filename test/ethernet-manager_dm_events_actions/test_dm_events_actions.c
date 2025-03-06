@@ -81,7 +81,6 @@
 #include "ethernet.h"
 #include "ethernet_events.h"
 #include "ethernet_actions.h"
-
 #include "../common/mock.h"
 #include "test_dm_events_actions.h"
 
@@ -256,6 +255,47 @@ void test_interface_upstream(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
     amxd_trans_clean(&trans);
     handle_events();
+}
+
+void test_interface_eee(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* interface_obj = NULL;
+
+    // Interface ETH0 => No EEE support
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Unsupported");
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(bool, &trans, "EEEEnable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Unsupported");
+
+    // Interface ETH1 => EEE support but not active
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH1.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Disabled");
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH1.");
+    amxd_trans_set_value(bool, &trans, "EEEEnable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Inactive");
+
+    // Interface ETH2 => EEE support and enabled but not active
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH2.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Disabled");
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH2.");
+    amxd_trans_set_value(bool, &trans, "EEEEnable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Active");
 }
 
 void test_interface_led(UNUSED void** state) {

@@ -208,7 +208,7 @@ int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
 
         amxc_var_clean(&args);
         amxc_var_clean(&ret);
-        when_failed_trace(rv, exit, INFO, "Failed to call mtu-set, return '%d'", rv)
+        when_failed_trace(rv, exit, ERROR, "Failed to call mtu-set, return '%d'", rv)
     }
     rv = 0;
 
