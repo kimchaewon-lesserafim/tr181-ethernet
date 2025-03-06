@@ -209,7 +209,7 @@ int __wrap_ioctl(int d, unsigned long request, struct ifreq* ifr) {
                 ifr->ifr_name[IF_NAMESIZE - 1] = '\0';
                 rv = __real_ioctl(d, request, ifr);
             }
-        } else if((ecmd->req.cmd == ETHTOOL_GSET) || (ecmd->req.cmd == ETHTOOL_SSET)) {
+        } else {
             struct ethtool_cmd* ecmd2;
             ecmd2 = (struct ethtool_cmd*) ifr->ifr_data;
             if(ecmd2->cmd == ETHTOOL_GSET) {
@@ -235,35 +235,6 @@ int __wrap_ioctl(int d, unsigned long request, struct ifreq* ifr) {
                 } else {
                     assert_int_equal(ecmd2->speed, 1000);
                     assert_int_equal(ecmd2->duplex, DUPLEX_HALF);
-                }
-                rv = 0;
-            }
-        } else if((ecmd->req.cmd == ETHTOOL_GEEE) || (ecmd->req.cmd == ETHTOOL_SEEE)) {
-            struct ethtool_eee* ecmd_eee = (struct ethtool_eee*) ifr->ifr_data;
-            if(ecmd_eee->cmd == ETHTOOL_GEEE) {
-                if(strcmp(ifr->ifr_name, "unsupported") == 0) {
-                    ecmd_eee->supported = 0;
-                    ecmd_eee->eee_enabled = 0;
-                    ecmd_eee->eee_active = 0;
-                } else if(strcmp(ifr->ifr_name, "disabled") == 0) {
-                    ecmd_eee->supported = 1;
-                    ecmd_eee->eee_enabled = 0;
-                    ecmd_eee->eee_active = 0;
-                } else if(strcmp(ifr->ifr_name, "inactive") == 0) {
-                    ecmd_eee->supported = 1;
-                    ecmd_eee->eee_enabled = 1;
-                    ecmd_eee->eee_active = 0;
-                } else if(strcmp(ifr->ifr_name, "active") == 0) {
-                    ecmd_eee->supported = 1;
-                    ecmd_eee->eee_enabled = 1;
-                    ecmd_eee->eee_active = 1;
-                }
-                rv = 0;
-            } else if(ecmd_eee->cmd == ETHTOOL_SEEE) {
-                if(strcmp(ifr->ifr_name, "enabled") == 0) {
-                    assert_int_equal(ecmd_eee->eee_enabled, 1);
-                } else if(strcmp(ifr->ifr_name, "disabled") == 0) {
-                    assert_int_equal(ecmd_eee->eee_enabled, 0);
                 }
                 rv = 0;
             }

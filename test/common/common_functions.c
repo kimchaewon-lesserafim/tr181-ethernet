@@ -168,14 +168,10 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_ethernet_link_deleted)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_link_mac_changed",
                                             AMXO_FUNC(_ethernet_link_mac_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_link_noarp_changed",
-                                            AMXO_FUNC(_ethernet_link_noarp_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_check_interface_upstream",
                                             AMXO_FUNC(_ethernet_check_interface_upstream)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_set_interface_config",
                                             AMXO_FUNC(_ethernet_set_interface_config)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_set_interface_eee",
-                                            AMXO_FUNC(_ethernet_set_interface_eee)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "ethernet_set_mtu",
                                             AMXO_FUNC(_ethernet_set_mtu)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "EnableLink",
