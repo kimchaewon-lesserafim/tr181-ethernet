@@ -1,3 +1,8 @@
+ethernet-manager (3.0.1) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 06 Mar 2025 11:56:42 +0000
+
 ethernet-manager (3.0.0) unstable; urgency=medium
 
   * Ethernet Energy Efficiency support
