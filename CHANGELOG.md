@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v4.0.0 - 2025-03-18(12:32:35 +0000)
+
+### Other
+
+- Energy Detect Power Down support
+- Ethernet Energy Efficiency support
+
 ## Release v3.0.1 - 2025-03-06(11:56:41 +0000)
 
 ## Release v3.0.0 - 2025-02-25(16:46:33 +0000)

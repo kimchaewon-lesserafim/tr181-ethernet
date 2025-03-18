@@ -1,3 +1,10 @@
+ethernet-manager (4.0.0) unstable; urgency=medium
+
+  * Energy Detect Power Down support
+  * Ethernet Energy Efficiency support
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Mar 2025 12:32:36 +0000
+
 ethernet-manager (3.0.1) unstable; urgency=medium
 
 
