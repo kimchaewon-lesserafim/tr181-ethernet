@@ -1,3 +1,9 @@
+ethernet-manager (5.0.0) unstable; urgency=medium
+
+  * [ethernet] make ethernet manager 2.18 compliant
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 20 Mar 2025 12:54:21 +0000
+
 ethernet-manager (4.0.0) unstable; urgency=medium
 
   * Energy Detect Power Down support

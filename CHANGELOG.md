@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.0.0 - 2025-03-20(12:54:21 +0000)
+
+### Fixes
+
+- [ethernet] make ethernet manager 2.18 compliant
+
 ## Release v4.0.0 - 2025-03-18(12:32:35 +0000)
 
 ### Other
