@@ -228,6 +228,13 @@
             }
 
             /**
+            * The SFP instance that is associated with this Ethernet Link entry.
+            */
+            %read-only string X_PRPLWARE-COM_SFPReference = "" {
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
              * The maximum transmission unit (MTU); the largest allowed size of
              * an IP packet (including IP headers, but excluding lower layer
              * headers such as Ethernet, PPP, or PPPoE headers) that is allowed

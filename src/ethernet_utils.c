@@ -589,3 +589,86 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
+
+static void sfp_category_changed(const char* const spath, const amxc_var_t* const data, UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+
+    SAH_TRACEZ_INFO(ME, "####sfp category changed cb started");
+    const char* new_state = NULL;
+    const char* old_state = NULL;
+    int status = -1;
+
+    amxd_dm_t* dm = ethernet_get_dm();
+
+    when_null_trace(data, exit, ERROR, "input arg data is NULL");
+    when_null_trace(spath, exit, ERROR, "Arg spath is NULL");
+
+    old_state = GETP_CHAR(data, "parameters.SFPCategory.from");
+    new_state = GETP_CHAR(data, "parameters.SFPCategory.to");
+    when_null_trace(old_state, exit, ERROR, "SFPCategory old state is NULL");
+    when_null_trace(new_state, exit, ERROR, "SFPCategory new state is NULL");
+
+    SAH_TRACEZ_INFO(ME, "SFP State changed from %s to %s", old_state, new_state);
+    amxd_object_t* eth_intf_object = amxd_dm_findf(dm, "Ethernet.Interface.1");
+    when_null_trace(eth_intf_object, exit, ERROR, "eth interface object is NULL");
+
+    amxc_var_t str_val;
+    amxc_var_init(&str_val);
+    amxc_var_set_type(&str_val, AMXC_VAR_ID_CSTRING);
+
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, eth_intf_object);
+
+    if(strcmp(new_state, "SFP_COPPER") == 0) {
+        amxc_var_set_cstring_t(&str_val, spath);
+        SAH_TRACEZ_INFO(ME, "Setting SFPReference param, detecting the SFP_COPPER.");
+    } else {
+        amxc_var_set_cstring_t(&str_val, "");
+        SAH_TRACEZ_INFO(ME, "Clearing SFPReference param, detecting the sfp plugout.");
+    }
+    amxd_trans_set_param(&trans, "X_PRPLWARE-COM_SFPReference", &str_val);
+
+    status = amxd_trans_apply(&trans, dm);
+    if(status != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "%s : %d : Issue in trans apply", __func__, __LINE__);
+    } else {
+        SAH_TRACEZ_INFO(ME, "%s : %d : Eth Intf sfp reference changed", __func__, __LINE__);
+    }
+
+    amxd_trans_clean(&trans);
+    amxc_var_clean(&str_val);
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+/**
+ * @brief function to subscribe to SFP module for SFPCategory param changes
+ */
+int subscribe_to_sfp(void) {
+    int ret = amxd_status_unknown_error;
+    amxb_bus_ctx_t* ctx = amxb_be_who_has("SFPs.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context");
+
+    SAH_TRACEZ_INFO(ME, "####subscribe_to_sfp");
+
+    /* Subscribe to sfp to handle SFPCategory param changes.
+       Currently there's only 1 Cage for BGW320.
+       This code needs to be optimized when multiple Cages come into picture */
+    ret = amxb_subscribe(ctx, "SFPs.Cage.1.SFP.Transceiver.",
+                         "notification in ['dm:object-changed'] && contains('parameters.SFPCategory')",
+                         sfp_category_changed, NULL);
+
+    if(ret != AMXB_STATUS_OK) {
+        SAH_TRACEZ_ERROR(ME, "####Failed to subscribe SFP object.\n");
+        return ret;
+    } else {
+        SAH_TRACEZ_INFO(ME, "####Successfully subscribed to SFP.\n");
+        ret = 0;
+    }
+exit:
+    return ret;
+}
+
