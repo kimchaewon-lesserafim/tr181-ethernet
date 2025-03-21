@@ -1,3 +1,9 @@
+ethernet-manager (5.1.0) unstable; urgency=medium
+
+  * Replace X_PRPL-COM by X_PRPLWARE-COM
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Mar 2025 14:16:09 +0000
+
 ethernet-manager (5.0.0) unstable; urgency=medium
 
   * [ethernet] make ethernet manager 2.18 compliant
