@@ -165,6 +165,13 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedRMONStatsControllers");
         rv = 0;
     }
+
+    rv = subscribe_to_sfp();
+    if (rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "####subscribe_to_sfp failed");
+        goto exit;
+    }
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;

@@ -180,6 +180,7 @@ amxo_parser_t* PRIVATE ethernet_get_parser(void);
 bool PRIVATE ethernet_vlan_mods_are_loaded(void);
 bool PRIVATE ethernet_led_mods_are_loaded(void);
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
+int subscribe_to_sfp(void);
 
 #ifdef __cplusplus
 }
