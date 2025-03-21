@@ -590,8 +590,7 @@ exit:
     return amxd_status_ok;
 }
 
-static void sfp_category_changed(const char* const spath, const amxc_var_t* const data, UNUSED void* const priv)
-{
+static void sfp_category_changed(const char* const spath, const amxc_var_t* const data, UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
 
     SAH_TRACEZ_INFO(ME, "####sfp category changed cb started");
@@ -607,7 +606,7 @@ static void sfp_category_changed(const char* const spath, const amxc_var_t* cons
     old_state = GETP_CHAR(data, "parameters.SFPCategory.from");
     new_state = GETP_CHAR(data, "parameters.SFPCategory.to");
     when_null_trace(old_state, exit, ERROR, "SFPCategory old state is NULL");
-   when_null_trace(new_state, exit, ERROR, "SFPCategory new state is NULL");
+    when_null_trace(new_state, exit, ERROR, "SFPCategory new state is NULL");
 
     SAH_TRACEZ_INFO(ME, "SFP State changed from %s to %s", old_state, new_state);
     amxd_object_t* eth_intf_object = amxd_dm_findf(dm, "Ethernet.Interface.1");
@@ -622,7 +621,7 @@ static void sfp_category_changed(const char* const spath, const amxc_var_t* cons
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, eth_intf_object);
 
-    if (strcmp(new_state, "SFP_COPPER") == 0) {
+    if(strcmp(new_state, "SFP_COPPER") == 0) {
         amxc_var_set_cstring_t(&str_val, spath);
         SAH_TRACEZ_INFO(ME, "Setting SFPReference param, detecting the SFP_COPPER.");
     } else {
@@ -632,7 +631,7 @@ static void sfp_category_changed(const char* const spath, const amxc_var_t* cons
     amxd_trans_set_param(&trans, "SFPReference", &str_val);
 
     status = amxd_trans_apply(&trans, dm);
-    if (status != amxd_status_ok) {
+    if(status != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "%s : %d : Issue in trans apply", __func__, __LINE__);
     } else {
         SAH_TRACEZ_INFO(ME, "%s : %d : Eth Intf sfp reference changed", __func__, __LINE__);
@@ -648,8 +647,7 @@ exit:
 /**
  * @brief function to subscribe to SFP module for SFPCategory param changes
  */
-int subscribe_to_sfp(void)
-{
+int subscribe_to_sfp(void) {
     int ret = amxd_status_unknown_error;
     amxb_bus_ctx_t* ctx = amxb_be_who_has("Device.SFPs.");
     when_null_trace(ctx, exit, ERROR, "Failed to get bus context");
@@ -663,7 +661,7 @@ int subscribe_to_sfp(void)
                          "notification in ['dm:object-changed'] && contains('parameters.SFPCategory')",
                          sfp_category_changed, NULL);
 
-    if (ret != AMXB_STATUS_OK) {
+    if(ret != AMXB_STATUS_OK) {
         SAH_TRACEZ_ERROR(ME, "####Failed to subscribe SFP object.\n");
         return ret;
     } else {

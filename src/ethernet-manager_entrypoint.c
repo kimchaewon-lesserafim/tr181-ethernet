@@ -167,7 +167,7 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     }
 
     rv = subscribe_to_sfp();
-    if (rv != 0) {
+    if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "####subscribe_to_sfp failed");
         goto exit;
     }
