@@ -77,7 +77,7 @@
 
 requires "NetDev.";
 requires "NetModel.";
-requires "Device.X_PRPL-COM_SFPs.";
+requires "SFPs.";
 import "mod-dmstats.so";
 import "mod-dmext.so";
 import "mod-netmodel.so" as "${mod_name}";

@@ -649,7 +649,7 @@ exit:
  */
 int subscribe_to_sfp(void) {
     int ret = amxd_status_unknown_error;
-    amxb_bus_ctx_t* ctx = amxb_be_who_has("Device.SFPs.");
+    amxb_bus_ctx_t* ctx = amxb_be_who_has("SFPs.");
     when_null_trace(ctx, exit, ERROR, "Failed to get bus context");
 
     SAH_TRACEZ_INFO(ME, "####subscribe_to_sfp");
@@ -657,7 +657,7 @@ int subscribe_to_sfp(void) {
     /* Subscribe to sfp to handle SFPCategory param changes.
        Currently there's only 1 Cage for BGW320.
        This code needs to be optimized when multiple Cages come into picture */
-    ret = amxb_subscribe(ctx, "Device.SFPs.Cage.1.SFP.Transceiver.",
+    ret = amxb_subscribe(ctx, "SFPs.Cage.1.SFP.Transceiver.",
                          "notification in ['dm:object-changed'] && contains('parameters.SFPCategory')",
                          sfp_category_changed, NULL);
 
