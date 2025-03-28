@@ -166,12 +166,6 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         rv = 0;
     }
 
-    rv = subscribe_to_sfp();
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "####subscribe_to_sfp failed");
-        goto exit;
-    }
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
@@ -230,3 +224,82 @@ int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+/**
+ * @brief wait_sfps_objects_cb
+ *
+ * @details Callback function that handles the signal for SFPs.
+ *          It disconnects the slot, subscribes to SFP, and initializes the usage stats timer.
+ *
+ * @param[in] signal The signal received (unused).
+ * @param[in] data The data variable (unused).
+ * @param[in] priv The private data (unused).
+ *
+ * @return void
+ */
+static void wait_sfps_objects_cb(UNUSED const char* const signal,
+                                 UNUSED const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+
+    rv = amxp_slot_disconnect(NULL, "wait:SFPs.", wait_sfps_objects_cb);
+    when_failed_trace(rv, exit, ERROR, "Failed to slot disconnect: %d", rv);
+
+    when_failed_trace(subscribe_to_sfp(), exit, ERROR, "subscribe_to_sfp failed");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+/**
+ * @brief wait_for_depending_objects
+ *
+ * @details Initializes the waiting process for dependent objects SFPs.
+ *          It connects slots with filtered signals and waits for the specified objects.
+ *
+ * @param[in] None
+ *
+ * @return int Returns 0 on success, or an error code on failure.
+ */
+static int wait_for_depending_objects(void) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+
+    rv = amxp_slot_connect_filtered(NULL, "wait:SFPs.", NULL, wait_sfps_objects_cb, NULL);
+    when_failed_trace(rv, exit, ERROR, "Failed to wait for SFPs to be available: %d", rv);
+    rv = amxb_wait_for_object("SFPs.");
+    when_failed_trace(rv, exit, ERROR, "Failed to wait for SFPs: %d", rv);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+/**
+ * @brief _app_start
+ *
+ * @details Entry point function that starts the application.
+ *          It initializes the waiting process for dependent objects.
+ *
+ * @param[in] event_name The name of the event (unused).
+ * @param[in] event_data The data associated with the event (unused).
+ * @param[in] priv The private data (unused).
+ *
+ * @return void.
+ */
+void _app_start(UNUSED const char* const event_name,
+                UNUSED const amxc_var_t* const event_data,
+                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+
+    rv = wait_for_depending_objects();
+    when_failed_trace(rv, exit, ERROR, "Failed to wait for depending objects: %d", rv);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+

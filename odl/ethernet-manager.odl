@@ -77,7 +77,6 @@
 
 requires "NetDev.";
 requires "NetModel.";
-requires "SFPs.";
 import "mod-dmstats.so";
 import "mod-dmext.so";
 import "mod-netmodel.so" as "${mod_name}";
@@ -90,6 +89,10 @@ include "${definition_file}";
 %define {
     entry-point mod_nm.mod_netmodel_main;
     entry-point ethernet-manager.ethernet_manager_main;
+}
+
+%populate {
+    on event "app:start" call app_start;
 }
 
 #include "mod_pcm_svc.odl";
