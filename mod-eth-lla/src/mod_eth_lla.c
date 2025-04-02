@@ -67,7 +67,7 @@
 #include "mod_eth_mtu.h"
 #include "mod_eth_lla.h"
 
-#define ME "ethernet"
+#define ME "mod-eth-lla"
 
 static int ethernet_enable_set(UNUSED const char* function_name,
                                amxc_var_t* args,

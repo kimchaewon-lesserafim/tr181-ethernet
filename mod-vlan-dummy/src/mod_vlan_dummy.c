@@ -63,7 +63,7 @@
 #include <debug/sahtrace.h>
 #include "mod_vlan_dummy.h"
 
-#define ME "ethernet"
+#define ME "mod-vlan-dummy"
 
 static int dummy_func(const char* function_name,
                       UNUSED amxc_var_t* args,

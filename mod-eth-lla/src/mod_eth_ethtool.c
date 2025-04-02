@@ -65,7 +65,7 @@
 #include "mod_eth_common.h"
 #include "mod_eth_ethtool.h"
 
-#define ME "eth-utils"
+#define ME "mod-eth-lla"
 
 #if defined ETHTOOL_GLINKSETTINGS && defined ETHTOOL_SLINKSETTINGS
 #define ETHTOOL_LINK_MODE_MASK_MAX_KERNEL_NU32 (SCHAR_MAX)

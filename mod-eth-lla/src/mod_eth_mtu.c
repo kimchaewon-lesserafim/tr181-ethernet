@@ -62,7 +62,7 @@
 #include <amxc/amxc_macros.h>
 
 #include "mod_eth_mtu.h"
-#define ME "ethernet"
+#define ME "mod-eth-lla"
 
 static int file_write(const char* full_path, const int val) {
     SAH_TRACEZ_IN(ME);
