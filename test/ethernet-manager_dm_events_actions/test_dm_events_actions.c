@@ -298,6 +298,35 @@ void test_interface_eee(UNUSED void** state) {
     assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EEEStatus"), NULL), "Active");
 }
 
+void test_interface_edpd(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* interface_obj = NULL;
+
+    // Interface ETH0 => No EDPD support
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EDPDStatus"), NULL), "Unsupported");
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH0.");
+    amxd_trans_set_value(bool, &trans, "EDPDEnable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EDPDStatus"), NULL), "Unsupported");
+
+    // Interface ETH1 => EDPD support
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.ETH1.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EDPDStatus"), NULL), "Disabled");
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH1.");
+    amxd_trans_set_value(bool, &trans, "EDPDEnable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "EDPDStatus"), NULL), "Enabled");
+}
+
 void test_interface_led(UNUSED void** state) {
     amxd_object_t* led_obj = NULL;
     amxd_trans_t trans;

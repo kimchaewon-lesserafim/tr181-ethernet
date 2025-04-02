@@ -71,6 +71,7 @@
 #include <linux/sockios.h>
 #include <setjmp.h>
 #include <cmocka.h>
+#include <errno.h>
 
 static char* mac_address = NULL;
 static struct _capabilities {
@@ -264,6 +265,30 @@ int __wrap_ioctl(int d, unsigned long request, struct ifreq* ifr) {
                     assert_int_equal(ecmd_eee->eee_enabled, 1);
                 } else if(strcmp(ifr->ifr_name, "disabled") == 0) {
                     assert_int_equal(ecmd_eee->eee_enabled, 0);
+                }
+                rv = 0;
+            }
+        } else if((ecmd->req.cmd == ETHTOOL_PHY_GTUNABLE) || (ecmd->req.cmd == ETHTOOL_PHY_STUNABLE)) {
+            struct ethtool_edpd {
+                struct ethtool_tunable req;
+                uint16_t tx_wakeup_ms;
+            };
+            struct ethtool_edpd* ecmd_edpd = (struct ethtool_edpd*) ifr->ifr_data;
+            if(ecmd_edpd->req.cmd == ETHTOOL_PHY_GTUNABLE) {
+                if(strcmp(ifr->ifr_name, "unsupported") == 0) {
+                    errno = EOPNOTSUPP;
+                    return -1;
+                } else if(strcmp(ifr->ifr_name, "disabled") == 0) {
+                    ecmd_edpd->tx_wakeup_ms = ETHTOOL_PHY_EDPD_DISABLE;
+                } else if(strcmp(ifr->ifr_name, "enabled") == 0) {
+                    ecmd_edpd->tx_wakeup_ms = ETHTOOL_PHY_EDPD_DFLT_TX_MSECS;
+                }
+                rv = 0;
+            } else if(ecmd_edpd->req.cmd == ETHTOOL_PHY_STUNABLE) {
+                if(strcmp(ifr->ifr_name, "enable") == 0) {
+                    assert_int_equal(ecmd_edpd->tx_wakeup_ms, ETHTOOL_PHY_EDPD_DFLT_TX_MSECS);
+                } else if(strcmp(ifr->ifr_name, "disable") == 0) {
+                    assert_int_equal(ecmd_edpd->tx_wakeup_ms, ETHTOOL_PHY_EDPD_DISABLE);
                 }
                 rv = 0;
             }

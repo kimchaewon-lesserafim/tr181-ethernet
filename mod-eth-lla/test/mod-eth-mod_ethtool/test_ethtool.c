@@ -250,3 +250,57 @@ void test_eee_set(UNUSED void** state) {
     amxc_var_clean(&var);
     amxc_var_clean(&ret);
 }
+
+void test_edpd_get(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-get", &var, &ret), -1);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "unsupported");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-get", &var, &ret), 0);
+    assert_false(GET_BOOL(&ret, "supported"));
+    assert_false(GET_BOOL(&ret, "enabled"));
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "disabled");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-get", &var, &ret), 0);
+    assert_true(GET_BOOL(&ret, "supported"));
+    assert_false(GET_BOOL(&ret, "enabled"));
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "enabled");
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-get", &var, &ret), 0);
+    assert_true(GET_BOOL(&ret, "supported"));
+    assert_true(GET_BOOL(&ret, "enabled"));
+
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+}
+
+void test_edpd_set(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-set", &var, &ret), -1);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "disable");
+    amxc_var_add_key(bool, &var, "enable", false);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-set", &var, &ret), 0);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "intf_name", "enable");
+    amxc_var_add_key(bool, &var, "enable", true);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_ETH_LLA_CTRL, "link-edpd-set", &var, &ret), 0);
+
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+}
