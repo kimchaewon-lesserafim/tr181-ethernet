@@ -628,7 +628,7 @@ static void sfp_category_changed(const char* const spath, const amxc_var_t* cons
         amxc_var_set_cstring_t(&str_val, "");
         SAH_TRACEZ_INFO(ME, "Clearing SFPReference param, detecting the sfp plugout.");
     }
-    amxd_trans_set_param(&trans, "SFPReference", &str_val);
+    amxd_trans_set_param(&trans, "X_PRPL-COM_SFPReference", &str_val);
 
     status = amxd_trans_apply(&trans, dm);
     if(status != amxd_status_ok) {
