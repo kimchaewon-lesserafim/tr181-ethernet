@@ -102,6 +102,8 @@ static AMXM_CONSTRUCTOR module_start(void) {
     amxm_module_add_function(mod, "ethernet-enable-set", mod_eth_switch_noop);
     amxm_module_add_function(mod, "link-settings-get", mod_eth_switch_noop);
     amxm_module_add_function(mod, "link-settings-set", mod_eth_switch_noop);
+    amxm_module_add_function(mod, "link-eee-get", mod_eth_switch_noop);
+    amxm_module_add_function(mod, "link-eee-set", mod_eth_switch_noop);
     amxm_module_add_function(mod, "link-disable-arp", mod_eth_switch_noop);
     amxm_module_add_function(mod, "mtu-set", mod_eth_switch_noop);
     amxm_module_add_function(mod, "mac-address-get", mod_eth_switch_not_supported);

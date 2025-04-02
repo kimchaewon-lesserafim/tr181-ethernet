@@ -300,6 +300,8 @@ static amxs_status_t ethernet_switch_sync_from_switch(amxs_sync_ctx_t** ctx,
                                                AMXS_SYNC_ONLY_A_TO_B);
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "EEECapability", "EEECapability",
                                                AMXS_SYNC_ONLY_A_TO_B);
+    status |= amxs_sync_ctx_add_new_copy_param(*ctx, "EEEStatus", "EEEStatus",
+                                               AMXS_SYNC_ONLY_A_TO_B);
     when_failed_trace(status, exit, ERROR, "Failed to sync params from Switch to Ethernet, status: %d", status);
 
     status = amxs_sync_ctx_start_sync(*ctx);
