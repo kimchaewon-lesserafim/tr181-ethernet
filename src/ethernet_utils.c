@@ -516,7 +516,7 @@ int link_disable_arp(ethernet_info_t* ethernet, bool noarp) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
     amxc_var_add_key(bool, &data, "noarp", noarp);
 
-    SAH_TRACEZ_INFO(ME, "Calling link-disable-arp implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling link-disable-arp implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-disable-arp", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call link-disable-arp, return '%d'", rv);
 

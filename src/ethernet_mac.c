@@ -96,7 +96,7 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     amxc_var_add_key(cstring_t, &data, "mac_address", mac_addr);
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling mac-address-set implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling mac-address-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mac-address-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call mac-address-set, return '%d'", rv);
 
@@ -131,7 +131,7 @@ int get_mac_address(ethernet_info_t* ethernet) {
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
 
     ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-    SAH_TRACEZ_INFO(ME, "Calling mac-address-get implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling mac-address-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "mac-address-get", &data, &ret);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to call mac-address-get, return '%d'", rv);
@@ -181,7 +181,7 @@ int set_ethernet_enabled(const char* netdev_intf, amxd_object_t* obj, bool enabl
     amxc_var_add_key(cstring_t, &data, "intf_name", netdev_intf);
     amxc_var_add_key(bool, &data, "enable", enable);
 
-    SAH_TRACEZ_INFO(ME, "Calling ethernet-enable-set implementation (controller = '%s')", ctrl);
+    SAH_TRACEZ_INFO(ME, "Calling ethernet-enable-set implementation for interface '%s' (controller = '%s')", netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "ethernet-enable-set", &data, &ret);
     when_failed_trace(rv, exit, ERROR, "Failed to call ethernet-enable-set, return '%d'", rv);
 
