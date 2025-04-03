@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.2.0 - 2025-04-03(14:24:00 +0000)
+
+### Other
+
+- [TR181-Ethernet][networkLayout.json] It must be possible to define the MAC of bridge ports in the networklayout.json file.
+
 ## Release v5.1.0 - 2025-03-21(14:16:09 +0000)
 
 ### Other

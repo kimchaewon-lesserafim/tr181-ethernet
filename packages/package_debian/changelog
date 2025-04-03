@@ -1,3 +1,9 @@
+ethernet-manager (5.2.0) unstable; urgency=medium
+
+  * [TR181-Ethernet][networkLayout.json] It must be possible to define the MAC of bridge ports in the networklayout.json file.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 03 Apr 2025 14:24:00 +0000
+
 ethernet-manager (5.1.0) unstable; urgency=medium
 
   * Replace X_PRPL-COM by X_PRPLWARE-COM
