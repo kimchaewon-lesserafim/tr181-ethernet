@@ -230,7 +230,7 @@
             /**
             * The SFP instance that is associated with this Ethernet Link entry.
             */
-            %read-only string SFPReference = "" {
+            %read-only string X_PRPLWARE-COM_SFPReference = "" {
                 on action validate call check_maximum_length 256;
             }
 
