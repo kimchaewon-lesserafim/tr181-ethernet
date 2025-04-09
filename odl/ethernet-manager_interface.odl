@@ -200,6 +200,40 @@
             }
 
             /**
+            * Indicates whether this physical ethernet port supports Energy Detect Power Down (EDPD).
+            * Implementations of this feature are vendor specific, Energy Detect Power Down is not part of the 802.3-2015 standard.
+            *
+            * @version 1.0
+            */
+            %read-only bool EDPDCapability;
+
+            /**
+            * Indicates whether Energy Detect Power Down (EDPD) support is currently enabled. 
+            * When enabled, depending on the type of hardware, either the transmit power is disabled or the link impulses are sent at a greater interval.
+            * Implementations of this feature are vendor specific, Energy Detect Power Down is not part of the 802.3-2015 standard.
+            *
+            * @version 1.0
+            */
+            %persistent bool EDPDEnable;
+
+            /**
+            * Indicates the active state of Energy Detect Power Down (EDPD).
+            * Implementations of this feature are vendor specific, Energy Detect Power Down is not part of the 802.3-2015 standard.
+            * 
+            * Enumeration of:
+            * 
+            *     Disabled (Indicates that EDPD is disabled)
+            *     Enabled (Indicates that EDPDEnable is enabled and supported by the physical interface. In this state EDPD will be used)
+            *     Unsupported (Indicates that this physical interface does not support EDPD. In which case EDPDCapability will be false)
+            *
+            * @version 1.0
+            */
+            %read-only string EDPDStatus {
+                default "Disabled";
+                on action validate call check_enum ["Disabled", "Enabled", "Unsupported"];
+            }
+
+            /**
             * Indicates whether this physical ethernet port supports Energy Efficient Ethernet
             * as specified in [Section 78/802.3-2012_section6].
             *
@@ -216,6 +250,34 @@
             */
             %persistent bool EEEEnable;
 
+            /**
+            * Indicates the active state of Energy Efficient Ethernet.
+            *
+            * The Disabled value indicates that EEEEnable is disabled.
+            *
+            * The Active value indicates that EEEEnable is enabled and that EEE support has been
+            * negotiated with the link partner. In this state EEE will be used.
+            *
+            * The Inactive value indicates that EEEEnable is disabled, or that EEE support has not
+            * been negotiated with the link partner, either because the link parter is not EEE
+            * capable, or its support for EEE is disabled.
+            *
+            * The Unsupported value indicates that this physical interface does not support EEE,
+            * in which case EEECapability will be false.
+            * 
+            * Enumeration of:
+            * 
+            *     Disabled
+            *     Active
+            *     Inactive
+            *     Unsupported
+            *
+            * @version 1.0
+            */
+            %read-only string EEEStatus {
+                default "Disabled";
+                on action validate call check_enum ["Disabled", "Active", "Inactive", "Unsupported"];
+            }
 
             /**
             * Free format parameter to add additional information about the ethernet port

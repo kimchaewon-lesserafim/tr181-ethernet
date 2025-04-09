@@ -246,18 +246,36 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     when_null_trace(ethernet->led_object, exit, ERROR, "Could not get the LED object instance");
     ethernet->led_object->priv = ethernet;
 
-    rv = ethernet_info_set_enabled(ethernet, enable);
-    when_failed_trace(rv, exit, ERROR, "Failed to %s interface '%s': %d",
-                      enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+    rv = dm_ethernet_ethtool_set_speed(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+    }
 
-    rv = dm_ethernet_ethtool_set(ethernet);
-    when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+    rv = dm_ethernet_ethtool_set_eee(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write EEE mode for '%s'", ethernet->netdev_intf);
+    }
+
+    rv = dm_ethernet_ethtool_set_edpd(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
+    }
+
+    rv = ethernet_info_set_enabled(ethernet, enable);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
+                         enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+    }
 
     rv = mod_ethernet_set_mtu(ethernet);
-    when_failed_trace(rv, exit, ERROR, "Failed to set MTU for '%s", ethernet->netdev_intf);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set MTU for '%s'", ethernet->netdev_intf);
+    }
 
     rv = mod_ethernet_set_led(ethernet);
-    when_failed_trace(rv, exit, ERROR, "Failed to set LED for '%s", ethernet->netdev_intf);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set LED for '%s'", ethernet->netdev_intf);
+    }
 
 exit:
     amxc_string_clean(&led);
@@ -545,8 +563,46 @@ void _ethernet_set_interface_config(UNUSED const char* const sig_name,
     ethernet = (ethernet_info_t*) object->priv;
     when_null_trace(ethernet, exit, ERROR, "Object private data is null");
 
-    rv = dm_ethernet_ethtool_set(ethernet);
+    rv = dm_ethernet_ethtool_set_speed(ethernet);
     when_failed_trace(rv, exit, ERROR, "Failed to write bitrate and duplex mode");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_set_interface_eee(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_object_t* object = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(object, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) object->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    rv = dm_ethernet_ethtool_set_eee(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write EEE mode");
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+}
+
+void _ethernet_set_interface_edpd(UNUSED const char* const sig_name,
+                                  const amxc_var_t* const data,
+                                  UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    amxd_object_t* object = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(object, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) object->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    rv = dm_ethernet_ethtool_set_edpd(ethernet);
+    when_failed_trace(rv, exit, ERROR, "Failed to write EDPD mode");
 
 exit:
     SAH_TRACEZ_OUT(ME);

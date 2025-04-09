@@ -66,7 +66,7 @@
 
 #include "mod_netdev_stats.h"
 
-#define ME "ethernet"
+#define ME "mod-netdev-stats"
 
 static int netdev_rmonstats_ret_create(amxc_var_t* netdev_link_child, amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);

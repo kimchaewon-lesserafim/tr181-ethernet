@@ -103,6 +103,10 @@ include "ethernet-manager_rmonstats.odl";
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.MaxBitRate")';
     on event "dm:object-changed" call ethernet_set_interface_config
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.DuplexMode")';
+    on event "dm:object-changed" call ethernet_set_interface_eee
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EEEEnable")';         
+    on event "dm:object-changed" call ethernet_set_interface_edpd
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EDPDEnable")';    
     on event "dm:object-changed" call ethernet_set_mtu
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${prefix_}MTU")';
     on event "dm:object-changed" call ethernet_set_mtu

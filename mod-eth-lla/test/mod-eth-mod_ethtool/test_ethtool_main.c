@@ -83,6 +83,10 @@ int main(void) {
         cmocka_unit_test(test_linksettings_set),
         cmocka_unit_test(test_linksettings_get_fallback),
         cmocka_unit_test(test_linksettings_set_fallback),
+        cmocka_unit_test(test_eee_get),
+        cmocka_unit_test(test_eee_set),
+        cmocka_unit_test(test_edpd_get),
+        cmocka_unit_test(test_edpd_set),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }
