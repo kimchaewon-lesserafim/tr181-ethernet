@@ -175,7 +175,7 @@ static const char* ethernet_get_wol_ctrl(void) {
 
     if(ethernet_wol_mods_are_loaded()) {
         wol_ctrl_name = mod_ctrl_get(NULL, ETH_WOL_CTRL);
-    } 
+    }
 
     SAH_TRACEZ_OUT(ME);
     return wol_ctrl_name;
