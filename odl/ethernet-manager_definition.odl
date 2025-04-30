@@ -46,6 +46,15 @@
         %persistent %read-only %protected csv_string SupportedLEDControllers = "mod-switch-led";
 
         /**
+        * Only modules that are added to this comma separated list can be configured
+        * in the Ethernet.WOLController parameters.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %read-only %protected csv_string SupportedWOLControllers = "mod-eth-wol";
+ 
+        /**
         * Defines the default Controller
         * This is the controller that is used to perform the low level linux ethernet configuration
         *
@@ -64,6 +73,8 @@
         %persistent %protected string VLANController = "mod-vlan-ioctl" {
             on action validate call check_is_empty_or_in "Ethernet.SupportedVLANControllers";
         }
+        
+        %persistent %protected string WOLController = "mod-eth-wol";
 
         /**
         * Configures the module that should be used to apply this Ethernet configuration
@@ -92,6 +103,7 @@ include "ethernet-manager_interface.odl";
 include "ethernet-manager_link.odl";
 include "ethernet-manager_vlantermination.odl";
 include "ethernet-manager_rmonstats.odl";
+include "ethernet-manager_wol.odl";
 
 %populate {
     // Interface events
@@ -145,4 +157,8 @@ include "ethernet-manager_rmonstats.odl";
         filter 'path matches "Ethernet\.RMONStats\.[0-9]+" && contains("parameters.Interface")';
     on event "dm:object-changed" call ethernet_rmonstats_enable
         filter 'path matches "Ethernet\.RMONStats\.[0-9]+" && contains("parameters.Enable")';
+    
+    // WoL events
+    on event "dm:object-changed" call ethernet_wol_changed
+        filter 'path matches "Ethernet\.WoL\.$" && contains("parameters.SendMagicPacket")';
 }
