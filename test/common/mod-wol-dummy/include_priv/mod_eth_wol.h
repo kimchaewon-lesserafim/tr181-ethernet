@@ -70,7 +70,7 @@ extern "C"
 int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicPacket); 
 void constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket); 
 void wakeOnLan(const char *macAddress, const char *password);
-int send_magic_packet(UNUSED const char* function_name, amxc_var_t* params, UNUSED amxc_var_t* ret); 
+int send_magic_packet(const char* function_name, amxc_var_t* params, amxc_var_t* ret); 
 
 #ifdef __cplusplus
 }
