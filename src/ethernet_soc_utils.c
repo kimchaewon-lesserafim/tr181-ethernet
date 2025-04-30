@@ -191,16 +191,20 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     when_str_empty_trace(function, exit, ERROR, "No function provided to execute");
     when_null_trace(object, exit, ERROR, "Can not execute %s, no object given", function);
 
+    wol_ctrl = ethernet_get_wol_ctrl();
+    if(str_empty(wol_ctrl)) {
+        when_failed_trace(rv, exit, ERROR, "Failed to get WoL controller, return '%d'", rv);
+    }
+
     amxc_var_t args;
     amxc_var_t ret;
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    wol_ctrl = ethernet_get_wol_ctrl();
     mac = GET_CHAR(amxd_object_get_param_value(object, "MACAddress"), NULL);
     password = GET_CHAR(amxd_object_get_param_value(object, "Password"), NULL);
 
-    if((mac != NULL) && (wol_ctrl != NULL)) {
+    if((mac != NULL) && (password != NULL)) {
         amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
         amxc_var_add_key(cstring_t, &args, "password", password);
         amxc_var_add_key(cstring_t, &args, "mac", mac);
