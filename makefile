@@ -23,6 +23,7 @@ all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-vlan-dummy/src all
 	$(MAKE) -C mod-eth-lla/src all
+	$(MAKE) -C mod-eth-wol/src all
 	$(MAKE) -C mod-led-dummy/src all
 	$(MAKE) -C mod-netdev-stats/src all
 	$(MAKE) -C mod-eth-switch/src all
@@ -34,6 +35,7 @@ clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-vlan-dummy/src clean
 	$(MAKE) -C mod-eth-lla/src clean
+	$(MAKE) -C mod-eth-wol/src clean
 	$(MAKE) -C mod-led-dummy/src clean
 	$(MAKE) -C mod-netdev-stats/src clean
 	$(MAKE) -C mod-eth-switch/src clean
@@ -48,6 +50,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-netdev-stats.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-netdev-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-wol.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-wol.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-switch.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-switch.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-stats.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-stats.so
@@ -58,6 +61,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_caps.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_interface.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_interface.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_link.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_link.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_wol.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_wol.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlantermination.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlantermination.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_rmonstats.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_rmonstats.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_config.odl.uc $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_config.odl.uc
@@ -74,6 +78,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-netdev-stats.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-netdev-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-lla.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-lla.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-wol.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-wol.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-led-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-led-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-switch.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-switch.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-stats.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-stats.so

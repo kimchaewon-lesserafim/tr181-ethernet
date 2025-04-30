@@ -167,13 +167,10 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     }
 
     rv = dm_mngr_load_controllers("SupportedWOLControllers", mod_dir);
-    if(rv != 0) 
-    {
+    if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedWOLControllers");
         ethernet.wol_mods_are_loaded = false;
-    } 
-    else 
-    {
+    } else {
         ethernet.wol_mods_are_loaded = true;
     }
 
