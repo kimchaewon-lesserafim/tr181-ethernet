@@ -91,7 +91,7 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
 
     memset(&ifr, 0x00, sizeof(ifr));
     strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0 ) {
+    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0) {
         close(sockfd);
         return -1;
     }
@@ -159,7 +159,7 @@ int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* ma
 
     memset(&ifr, 0x00, sizeof(ifr));
     strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0 ) {
+    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0) {
         close(sockfd);
         return -1;
     }
