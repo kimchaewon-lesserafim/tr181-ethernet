@@ -70,6 +70,7 @@ extern "C"
 
 const char* mod_ctrl_get(amxd_object_t* obj, const char* ctrl_param);
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet);
+int mod_wol_execute_function(const char* function, amxd_object_t* object);
 int mod_ethernet_set_mtu(ethernet_info_t* ethernet);
 int mod_ethernet_set_led(ethernet_info_t* ethernet);
 

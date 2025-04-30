@@ -110,12 +110,14 @@ extern "C"
 #define ETH_LLA_CTRL "DefaultController"
 #define ETH_LED_CTRL "LEDController"
 #define ETH_RMONSTATS_CTRL "RMONStatsController"
+#define ETH_WOL_CTRL "WOLController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_VLAN_CTRL "vlan-ctrl"
 #define MOD_ETH_LLA_CTRL "eth-lla-ctrl"
 #define MOD_ETH_LED_CTRL "eth-led-ctrl"
 #define MOD_ETH_RMONSTATS_CTRL "eth-rmonstats-ctrl"
+#define MOD_ETH_WOL_CTRL "eth-wol-ctrl"
 
 // Define the name of the module to be used when the controllers fail to load
 #define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"
@@ -141,6 +143,7 @@ typedef struct _ethernet_app {
     amxb_bus_ctx_t* netdev_ctx;
     bool vlan_mods_are_loaded;
     bool led_mods_are_loaded;
+    bool wol_mods_are_loaded;
 } ethernet_app_t;
 
 typedef struct _ethernet_info {
@@ -179,6 +182,7 @@ amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void);
 amxo_parser_t* PRIVATE ethernet_get_parser(void);
 bool PRIVATE ethernet_vlan_mods_are_loaded(void);
 bool PRIVATE ethernet_led_mods_are_loaded(void);
+bool PRIVATE ethernet_wol_mods_are_loaded(void);
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 int subscribe_to_sfp(void);
 void _app_start(const char* const event_name,
