@@ -190,12 +190,12 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
 
     when_str_empty_trace(function, exit, ERROR, "No function provided to execute");
     when_null_trace(object, exit, ERROR, "Can not execute %s, no object given", function);
-    
+
     amxc_var_t args;
     amxc_var_t ret;
     amxc_var_init(&args);
     amxc_var_init(&ret);
-        
+
     wol_ctrl = ethernet_get_wol_ctrl();
     mac = GET_CHAR(amxd_object_get_param_value(object, "MACAddress"), NULL);
     password = GET_CHAR(amxd_object_get_param_value(object, "Password"), NULL);
@@ -212,7 +212,7 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
     when_failed_trace(rv, exit, INFO, "Failed to call send-magic-packet, return '%d'", rv)
-    
+
     rv = 0;
 
 exit:

@@ -865,11 +865,11 @@ void _ethernet_wol_changed(UNUSED const char* const sig_name,
     bool send_magic_packet = false;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
-    
+
     when_null_trace(object, exit, ERROR, "Could not get object");
     send_magic_packet = amxd_object_get_value(bool, object, "SendMagicPacket", NULL);
 
-    if(send_magic_packet) {           
+    if(send_magic_packet) {
         mod_wol_execute_function("send-magic-packet", object);
         amxd_trans_t trans;
         amxd_trans_init(&trans);
