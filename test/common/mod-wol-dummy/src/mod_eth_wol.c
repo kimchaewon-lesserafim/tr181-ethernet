@@ -61,21 +61,8 @@
 ****************************************************************************/
 #include <stdio.h>
 #include <string.h>
-#include <debug/sahtrace.h>
-#include "mod_eth_wol.h"
-
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <unistd.h>
-#include <arpa/inet.h>
 #include <stdlib.h>
-#include <net/if.h>
-
-#define MAC_ADDR_LEN 6
-#define PACKET_SIZE 108
-#define BUF_LEN 512
-
-#define ME "ethernet"
+#include "mod_eth_wol.h"
 
 char* test = NULL;
 
@@ -99,6 +86,7 @@ static AMXM_CONSTRUCTOR module_start(void) {
     return 0;
 }
 
-static AMXM_DESTRUCTOR module_stop(void) {
+static AMXM_DESTRUCTOR dummy_module_stop(void) {
+    free(test);
     return 0;
 }
