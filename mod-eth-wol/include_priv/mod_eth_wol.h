@@ -67,13 +67,31 @@ extern "C"
 // module names
 #define MOD_ETH_WOL_CTRL "eth-wol-ctrl"
 
-int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicPacket); 
-int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* magicPacket); 
-void constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket); 
-void constructMagicPacketIPv6(const char* macAddress, const char* password, unsigned char* magicPacket); 
-void wakeOnLan(const char *macAddress, const char *password);
-void wakeOnLanIPv6(const char *macAddress, const char *password);
-int send_magic_packet(UNUSED const char* function_name, amxc_var_t* params, UNUSED amxc_var_t* ret); 
+int sendMagicPacket(const char* ipAddress,
+                    int port,
+                    const unsigned char* magicPacket); 
+
+int sendMagicPacketIPv6(const char* ipAddress,
+                        int port, 
+                        const unsigned char* magicPacket); 
+
+void constructMagicPacket(const char* macAddress,
+                          const char* password,
+                          unsigned char* magicPacket); 
+
+void constructMagicPacketIPv6(const char* macAddress,
+                              const char* password,
+                              unsigned char* magicPacket); 
+
+void wakeOnLan(const char *macAddress,
+               const char *password);
+
+void wakeOnLanIPv6(const char *macAddress,
+                   const char *password);
+
+int send_magic_packet(const char* function_name, 
+                      amxc_var_t* params,
+                      amxc_var_t* ret); 
 
 #ifdef __cplusplus
 }

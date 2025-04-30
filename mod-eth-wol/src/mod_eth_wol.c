@@ -77,29 +77,25 @@
 
 #define ME "ethernet"
 
-int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicPacket) 
-{
+int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicPacket) {
     struct sockaddr_in addr;
     struct ifreq ifr;
     char send_interface[10] = "br-lan";
     int sockfd;
     int broadcastEnable = 1;
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sockfd < 0) 
-    {
+    if (sockfd < 0) {
         perror("socket");
         return -1;
     }
 
     memset( &ifr, 0x00, sizeof(ifr) );
     strncpy( ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ );
-    if ( setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 )
-    {
+    if ( setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 ) {
         close(sockfd);
         return -1;
     }
-    if (setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &broadcastEnable, sizeof(broadcastEnable)) < 0) 
-    {
+    if (setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &broadcastEnable, sizeof(broadcastEnable)) < 0) {
         perror("setsockopt");
         close(sockfd);
         return -1;
@@ -108,15 +104,13 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
-    if (inet_pton(AF_INET, ipAddress, &(addr.sin_addr)) <= 0) 
-    {
+    if (inet_pton(AF_INET, ipAddress, &(addr.sin_addr)) <= 0) {
         perror("inet_pton");
         close(sockfd);
         return -1;
     }
 
-    if (sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*)&addr, sizeof(addr)) < 0) 
-    {
+    if (sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
         perror("sendto");
         close(sockfd);
         return -1;
@@ -126,10 +120,10 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
     return 0;
 }
 
-void constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket) 
-{
-    memset(magicPacket, 0xFF, 6);
+void constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket) {
     unsigned char macAddr[MAC_ADDR_LEN];
+    
+    memset(magicPacket, 0xFF, 6);
     sscanf(macAddress, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &macAddr[0], &macAddr[1], &macAddr[2], &macAddr[3], &macAddr[4], &macAddr[5]);
 
     for (int i = 1; i <= 16; i++) {
@@ -143,8 +137,7 @@ void constructMagicPacket(const char* macAddress, const char* password, unsigned
     }
 }
 
-void wakeOnLan(const char *macAddress, const char *password)
-{
+void wakeOnLan(const char *macAddress, const char *password) {
     const char* ipAddress = "255.255.255.255";
     int port = 9;
     unsigned char magicPacket[PACKET_SIZE] = {0};
@@ -153,29 +146,25 @@ void wakeOnLan(const char *macAddress, const char *password)
     sendMagicPacket(ipAddress, port, magicPacket);
 }
 
-int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* magicPacket) 
-{
+int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* magicPacket) {
     struct sockaddr_in6 addr;
     struct ifreq ifr;
     char send_interface[10] = "br-lan";
     int sockfd;
     sockfd = socket(AF_INET6, SOCK_DGRAM, 0);
-    if (sockfd < 0) 
-    {
+    if (sockfd < 0) {
         perror("socket");
         return -1;
     }
 
     memset( &ifr, 0x00, sizeof(ifr) );
     strncpy( ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ );
-    if ( setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 )
-    {
+    if ( setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 ) {
         close(sockfd);
         return -1;
     }
     int hops = 1;
-    if (setsockopt(sockfd, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops)) < 0) 
-    {
+    if (setsockopt(sockfd, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops)) < 0) {
         perror("setsockopt");
         close(sockfd);
         return -1;
@@ -184,15 +173,13 @@ int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* ma
     memset(&addr, 0, sizeof(addr));
     addr.sin6_family = AF_INET6;
     addr.sin6_port = htons(port);
-    if (inet_pton(AF_INET6, ipAddress, &(addr.sin6_addr)) <= 0) 
-    {
+    if (inet_pton(AF_INET6, ipAddress, &(addr.sin6_addr)) <= 0) {
         perror("inet_pton");
         close(sockfd);
         return -1;
     }
 
-    if (sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*)&addr, sizeof(addr)) < 0) 
-    {
+    if (sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
         perror("sendto");
         close(sockfd);
         return -1;
@@ -202,10 +189,10 @@ int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* ma
     return 0;
 }
 
-void constructMagicPacketIPv6(const char* macAddress, const char* password, unsigned char* magicPacket) 
-{
-    memset(magicPacket, 0xFF, 6);
+void constructMagicPacketIPv6(const char* macAddress, const char* password, unsigned char* magicPacket) {
     unsigned char macAddr[MAC_ADDR_LEN];
+    
+    memset(magicPacket, 0xFF, 6);
     sscanf(macAddress, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &macAddr[0], &macAddr[1], &macAddr[2], &macAddr[3], &macAddr[4], &macAddr[5]);
 
     for (int i = 1; i <= 16; i++) {
@@ -219,8 +206,7 @@ void constructMagicPacketIPv6(const char* macAddress, const char* password, unsi
     }
 }
 
-void wakeOnLanIPv6(const char *macAddress, const char *password)
-{
+void wakeOnLanIPv6(const char *macAddress, const char *password) {
     const char* ipAddress = "ff02::1";
     int port = 9;
     unsigned char magicPacket[PACKET_SIZE] = {0};
@@ -231,8 +217,7 @@ void wakeOnLanIPv6(const char *macAddress, const char *password)
 
 int send_magic_packet(UNUSED const char* function_name,
             amxc_var_t* params,
-            UNUSED amxc_var_t* ret) 
-{
+            UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     const char* password = GET_CHAR(params, "password");
     const char* mac = GET_CHAR(params, "mac");
@@ -242,8 +227,7 @@ int send_magic_packet(UNUSED const char* function_name,
     return 0;
 }
 
-static AMXM_CONSTRUCTOR module_start(void) 
-{
+static AMXM_CONSTRUCTOR module_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
 
@@ -253,7 +237,6 @@ static AMXM_CONSTRUCTOR module_start(void)
     return 0;
 }
 
-static AMXM_DESTRUCTOR module_stop(void) 
-{
+static AMXM_DESTRUCTOR module_stop(void) {
     return 0;
 }

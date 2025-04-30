@@ -86,8 +86,7 @@ static int dummy_func(UNUSED const char* function_name,
     return rv;
 }
 
-static AMXM_CONSTRUCTOR module_start(void) 
-{
+static AMXM_CONSTRUCTOR module_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
     
@@ -100,7 +99,6 @@ static AMXM_CONSTRUCTOR module_start(void)
     return 0;
 }
 
-static AMXM_DESTRUCTOR module_stop(void) 
-{
+static AMXM_DESTRUCTOR module_stop(void) {
     return 0;
 }

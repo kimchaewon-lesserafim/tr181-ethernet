@@ -858,8 +858,8 @@ exit:
 }
 
 void _ethernet_wol_changed(UNUSED const char* const sig_name,
-                                const amxc_var_t* const data,
-                                UNUSED void* const priv) {
+                           const amxc_var_t* const data,
+                           UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_dm_t* dm = ethernet_get_dm();
@@ -869,8 +869,7 @@ void _ethernet_wol_changed(UNUSED const char* const sig_name,
     bool send_magic_packet = amxd_object_get_value(bool, object, "SendMagicPacket", NULL);
     SAH_TRACEZ_ERROR(ME, "send_magic_packet = %d", (int)send_magic_packet);
 
-    if(send_magic_packet)
-    {           
+    if(send_magic_packet) {           
         mod_wol_execute_function("send-magic-packet", object);
         amxd_trans_t trans;
         amxd_trans_init(&trans);

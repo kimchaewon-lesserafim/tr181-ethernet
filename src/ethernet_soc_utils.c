@@ -173,8 +173,7 @@ static const char* ethernet_get_wol_ctrl(void) {
     SAH_TRACEZ_IN(ME);
     const char* wol_ctrl_name = NULL;
 
-    if(ethernet_wol_mods_are_loaded()) 
-    {
+    if(ethernet_wol_mods_are_loaded()) {
         wol_ctrl_name = mod_ctrl_get(NULL, ETH_WOL_CTRL);
     } 
 
@@ -201,8 +200,7 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     mac = GET_CHAR(amxd_object_get_param_value(object, "MACAddress"), NULL);
     password = GET_CHAR(amxd_object_get_param_value(object, "Password"), NULL);
 
-    if((mac != NULL) && (wol_ctrl != NULL))
-    {
+    if((mac != NULL) && (wol_ctrl != NULL)) {
         amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
         amxc_var_add_key(cstring_t, &args, "password", password);
         amxc_var_add_key(cstring_t, &args, "mac", mac);
