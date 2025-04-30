@@ -89,9 +89,9 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
         return -1;
     }
 
-    memset(&ifr, 0x00, sizeof(ifr) );
-    strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ );
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 ) {
+    memset(&ifr, 0x00, sizeof(ifr));
+    strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
+    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*)&ifr, sizeof(ifr)) < 0 ) {
         close(sockfd);
         return -1;
     }
@@ -137,7 +137,7 @@ void constructMagicPacket(const char* macAddress, const char* password, unsigned
     }
 }
 
-void wakeOnLan(const char *macAddress, const char *password) {
+void wakeOnLan(const char* macAddress, const char* password) {
     const char* ipAddress = "255.255.255.255";
     int port = 9;
     unsigned char magicPacket[PACKET_SIZE] = {0};
@@ -157,9 +157,9 @@ int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* ma
         return -1;
     }
 
-    memset(&ifr, 0x00, sizeof(ifr) );
-    strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ );
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char *)&ifr, sizeof(ifr)) < 0 ) {
+    memset(&ifr, 0x00, sizeof(ifr));
+    strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
+    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*)&ifr, sizeof(ifr)) < 0 ) {
         close(sockfd);
         return -1;
     }
@@ -208,7 +208,7 @@ void constructMagicPacketIPv6(const char* macAddress, const char* password, unsi
     }
 }
 
-void wakeOnLanIPv6(const char *macAddress, const char *password) {
+void wakeOnLanIPv6(const char* macAddress, const char* password) {
     const char* ipAddress = "ff02::1";
     int port = 9;
     unsigned char magicPacket[PACKET_SIZE] = {0};

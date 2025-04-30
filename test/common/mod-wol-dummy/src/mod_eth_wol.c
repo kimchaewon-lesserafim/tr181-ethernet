@@ -76,7 +76,7 @@ static int dummy_func(UNUSED const char* function_name,
 static AMXM_CONSTRUCTOR module_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
-    
+
     test = strdup("If stop is not called, valgrind will report this");
     (void) test;
 
