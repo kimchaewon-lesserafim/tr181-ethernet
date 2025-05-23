@@ -1,3 +1,9 @@
+ethernet-manager (5.2.1) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 14:37:36 +0000
+
 ethernet-manager (5.2.0) unstable; urgency=medium
 
   * [TR181-Ethernet][networkLayout.json] It must be possible to define the MAC of bridge ports in the networklayout.json file.
