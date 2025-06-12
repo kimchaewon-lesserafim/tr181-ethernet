@@ -744,6 +744,7 @@ int link_eee_set(UNUSED const char* function_name,
 
     if(eeecmd.supported && (eeecmd.eee_enabled != enabled)) {
         eeecmd.eee_enabled = enabled;
+        eeecmd.advertised = enabled ? eeecmd.supported : 0;
         when_failed_trace(ethernet_ethtool_eee_set(&ifr, &eeecmd), exit, ERROR, "Failed to set EEE settings");
     }
 #else
