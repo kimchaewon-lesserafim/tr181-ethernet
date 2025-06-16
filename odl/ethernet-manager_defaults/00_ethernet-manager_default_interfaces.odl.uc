@@ -19,6 +19,12 @@
             {% if (Itf.CPUPort) : %}
             parameter CPUPort = "true";
             {% endif %}
+            {% if (Itf.SFPCage) : %}
+            parameter SFPReferenceList = "SFPs.SFPCage.{{Itf.SFPCage}}";
+            {% endif %}
+            {% if (Itf.SFPSupportedType) : %}
+            parameter SFPSupportedType = "{{Itf.SFPSupportedType}}";
+            {% endif %}
         }
 {% endif; endfor; %}
     }
