@@ -75,6 +75,7 @@ void test_interface_upstream(void** state);
 void test_interface_led(void** state);
 void test_interface_eee(void** state);
 void test_interface_edpd(void** state);
+void test_interface_sfp(void** state);
 void test_link_create(void** state);
 void test_vlanterm_create_wrong_same_id(void** state);
 void test_vlanterm_create_wrong_same_name(void** state);

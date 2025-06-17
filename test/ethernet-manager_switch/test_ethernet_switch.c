@@ -90,6 +90,7 @@ int test_ethernet_switch_setup(void** state) {
     const char* odl_config = "../common/mock.odl";
     const char* odl_mock_netmodel = "../common/mock_netmodel.odl";
     const char* odl_mock_switch = "mock_switch-manager.odl";
+    const char* odl_mock_sfp = "../common/mock_sfp_dm.odl";
 
     amxut_bus_setup(state);
 
@@ -97,6 +98,7 @@ int test_ethernet_switch_setup(void** state) {
 
     amxut_dm_load_odl(odl_mock_netdev);
     amxut_dm_load_odl(odl_mock_netmodel);
+    amxut_dm_load_odl(odl_mock_sfp);
     amxut_dm_load_odl(odl_config);
     amxut_dm_load_odl(odl_defs);
     amxut_dm_load_odl(odl_defaults);
