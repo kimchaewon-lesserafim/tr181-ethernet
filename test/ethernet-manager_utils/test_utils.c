@@ -99,6 +99,8 @@ static const char* odl_config = "../common/mock.odl";
 static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
+static const char* odl_mock_sfp = "../common/mock_sfp_dm.odl";
+
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -125,6 +127,7 @@ int test_dm_setup(UNUSED void** state) {
     amxb_register(bus_ctx, &dm);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_sfp, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);

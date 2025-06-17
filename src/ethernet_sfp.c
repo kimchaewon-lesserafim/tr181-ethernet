@@ -175,7 +175,6 @@ static int ethernet_sfp_subscribe(ethernet_info_t* ethernet) {
     amxb_subscription_delete(&(ethernet->sfp_subscription));
     amxb_subscription_new(&(ethernet->sfp_subscription), ctx, amxc_string_get(&sfp_path_dot, 0), "contains('parameters.SFPPresent')", _ethernet_sfp_cage_cb, ethernet);
     when_null_trace(ethernet->sfp_subscription, exit, WARNING, "Failed to create subscription for %s", amxc_string_get(&sfp_path_dot, 0));
-
     ethernet_sfp_update(ethernet, amxc_string_get(&sfp_path_dot, 0));
 
     rv = 0;

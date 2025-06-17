@@ -92,6 +92,7 @@ static const char* odl_config = "../common/mock.odl";
 static const char* odl_nm = "../common/mock_netmodel.odl";
 static const char* odl_defs = "../../odl/ethernet-manager_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
+static const char* odl_mock_sfp = "../common/mock_sfp_dm.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -118,6 +119,7 @@ int test_dm_setup(UNUSED void** state) {
     amxb_register(bus_ctx, &dm);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_sfp, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_nm, root_obj), 0);
@@ -377,6 +379,59 @@ void test_interface_led(UNUSED void** state) {
     tmp_str = amxd_object_get_value(cstring_t, led_obj, "Status", NULL);
     assert_string_equal(tmp_str, "Disabled");
     free(tmp_str);
+}
+
+void test_interface_sfp(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* interface_obj = NULL;
+
+    // SFPReferenceList is set to a valid SFP cage
+    interface_obj = amxd_dm_findf(&dm, "Ethernet.Interface.SFP_ETH.");
+    assert_non_null(interface_obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "Status"), NULL), "Down");
+
+    // Update the SFP DM to simulate not connected cage (SFPPresent=0 && SFPType OK)
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "SFPs.SFPCage.1");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(bool, &trans, "SFPPresent", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "Status"), NULL), "NotPresent");
+
+    // Update the SFP DM to simulate connected cage (SFPPresent=1 && SFPType OK)
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "SFPs.SFPCage.1");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(bool, &trans, "SFPPresent", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "Status"), NULL), "Down");
+
+    // Update the SFP DM to simulate not connected cage with invalid type (SFPPresent=0 && SFPType NOK)
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "SFPs.SFPCage.1");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(bool, &trans, "SFPPresent", false);
+    amxd_trans_set_value(bool, &trans, "SFPType", "MoCA");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "Status"), NULL), "NotPresent");
+
+    // Update the SFP DM to simulate connected cage with invalid type (SFPPresent=1 && SFPType NOK)
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "SFPs.SFPCage.1");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(bool, &trans, "SFPPresent", true);
+    amxd_trans_set_value(bool, &trans, "SFPType", "MoCA");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(interface_obj, "Status"), NULL), "NotPresent");
+
 }
 
 void test_link_create(UNUSED void** state) {

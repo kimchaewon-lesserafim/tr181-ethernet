@@ -14,6 +14,12 @@
             parameter DefaultController = "mod-eth-dummy";
             parameter LEDController = "mod-led-dummy";
         }
+        instance add(Alias = "SFP_ETH", Name = "eth_sfp") {
+            parameter Upstream = "true";
+            parameter Enable = "true";
+            parameter SFPReferenceList = "SFPs.SFPCage.1.";
+            parameter SFPSupportedType = "NG-PON2,OTHER";
+        }
         instance add("ETH1", Name = "eth1") {
             parameter Enable = "true";
             parameter DefaultController = "mod-eth-dummy";
