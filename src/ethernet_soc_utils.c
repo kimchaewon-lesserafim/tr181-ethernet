@@ -209,7 +209,7 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
 
     amxc_var_clean(&args);
     amxc_var_clean(&ret);
-    when_failed_trace(rv, exit, INFO, "Failed to call send-magic-packet, return '%d'", rv)
+    when_failed_trace(rv, exit, INFO, "Failed to call send-magic-packet, return '%d'", rv);
 
     rv = 0;
 

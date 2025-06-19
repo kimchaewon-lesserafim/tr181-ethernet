@@ -113,17 +113,17 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     rv = inet_pton(AF_INET, ipAddress, &(addr.sin_addr));
-    when_true_trace(rv <= 0, exit, ERROR, "inet_pton: invalid IP addres '%s' - (%d) (%s)", ipAddress, errno, strerror(errno)); 
-    
-    rv = sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr)); 
-    when_true_trace(rv < 0, exit, ERROR, "sendto: (%d) - (%s)", errno, strerror(errno)); 
+    when_true_trace(rv <= 0, exit, ERROR, "inet_pton: invalid IP addres '%s' - (%d) (%s)", ipAddress, errno, strerror(errno));
+
+    rv = sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr));
+    when_true_trace(rv < 0, exit, ERROR, "sendto: (%d) - (%s)", errno, strerror(errno));
     
     close(sockfd);
     amxc_var_clean(&params); 
     return 0;
 
 exit:
-    if (sockfd >= 0) {
+    if(sockfd >= 0) {
         close(sockfd);
     }
     amxc_var_clean(&params);
@@ -157,7 +157,7 @@ void wakeOnLan(const char* macAddress, const char* password) {
     unsigned char magicPacket[PACKET_SIZE] = {0};
 
     rv = constructMagicPacket(macAddress, password, magicPacket);
-    if (rv == 0) {
+    if(rv == 0) {
         sendMagicPacket(ipAddress, port, magicPacket);
     }    
 }
@@ -200,7 +200,7 @@ int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* ma
     return 0;
 
 exit:
-    if (sockfd >= 0) {
+    if(sockfd >= 0) {
         close(sockfd);
     }
     amxc_var_clean(&params);
@@ -214,7 +214,7 @@ void wakeOnLanIPv6(const char* macAddress, const char* password) {
     unsigned char magicPacket[PACKET_SIZE] = {0};
 
     rv = constructMagicPacket(macAddress, password, magicPacket);
-    if (rv == 0) {
+    if(rv == 0) {
         sendMagicPacketIPv6(ipAddress, port, magicPacket);
     }
 }
