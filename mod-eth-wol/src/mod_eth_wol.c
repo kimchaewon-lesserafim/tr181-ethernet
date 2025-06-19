@@ -62,8 +62,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 #include "mod_eth_wol.h"
 
+#include <errno.h>
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp_signal.h>
+#include <amxp/amxp_slot.h>
+#include <amxd/amxd_types.h>
+#include <amxb/amxb.h>
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -80,141 +88,135 @@
 int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicPacket) {
     struct sockaddr_in addr;
     struct ifreq ifr;
-    char send_interface[10] = "br-lan";
+    const char* send_interface = NULL;
+    amxc_var_t params;
+    amxc_var_init(&params);
     int sockfd;
     int broadcastEnable = 1;
+    int rv = -1;
+    
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-    if(sockfd < 0) {
-        perror("socket");
-        return -1;
-    }
+    when_true_trace(sockfd < 0, exit, ERROR, "socket: (%d) - (%s)", errno, strerror(errno));
+
+    amxb_get(amxb_be_who_has("IP."), "IP.Interface.[Alias=='lan'].Name", 0, &params, 5);
+    send_interface = amxc_var_constcast(cstring_t, amxc_var_get_path(amxc_var_get_first(amxc_var_get_index(&params, 0, AMXC_VAR_FLAG_DEFAULT)), "Name", AMXC_VAR_FLAG_DEFAULT));
 
     memset(&ifr, 0x00, sizeof(ifr));
     strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0) {
-        close(sockfd);
-        return -1;
-    }
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &broadcastEnable, sizeof(broadcastEnable)) < 0) {
-        perror("setsockopt");
-        close(sockfd);
-        return -1;
-    }
+    rv = setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr));
+    when_true_trace(rv < 0, exit, ERROR, "setsockopt(SO_BINDTODEVICE): (%d) - (%s)", errno, strerror(errno));
 
+    rv = setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &broadcastEnable, sizeof(broadcastEnable));
+    when_true_trace(rv < 0, exit, ERROR, "setsockopt(SO_BROADCAST): (%d) - (%s)", errno, strerror(errno));
+   
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
-    if(inet_pton(AF_INET, ipAddress, &(addr.sin_addr)) <= 0) {
-        perror("inet_pton");
-        close(sockfd);
-        return -1;
-    }
-
-    if(sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr)) < 0) {
-        perror("sendto");
-        close(sockfd);
-        return -1;
-    }
-
+    rv = inet_pton(AF_INET, ipAddress, &(addr.sin_addr));
+    when_true_trace(rv <= 0, exit, ERROR, "inet_pton: invalid IP addres '%s' - (%d) (%s)", ipAddress, errno, strerror(errno)); 
+    
+    rv = sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr)); 
+    when_true_trace(rv < 0, exit, ERROR, "sendto: (%d) - (%s)", errno, strerror(errno)); 
+    
     close(sockfd);
+    amxc_var_clean(&params); 
     return 0;
+
+exit:
+    if (sockfd >= 0) {
+        close(sockfd);
+    }
+    amxc_var_clean(&params);
+    return rv;
 }
 
-void constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket) {
+int constructMagicPacket(const char* macAddress, const char* password, unsigned char* magicPacket) {
     unsigned char macAddr[MAC_ADDR_LEN];
+    int rv = -1;
+    int i = 0;
+    int passwordLen = 0;
 
     memset(magicPacket, 0xFF, 6);
-    sscanf(macAddress, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &macAddr[0], &macAddr[1], &macAddr[2], &macAddr[3], &macAddr[4], &macAddr[5]);
+    rv = sscanf(macAddress, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &macAddr[0], &macAddr[1], &macAddr[2], &macAddr[3], &macAddr[4], &macAddr[5]);
+    when_true_trace(rv != 6, exit, ERROR, "Invalid MAC Address format: '%s'", macAddress);
 
-    for(int i = 1; i <= 16; i++) {
-        for(int j = 0; j < MAC_ADDR_LEN; j++) {
-            magicPacket[i * MAC_ADDR_LEN + j] = macAddr[j];
-        }
+    for(i = 1; i <= 16; i++) {
+        memcpy(&magicPacket[i * MAC_ADDR_LEN], macAddr, MAC_ADDR_LEN);
     }
-    int passwordLen = strlen(password);
-    for(int i = 0; i < passwordLen; i++) {
-        magicPacket[6 + MAC_ADDR_LEN * 16 + i] = password[i];
-    }
+    passwordLen = strlen(password);
+    memcpy(&magicPacket[6 + MAC_ADDR_LEN * 16], password, passwordLen);
+    rv = 0;
+exit:
+    return rv;
 }
 
 void wakeOnLan(const char* macAddress, const char* password) {
     const char* ipAddress = "255.255.255.255";
     int port = 9;
+    int rv = -1;
     unsigned char magicPacket[PACKET_SIZE] = {0};
 
-    constructMagicPacket(macAddress, password, magicPacket);
-    sendMagicPacket(ipAddress, port, magicPacket);
+    rv = constructMagicPacket(macAddress, password, magicPacket);
+    if (rv == 0) {
+        sendMagicPacket(ipAddress, port, magicPacket);
+    }    
 }
 
 int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* magicPacket) {
     struct sockaddr_in6 addr;
     struct ifreq ifr;
-    char send_interface[10] = "br-lan";
+    const char* send_interface = NULL;
+    amxc_var_t params;
+    amxc_var_init(&params);
+    int rv = -1;
     int sockfd;
+
     sockfd = socket(AF_INET6, SOCK_DGRAM, 0);
-    if(sockfd < 0) {
-        perror("socket");
-        return -1;
-    }
+    when_true_trace(sockfd < 0, exit, ERROR, "socket: (%d) - (%s)", errno, strerror(errno));
+
+    amxb_get(amxb_be_who_has("IP."), "IP.Interface.[Alias=='lan'].Name", 0, &params, 5);
+    send_interface = amxc_var_constcast(cstring_t, amxc_var_get_path(amxc_var_get_first(amxc_var_get_index(&params, 0, AMXC_VAR_FLAG_DEFAULT)), "Name", AMXC_VAR_FLAG_DEFAULT));
 
     memset(&ifr, 0x00, sizeof(ifr));
     strncpy(ifr.ifr_ifrn.ifrn_name, send_interface, IFNAMSIZ);
-    if(setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr)) < 0) {
-        close(sockfd);
-        return -1;
-    }
+    rv = setsockopt(sockfd, SOL_SOCKET, SO_BINDTODEVICE, (char*) &ifr, sizeof(ifr));
+    when_true_trace(rv < 0, exit, ERROR, "setsockopt(SO_BINDTODEVICE): (%d) - (%s)", errno, strerror(errno));
+
     int hops = 1;
-    if(setsockopt(sockfd, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops)) < 0) {
-        perror("setsockopt");
-        close(sockfd);
-        return -1;
-    }
+    rv = setsockopt(sockfd, IPPROTO_IPV6, IPV6_MULTICAST_HOPS, &hops, sizeof(hops));
+    when_true_trace(rv < 0, exit, ERROR, "setsockopt(IPV6_MULTICAST_HOPS): failed (%d) - (%s)", errno, strerror(errno));
 
     memset(&addr, 0, sizeof(addr));
     addr.sin6_family = AF_INET6;
     addr.sin6_port = htons(port);
-    if(inet_pton(AF_INET6, ipAddress, &(addr.sin6_addr)) <= 0) {
-        perror("inet_pton");
-        close(sockfd);
-        return -1;
-    }
+    rv = inet_pton(AF_INET6, ipAddress, &(addr.sin6_addr));
+    when_true_trace(rv <= 0, exit, ERROR, "inet_pton: invalid IPv6 addres '%s' - (%d) (%s)", ipAddress, errno, strerror(errno));
 
-    if(sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr)) < 0) {
-        perror("sendto");
-        close(sockfd);
-        return -1;
-    }
+    rv = sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr));
+    when_true_trace(rv < 0, exit, ERROR, "sendto: (%d) - (%s)", errno, strerror(errno));
 
     close(sockfd);
+    amxc_var_clean(&params);
     return 0;
-}
 
-void constructMagicPacketIPv6(const char* macAddress, const char* password, unsigned char* magicPacket) {
-    unsigned char macAddr[MAC_ADDR_LEN];
-    int passwordLen = 0;
-
-    memset(magicPacket, 0xFF, 6);
-    sscanf(macAddress, "%hhx:%hhx:%hhx:%hhx:%hhx:%hhx", &macAddr[0], &macAddr[1], &macAddr[2], &macAddr[3], &macAddr[4], &macAddr[5]);
-
-    for(int i = 1; i <= 16; i++) {
-        for(int j = 0; j < MAC_ADDR_LEN; j++) {
-            magicPacket[i * MAC_ADDR_LEN + j] = macAddr[j];
-        }
+exit:
+    if (sockfd >= 0) {
+        close(sockfd);
     }
-
-    passwordLen = strlen(password);
-    for(int i = 0; i < passwordLen; i++) {
-        magicPacket[6 + MAC_ADDR_LEN * 16 + i] = password[i];
-    }
+    amxc_var_clean(&params);
+    return rv;
 }
 
 void wakeOnLanIPv6(const char* macAddress, const char* password) {
     const char* ipAddress = "ff02::1";
     int port = 9;
+    int rv = -1;
     unsigned char magicPacket[PACKET_SIZE] = {0};
 
-    constructMagicPacketIPv6(macAddress, password, magicPacket);
-    sendMagicPacketIPv6(ipAddress, port, magicPacket);
+    rv = constructMagicPacket(macAddress, password, magicPacket);
+    if (rv == 0) {
+        sendMagicPacketIPv6(ipAddress, port, magicPacket);
+    }
 }
 
 int send_magic_packet(UNUSED const char* function_name, amxc_var_t* params, UNUSED amxc_var_t* ret) {
@@ -224,6 +226,7 @@ int send_magic_packet(UNUSED const char* function_name, amxc_var_t* params, UNUS
 
     wakeOnLan(mac, password);
     wakeOnLanIPv6(mac, password);
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 

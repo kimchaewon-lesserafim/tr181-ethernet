@@ -69,7 +69,7 @@ extern "C"
 #endif
 
 amxd_status_t _EnableLink(amxd_object_t* obj, amxd_function_t* func, amxc_var_t* args, amxc_var_t* ret);
-
+amxd_status_t _SendMagicPacket(UNUSED amxd_object_t* object, UNUSED amxd_function_t* func, amxc_var_t* args, UNUSED amxc_var_t* ret);
 
 #ifdef __cplusplus
 }

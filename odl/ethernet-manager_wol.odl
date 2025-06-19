@@ -5,6 +5,10 @@
         */
         %persistent object WoL {
             /**
+             *RPC Method that lets a CPE send magic packet over its active Ethernet interface.
+             */
+            bool SendMagicPacket(%in %mandatory string MACAddress, %in string Password);
+            /**
              *When set to true, the CPE must send a magic packet over its active Ethernet interface.
              */
             %persistent bool SendMagicPacket;
@@ -17,6 +21,7 @@
              */
             %persistent string Password
             {
+                on action read call hide_value;
                 on action validate call check_maximum_length 6;
             }
         }

@@ -73,12 +73,9 @@ int sendMagicPacket(const char* ipAddress,
 int sendMagicPacketIPv6(const char* ipAddress,
                         int port,
                         const unsigned char* magicPacket);
-void constructMagicPacket(const char* macAddress,
-                          const char* password,
-                          unsigned char* magicPacket);
-void constructMagicPacketIPv6(const char* macAddress,
-                              const char* password,
-                              unsigned char* magicPacket);
+int constructMagicPacket(const char* macAddress,
+                         const char* password,
+                         unsigned char* magicPacket);
 void wakeOnLan(const char* macAddress,
                const char* password);
 void wakeOnLanIPv6(const char* macAddress,
