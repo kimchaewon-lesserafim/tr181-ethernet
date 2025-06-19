@@ -73,7 +73,13 @@
         %persistent %protected string VLANController = "mod-vlan-ioctl" {
             on action validate call check_is_empty_or_in "Ethernet.SupportedVLANControllers";
         }
-        
+
+        /**
+        * Configures the module that provides functionality to send Wake-on-LAN (WoL) magic packets
+        * to remotely power on network devices that support WoL.
+        *
+        * @version 1.0
+        */
         %persistent %protected string WOLController = "mod-eth-wol";
 
         /**

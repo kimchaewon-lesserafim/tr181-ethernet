@@ -185,11 +185,8 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     const char* wol_ctrl = NULL;
-    const char* password = NULL;
-    const char* mac = NULL;
 
     when_str_empty_trace(function, exit, ERROR, "No function provided to execute");
-    when_null_trace(object, exit, ERROR, "Can not execute %s, no object given", function);
 
     wol_ctrl = ethernet_get_wol_ctrl();
     if(str_empty(wol_ctrl)) {
@@ -201,10 +198,7 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    mac = GET_CHAR(amxd_object_get_param_value(object, "MACAddress"), NULL);
-    password = GET_CHAR(amxd_object_get_param_value(object, "Password"), NULL);
-
-    if((mac != NULL) && (password != NULL)) {
+    if((mac != NULL) && (strlen(mac) > 0) {
         amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
         amxc_var_add_key(cstring_t, &args, "password", password);
         amxc_var_add_key(cstring_t, &args, "mac", mac);
