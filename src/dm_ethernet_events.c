@@ -863,8 +863,8 @@ void _ethernet_wol_changed(UNUSED const char* const sig_name,
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     bool send_magic_packet = false;
-    const char *mac = NULL;
-    const char *password = NULL;
+    const char* mac = NULL;
+    const char* password = NULL;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_object_t* object = amxd_dm_signal_get_object(dm, data);
 
