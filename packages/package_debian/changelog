@@ -1,3 +1,9 @@
+ethernet-manager (5.2.2) unstable; urgency=medium
+
+  * [tr181-ethernet] Ethernet Energy Efficiency Status Doesn't Change After Enabling EEEEnable
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 Jun 2025 07:59:18 +0000
+
 ethernet-manager (5.2.1) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies

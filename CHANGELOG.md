@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.2.2 - 2025-06-19(07:59:18 +0000)
+
+### Other
+
+- [tr181-ethernet] Ethernet Energy Efficiency Status Doesn't Change After Enabling EEEEnable
+
 ## Release v5.2.1 - 2025-05-23(14:37:36 +0000)
 
 ### Other
