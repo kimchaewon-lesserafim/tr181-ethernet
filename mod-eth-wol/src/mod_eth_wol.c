@@ -94,7 +94,7 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
     int sockfd;
     int broadcastEnable = 1;
     int rv = -1;
-    
+
     sockfd = socket(AF_INET, SOCK_DGRAM, 0);
     when_true_trace(sockfd < 0, exit, ERROR, "socket: (%d) - (%s)", errno, strerror(errno));
 
@@ -108,7 +108,7 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
 
     rv = setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &broadcastEnable, sizeof(broadcastEnable));
     when_true_trace(rv < 0, exit, ERROR, "setsockopt(SO_BROADCAST): (%d) - (%s)", errno, strerror(errno));
-   
+
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
@@ -117,9 +117,9 @@ int sendMagicPacket(const char* ipAddress, int port, const unsigned char* magicP
 
     rv = sendto(sockfd, magicPacket, PACKET_SIZE, 0, (struct sockaddr*) &addr, sizeof(addr));
     when_true_trace(rv < 0, exit, ERROR, "sendto: (%d) - (%s)", errno, strerror(errno));
-    
+
     close(sockfd);
-    amxc_var_clean(&params); 
+    amxc_var_clean(&params);
     return 0;
 
 exit:
@@ -159,7 +159,7 @@ void wakeOnLan(const char* macAddress, const char* password) {
     rv = constructMagicPacket(macAddress, password, magicPacket);
     if(rv == 0) {
         sendMagicPacket(ipAddress, port, magicPacket);
-    }    
+    }
 }
 
 int sendMagicPacketIPv6(const char* ipAddress, int port, const unsigned char* magicPacket) {

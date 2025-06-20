@@ -218,7 +218,6 @@ exit:
     return rv;
 }
 
-
 int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
