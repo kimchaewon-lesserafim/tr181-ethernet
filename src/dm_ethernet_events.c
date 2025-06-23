@@ -861,7 +861,6 @@ void _ethernet_wol_changed(UNUSED const char* const sig_name,
                            const amxc_var_t* const data,
                            UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
-    int rv = -1;
     bool send_magic_packet = false;
     const char* mac = NULL;
     const char* password = NULL;
@@ -880,7 +879,7 @@ void _ethernet_wol_changed(UNUSED const char* const sig_name,
         amxd_trans_init(&trans);
         amxd_trans_select_object(&trans, object);
         amxd_trans_set_value(bool, &trans, "SendMagicPacket", false);
-        rv = amxd_trans_apply(&trans, ethernet_get_dm());
+        amxd_trans_apply(&trans, ethernet_get_dm());
         amxd_trans_clean(&trans);
     }
 
