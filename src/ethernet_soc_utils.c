@@ -198,7 +198,7 @@ int mod_wol_execute_function(const char* function, amxd_object_t* object) {
     amxc_var_init(&args);
     amxc_var_init(&ret);
 
-    if((mac != NULL) && (strlen(mac) > 0) {
+    if((mac != NULL) && (strlen(mac) > 0)) {
         amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
         amxc_var_add_key(cstring_t, &args, "password", password);
         amxc_var_add_key(cstring_t, &args, "mac", mac);
