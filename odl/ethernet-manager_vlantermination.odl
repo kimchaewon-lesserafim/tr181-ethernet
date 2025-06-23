@@ -122,8 +122,8 @@
             * See [Section 4.2.1/TR-181i2].
             *
             * When ManagementPort is set to true the CPE MUST set LowerLayers to reference
-            * all non-management VLANTermination entrys that are within the same Bridge instance
-            * (and update LowerLayers when subsequent non-management VLANTermination entrys are added
+            * all non-management VLANTermination entries that are within the same Bridge instance
+            * (and update LowerLayers when subsequent non-management VLANTermination entries are added
             * or deleted on that Bridge).
             * The Controller SHOULD NOT set LowerLayers in this case.
             *

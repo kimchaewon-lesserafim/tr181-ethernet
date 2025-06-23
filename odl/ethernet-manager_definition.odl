@@ -19,7 +19,7 @@
         %persistent %read-only %protected csv_string SupportedControllers = "mod-eth-lla,mod-eth-switch";
 
         /**
-        * Only vlan modules that are added to this comma seperated list can be configured
+        * Only vlan modules that are added to this comma separated list can be configured
         * in the VLANController parameter under Ethernet.
         * The name used should be the name of the so file without the extension.
         *
@@ -28,7 +28,7 @@
         %persistent %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl, mod-vlan-uci";
 
         /**
-        * Only RMONStats modules that are added to this comma seperated list can be configured
+        * Only RMONStats modules that are added to this comma separated list can be configured
         * in the RMONStatsController parameter under Ethernet.
         * The name used should be the name of the so file without the extension.
         *
