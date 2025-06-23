@@ -105,34 +105,34 @@ exit:
 }
 
 amxd_status_t _SendMagicPacket(UNUSED amxd_object_t* object,
-			       UNUSED amxd_function_t* func,
-			       amxc_var_t* args,
-			       UNUSED amxc_var_t* ret) {
+                               UNUSED amxd_function_t* func,
+                               amxc_var_t* args,
+                               UNUSED amxc_var_t* ret) {
     SAH_TRACEZ_IN(ME);
     const char* mac_address = NULL;
     const char* password = NULL;
     amxd_status_t status = amxd_status_unknown_error;
-    
+
     when_null_trace(args, exit, ERROR, "No arguments given");
-    
+
     mac_address = GET_CHAR(args, "MACAddress");
     when_str_empty_trace(mac_address, exit, ERROR, "No MACAddress given");
-    
+
     password = GET_CHAR(args, "Password");
-   
-    if (password != NULL && strlen(password) > 0) {
-        if (strlen(password) > 6) {
+
+    if((password != NULL) && (strlen(password) > 0)) {
+        if(strlen(password) > 6) {
             SAH_TRACEZ_ERROR(ME, "Password must not exceed 6 characters");
             status = amxd_status_invalid_arg;
             goto exit;
         }
     }
     if(mac_address != NULL) {
-	mod_wol_execute_function("send-magic-packet", mac_address, password);
+        mod_wol_execute_function("send-magic-packet", mac_address, password);
     }
 
     status = amxd_status_ok;
- 
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return status;
