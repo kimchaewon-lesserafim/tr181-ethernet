@@ -11,7 +11,7 @@
     %persistent object Ethernet {
         /**
         * Only modules that are added to this comma separated list can be configured
-        * in the Ethernet.DefaultController or Ethernet.Interface.{i}.DefaultController parameters.
+        * in the Ethernet.DefaultController or Ethernet.Interface.\{i\}.DefaultController parameters.
         * The name used should be the name of the so file without the extension.
         *
         * @version 1.0
@@ -38,7 +38,7 @@
 
         /**
         * Only modules that are added to this comma separated list can be configured
-        * in the Ethernet.LEDController or Ethernet.Interface.{i}.LEDController parameters.
+        * in the Ethernet.LEDController or Ethernet.Interface.\{i\}.LEDController parameters.
         * The name used should be the name of the so file without the extension.
         *
         * @version 1.0
