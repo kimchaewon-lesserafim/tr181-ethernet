@@ -181,7 +181,7 @@ static const char* ethernet_get_wol_ctrl(void) {
     return wol_ctrl_name;
 }
 
-int mod_wol_execute_function(const char* function, amxd_object_t* object) {
+int mod_wol_execute_function(const char* function, const char* mac, const char* password) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     const char* wol_ctrl = NULL;
