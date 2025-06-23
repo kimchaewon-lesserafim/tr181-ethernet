@@ -164,7 +164,7 @@ void test_can_sync_to_switch(UNUSED void** state) {
 
 void test_can_sync_led_to_switch(UNUSED void** state) {
     amxo_parser_t* parser = amxut_bus_parser();
-    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "prefix_"), NULL);
+    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "global_vendor_prefix_"), NULL);
     amxc_var_t ret;
     amxd_trans_t trans;
     amxc_string_t led_obj;

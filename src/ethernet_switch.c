@@ -237,7 +237,7 @@ static amxs_status_t ethernet_switch_sync_led_to_switch(amxs_sync_ctx_t* ctx) {
     amxs_status_t status = amxs_status_ok;
     amxs_sync_object_t* led_obj = NULL;
     amxo_parser_t* parser = ethernet_get_parser();
-    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "prefix_"), NULL);
+    const char* prefix = GET_CHAR(amxo_parser_get_config(parser, "global_vendor_prefix_"), NULL);
     amxc_string_t led_obj_name;
 
     amxc_string_init(&led_obj_name, 0);

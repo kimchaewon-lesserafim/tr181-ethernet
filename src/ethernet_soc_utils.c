@@ -222,7 +222,7 @@ int mod_ethernet_set_mtu(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxo_parser_t* parser = ethernet_get_parser();
-    const char* prefix = GETP_CHAR(&parser->config, "prefix_");
+    const char* prefix = GETP_CHAR(&parser->config, "global_vendor_prefix_");
     const char* mtu_mode_str = NULL;
     amxc_string_t tmp_str;
 

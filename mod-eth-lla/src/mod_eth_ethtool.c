@@ -518,7 +518,7 @@ static int ethernet_ethtool_eee_get(struct ifreq* ifr, struct ethtool_eee* eeecm
 
     eeecmd->cmd = ETHTOOL_GEEE;
     ifr->ifr_data = (char*) eeecmd;
-    when_failed_trace(ioctl(fd, SIOCETHTOOL, ifr), exit, ERROR, "ioctl call ETHTOOL_GEEE failed, %m - for device name %s", ifr->ifr_name);
+    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1 && errno != EOPNOTSUPP), exit, ERROR, "ioctl call ETHTOOL_GEEE failed, %m - for device name %s", ifr->ifr_name);
 
     rv = 0;
 exit:
@@ -744,6 +744,7 @@ int link_eee_set(UNUSED const char* function_name,
 
     if(eeecmd.supported && (eeecmd.eee_enabled != enabled)) {
         eeecmd.eee_enabled = enabled;
+        eeecmd.advertised = enabled ? eeecmd.supported : 0;
         when_failed_trace(ethernet_ethtool_eee_set(&ifr, &eeecmd), exit, ERROR, "Failed to set EEE settings");
     }
 #else

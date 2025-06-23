@@ -214,7 +214,7 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
     bool enable = GETP_BOOL(data, "parameters.Enable");
     amxo_parser_t* parser = ethernet_get_parser();
-    const char* prefix = GETP_CHAR(&parser->config, "prefix_");
+    const char* prefix = GETP_CHAR(&parser->config, "global_vendor_prefix_");
     const char* switch_port = NULL;
     amxc_string_t led;
 
