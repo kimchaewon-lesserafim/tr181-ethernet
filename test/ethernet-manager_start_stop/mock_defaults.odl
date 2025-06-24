@@ -4,5 +4,6 @@
         parameter DefaultController = "mod-eth-dummy";
         parameter SupportedVLANControllers = "mod-vlan-dummy";
         parameter VLANController = "mod-vlan-dummy";
+        parameter SupportedWOLControllers = "mod-wol-dummy";
     }
 }
