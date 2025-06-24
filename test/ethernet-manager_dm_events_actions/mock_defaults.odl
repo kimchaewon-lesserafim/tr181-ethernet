@@ -5,6 +5,7 @@
         parameter SupportedVLANControllers = "mod-vlan-dummy";
         parameter VLANController = "mod-vlan-dummy";
         parameter SupportedLEDControllers = "mod-led-dummy";
+        parameter SupportedWOLControllers = "mod-wol-dummy";
     }
 
     object Ethernet.Interface {
