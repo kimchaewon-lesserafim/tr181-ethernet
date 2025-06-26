@@ -1,0 +1,6 @@
+{
+    "Device.Ethernet.": {
+        "Order": 2,
+        "Param": "r--n"
+    }
+}
