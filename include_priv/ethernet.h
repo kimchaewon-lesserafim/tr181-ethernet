@@ -150,6 +150,8 @@ typedef struct _ethernet_info {
     amxb_subscription_t* netdev_status_subscription;   // subscription to be informed of status updates in NetDev
     amxb_subscription_t* netdev_new_link_subscription; // subscription to be informed of new matching links, added in NetDev
     amxb_subscription_t* netdev_mac_subscription;      // subscription to be informed of LLaddress updates in NetDev
+    amxb_subscription_t* sfp_subscription;             // subscription to be informed of SFP cage presence and type
+    char* sfp_path;
     uint32_t last_change;                              // time definition for time of last status change
     netmodel_query_t* query;                           // netmodel query for the ethernet link netdev name, used for VLANs
     char* link_name;                                   // Netdev name of the ethernet link, used for VLANs

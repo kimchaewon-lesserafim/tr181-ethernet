@@ -73,6 +73,7 @@
 #include "ethernet_events.h"
 #include "ethernet_mac.h"
 #include "ethernet_switch.h"
+#include "ethernet_sfp.h"
 
 #define ME "events"
 
@@ -196,18 +197,6 @@ static void ethernet_close_nm_query(ethernet_info_t* ethernet) {
     SAH_TRACEZ_OUT(ME);
 }
 
-static void ethernet_netdev_init(ethernet_info_t* ethernet) {
-    char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
-    netdev_link_added_subscription_new(ethernet);
-    netdev_link_state_subscription_new(ethernet);
-    if((mac_addr == NULL) || (*mac_addr == 0)) {
-        netdev_link_mac_address_subscription_new(ethernet);
-    } else {
-        set_mac_address(ethernet, mac_addr);
-    }
-    free(mac_addr);
-}
-
 void _ethernet_interface_added(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
@@ -217,11 +206,10 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     ethernet_info_t* ethernet = NULL;
     amxd_object_t* interface_templ_obj = amxd_dm_signal_get_object(dm, data);
     amxd_object_t* interface_obj = NULL;
-    const char* intf_name = GETP_CHAR(data, "parameters.Name");
-    bool enable = GETP_BOOL(data, "parameters.Enable");
     amxo_parser_t* parser = ethernet_get_parser();
     const char* prefix = GETP_CHAR(&parser->config, "global_vendor_prefix_");
-    const char* switch_port = NULL;
+    const char* const intf_name = GETP_CHAR(data, "parameters.Name");
+    const char* const sfp_reference = GETP_CHAR(data, "parameters.SFPReferenceList");
     amxc_string_t led;
 
     amxc_string_init(&led, 0);
@@ -239,53 +227,21 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
     ethernet->object = interface_obj;
     ethernet->type = ETHERNET_INTERFACE;
 
-    // Query NetDev or Switch
-    switch_port = GET_CHAR(amxd_object_get_param_value(interface_obj, "SwitchPort"), NULL);
-    if((switch_port == NULL) || (*switch_port == 0)) {
-        ethernet_netdev_init(ethernet);
-    } else {
-        ethernet_switch_init(interface_obj, ethernet, switch_port);
-    }
-
     amxc_string_setf(&led, "%sLED", prefix);
     ethernet->led_object = amxd_object_get_child(interface_obj, amxc_string_get(&led, 0));
     when_null_trace(ethernet->led_object, exit, ERROR, "Could not get the LED object instance");
     ethernet->led_object->priv = ethernet;
 
-    rv = dm_ethernet_ethtool_set_speed(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
-    }
-
-    rv = dm_ethernet_ethtool_set_eee(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write EEE mode for '%s'", ethernet->netdev_intf);
-    }
-
-    rv = dm_ethernet_ethtool_set_edpd(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
-    }
-
-    rv = ethernet_info_set_enabled(ethernet, enable);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
-                         enable ? "enable" : "disable", ethernet->netdev_intf, rv);
-    }
-
-    rv = mod_ethernet_set_mtu(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set MTU for '%s'", ethernet->netdev_intf);
-    }
-
-    rv = mod_ethernet_set_led(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to set LED for '%s'", ethernet->netdev_intf);
+    if(str_empty(sfp_reference)) {
+        ethernet_interface_init(ethernet);
+    } else {
+        SAH_TRACEZ_INFO(ME, "Interface %s is a SFP", ethernet->netdev_intf);
+        // First check SFP presence/type before initializing the interface
+        ethernet_sfp_init(ethernet, sfp_reference);
     }
 
 exit:
     amxc_string_clean(&led);
-    SAH_TRACEZ_OUT(ME);
     return;
 }
 

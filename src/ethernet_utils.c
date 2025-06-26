@@ -70,6 +70,7 @@
 #include "ethernet_soc_utils.h"
 #include "ethernet_ethtool_utils.h"
 #include "ethernet_mac.h"
+#include "ethernet_switch.h"
 
 #define ME "utils"
 
@@ -456,6 +457,8 @@ amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet) {
     amxs_sync_ctx_delete(&(*ethernet)->sync_from_switch);
     amxs_sync_ctx_delete(&(*ethernet)->sync_from_cpu_port);
     free((*ethernet)->netdev_intf);
+    free((*ethernet)->sfp_path);
+    amxb_subscription_delete(&(*ethernet)->sfp_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_status_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_new_link_subscription);
     amxb_subscription_delete(&(*ethernet)->netdev_mac_subscription);
@@ -498,6 +501,101 @@ int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
 exit:
     SAH_TRACEZ_OUT(ME);
     return ret;
+}
+
+
+static void ethernet_netdev_init(ethernet_info_t* ethernet) {
+    char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
+    netdev_link_added_subscription_new(ethernet);
+    netdev_link_state_subscription_new(ethernet);
+    if((mac_addr == NULL) || (*mac_addr == 0)) {
+        netdev_link_mac_address_subscription_new(ethernet);
+    } else {
+        set_mac_address(ethernet, mac_addr);
+    }
+    free(mac_addr);
+}
+
+void ethernet_interface_init(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* switch_port = NULL;
+    bool enable = false;
+
+    when_null_trace(ethernet, exit, ERROR, "Interface can not be null, invalid argument");
+
+    // Query NetDev or Switch
+    switch_port = GET_CHAR(amxd_object_get_param_value(ethernet->object, "SwitchPort"), NULL);
+    if(str_empty(switch_port)) {
+        ethernet_netdev_init(ethernet);
+    } else {
+        ethernet_switch_init(ethernet->object, ethernet, switch_port);
+    }
+
+    rv = dm_ethernet_ethtool_set_speed(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+    }
+
+    rv = dm_ethernet_ethtool_set_eee(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write EEE mode for '%s'", ethernet->netdev_intf);
+    }
+
+    rv = dm_ethernet_ethtool_set_edpd(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
+    }
+
+    enable = amxd_object_get_value(bool, ethernet->object, "Enable", NULL);
+    rv = ethernet_info_set_enabled(ethernet, enable);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
+                         enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+    }
+
+    rv = mod_ethernet_set_mtu(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set MTU for '%s'", ethernet->netdev_intf);
+    }
+
+    rv = mod_ethernet_set_led(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to set LED for '%s'", ethernet->netdev_intf);
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+amxd_status_t dm_ethernet_interface_reset(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_dm_t* dm = ethernet_get_dm();
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+
+    when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
+    when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
+
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, ethernet->object);
+    amxd_trans_set_value(int32_t, &trans, "CurrentBitRate", 0);
+    amxd_trans_set_value(cstring_t, &trans, "CurrentDuplexMode", "Unknown");
+    amxd_trans_set_value(bool, &trans, "EDPDCapability", false);
+    amxd_trans_set_value(cstring_t, &trans, "EDPDStatus", "Disabled");
+    amxd_trans_set_value(bool, &trans, "EEECapability", false);
+    amxd_trans_set_value(cstring_t, &trans, "EEEStatus", "Disabled");
+    amxd_trans_set_value(cstring_t, &trans, "MACAddress", "");
+
+    rv = amxd_trans_apply(&trans, dm);
+    when_failed_trace(rv, exit, ERROR, "Failed to reset datamodel for ethernet interface '%s' with error code %d", amxd_object_get_name(ethernet->object, AMXD_OBJECT_NAMED), rv);
+
+exit:
+    amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 int link_disable_arp(ethernet_info_t* ethernet, bool noarp) {
