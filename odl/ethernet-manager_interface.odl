@@ -142,9 +142,7 @@
             *
             * @version 1.0
             */
-            %persistent %read-only bool Upstream {
-                on action validate call ethernet_check_interface_upstream;
-            }
+            %persistent %read-only bool Upstream;
 
             /**
             * [MACAddress] The MAC Address of the interface.
