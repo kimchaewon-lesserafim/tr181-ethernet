@@ -77,6 +77,8 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
 int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable);
+void ethernet_interface_init(ethernet_info_t* ethernet);
+amxd_status_t dm_ethernet_interface_reset(ethernet_info_t* ethernet);
 int link_disable_arp(ethernet_info_t* ethernet, bool noarp);
 amxd_status_t rmonstats_info_new(ethernet_rmonstats_info_t** rmonstats_info, bool enable);
 amxd_status_t rmonstats_info_clean(ethernet_rmonstats_info_t** rmonstats_info);
