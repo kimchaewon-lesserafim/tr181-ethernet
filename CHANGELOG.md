@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.3.0 - 2025-06-26(17:04:05 +0000)
+
+### New
+
+- add ACLs permissions for cwmp user
+
 ## Release v5.2.3 - 2025-06-26(16:57:33 +0000)
 
 ## Release v5.2.2 - 2025-06-19(07:59:18 +0000)
