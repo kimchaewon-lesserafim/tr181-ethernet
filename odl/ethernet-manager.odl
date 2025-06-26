@@ -60,7 +60,7 @@
     //section for Ethernet Interfaces
     nm_intfs = {
         InstancePath = "Ethernet.Interface.",
-        Tags = "eth_intf netdev",
+        Tags = "eth_intf",
         Prefix = "ethIntf-"
     };
 
