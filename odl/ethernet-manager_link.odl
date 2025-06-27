@@ -44,7 +44,7 @@
             *
             * @version 1.0
             */
-            %read-only string Status = "Down" {
+            %read-only string Status = "NotPresent" {
                 on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
             }
 

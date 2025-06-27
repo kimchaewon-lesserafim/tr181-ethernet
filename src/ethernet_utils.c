@@ -267,6 +267,9 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
     const char* new_status = NULL;
+    bool present = true;
+    bool enable = false;
+
     amxd_trans_init(&trans);
 
     when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
@@ -275,6 +278,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 
     if(strcmp(status, "notpresent") == 0) {
         new_status = "NotPresent";
+        present = false;
     } else if(strcmp(status, "down") == 0) {
         new_status = "Down";
     } else if(strcmp(status, "lowerlayerdown") == 0) {
@@ -289,15 +293,32 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
         new_status = "Unknown";
     }
 
-    if(strcmp(status, "up") == 0) {
+    if(!ethernet->present && present) {
+        // Ethernet is now present, set configs
+        ethernet->present = present;
+        handle_mac_address(ethernet);
         if(ethernet->type == ETHERNET_INTERFACE) {
             dm_ethernet_ethtool_update_speed(ethernet);
             dm_ethernet_ethtool_update_eee(ethernet);
             dm_ethernet_ethtool_update_edpd(ethernet);
+
+        } else if(ethernet->type == ETHERNET_LINK) {
+            set_link_arp(ethernet);
         }
-        handle_mac_address(ethernet);
+        enable = amxd_object_get_value(bool, ethernet->object, "Enable", NULL);
+        ethernet_info_set_enabled(ethernet, enable);
     } else {
-        reset_ethtool(ethernet);
+        ethernet->present = present;
+        if(strcmp(status, "up") == 0) {
+            if(ethernet->type == ETHERNET_INTERFACE) {
+                dm_ethernet_ethtool_update_speed(ethernet);
+                dm_ethernet_ethtool_update_eee(ethernet);
+                dm_ethernet_ethtool_update_edpd(ethernet);
+            }
+            handle_mac_address(ethernet);
+        } else {
+            reset_ethtool(ethernet);
+        }
     }
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
@@ -410,6 +431,70 @@ exit:
     return;
 }
 
+static void ethernet_link_status_cb(UNUSED const char* sig,
+                                    const amxc_var_t* data,
+                                    void* priv) {
+    SAH_TRACEZ_IN(ME);
+    ethernet_info_t* ethernet = (ethernet_info_t*) priv;
+    const char* status = NULL;
+    amxc_string_t status_str;
+
+    amxc_string_init(&status_str, 0);
+
+    when_null_trace(ethernet, exit, ERROR, "Private data is NULL");
+
+    status = amxc_var_constcast(cstring_t, data);
+    when_null_trace(status, exit, ERROR, "Received NULL instead of a string");
+    SAH_TRACEZ_INFO(ME, "Ethernet Interface %s status changing to %s", ethernet->netdev_intf, status);
+
+    amxc_string_set(&status_str, status);
+    if(strcmp(status, "Error") != 0) {
+        amxc_string_to_lower(&status_str);
+    }
+
+    dm_ethernet_update_status(ethernet, amxc_string_get(&status_str, 0));
+exit:
+    amxc_string_clean(&status_str);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+int ethernet_link_create_nm_query(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
+    when_null_trace(llayers, exit, ERROR, "Failed to get LowerLayers parameter for %s", ethernet->netdev_intf);
+
+    if(ethernet->query != NULL) {
+        netmodel_closeQuery(ethernet->query);
+        ethernet->query = NULL;
+    }
+
+    ethernet->query = netmodel_openQuery_getFirstParameter(llayers,
+                                                           "ethernet-manager",
+                                                           "Status_ext",
+                                                           "",
+                                                           "down",
+                                                           ethernet_link_status_cb,
+                                                           ethernet);
+
+    when_null_trace(ethernet->query, exit, ERROR,
+                    "Failed to create netmodel query for Status on intf %s", llayers);
+    rv = 0;
+
+exit:
+    free(llayers);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+void ethernet_link_close_nm_query(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    netmodel_closeQuery(ethernet->query);
+    ethernet->query = NULL;
+    SAH_TRACEZ_OUT(ME);
+}
+
 /**
  * @brief Initialize a new ethernet info structure
  * @param ethernet pointer to ethernet info structure
@@ -482,6 +567,8 @@ int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable) {
 
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
     when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_false_trace(ethernet->present, exit, ERROR, "Interface should be present for %s", ethernet->netdev_intf);
+
     if(ethernet->type != ETHERNET_INTERFACE) {
         char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
         if((llayers != NULL) && (*llayers != 0)) {
@@ -524,31 +611,32 @@ void ethernet_interface_init(ethernet_info_t* ethernet) {
     // Query NetDev or Switch
     switch_port = GET_CHAR(amxd_object_get_param_value(ethernet->object, "SwitchPort"), NULL);
     if(str_empty(switch_port)) {
+        // Interface config will be set once Status != NotPresent
         ethernet_netdev_init(ethernet);
     } else {
         ethernet_switch_init(ethernet->object, ethernet, switch_port);
-    }
 
-    rv = dm_ethernet_ethtool_set_speed(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
-    }
+        rv = dm_ethernet_ethtool_set_speed(ethernet);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to write bitrate and duplex mode for '%s'", ethernet->netdev_intf);
+        }
 
-    rv = dm_ethernet_ethtool_set_eee(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write EEE mode for '%s'", ethernet->netdev_intf);
-    }
+        rv = dm_ethernet_ethtool_set_eee(ethernet);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to write EEE mode for '%s'", ethernet->netdev_intf);
+        }
 
-    rv = dm_ethernet_ethtool_set_edpd(ethernet);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
-    }
+        rv = dm_ethernet_ethtool_set_edpd(ethernet);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
+        }
 
-    enable = amxd_object_get_value(bool, ethernet->object, "Enable", NULL);
-    rv = ethernet_info_set_enabled(ethernet, enable);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
-                         enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+        enable = amxd_object_get_value(bool, ethernet->object, "Enable", NULL);
+        rv = ethernet_info_set_enabled(ethernet, enable);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
+                             enable ? "enable" : "disable", ethernet->netdev_intf, rv);
+        }
     }
 
     rv = mod_ethernet_set_mtu(ethernet);
@@ -595,7 +683,7 @@ exit:
     return rv;
 }
 
-int link_disable_arp(ethernet_info_t* ethernet, bool noarp) {
+int set_link_arp(ethernet_info_t* ethernet) {
     int rv = -1;
     amxc_var_t data;
     amxc_var_t ret;
@@ -606,13 +694,14 @@ int link_disable_arp(ethernet_info_t* ethernet, bool noarp) {
 
     when_null_trace(ethernet, exit, ERROR, "interface can not be null, invalid argument");
     when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
-    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
-
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Interface name can not be empty");
+    when_false_trace(ethernet->present, exit, ERROR, "Interface should be present for %s", ethernet->netdev_intf);
+
+    ctrl = mod_ctrl_get(ethernet->object, ETH_LLA_CTRL);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
-    amxc_var_add_key(bool, &data, "noarp", noarp);
+    amxc_var_add_key(bool, &data, "noarp", amxd_object_get_value(bool, ethernet->object, "NoARP", NULL));
 
     SAH_TRACEZ_INFO(ME, "Calling link-disable-arp implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
     rv = amxm_execute_function(ctrl, MOD_ETH_LLA_CTRL, "link-disable-arp", &data, &ret);
