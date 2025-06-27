@@ -123,7 +123,7 @@ include "ethernet-manager_rmonstats.odl";
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.MACAddress")';
     on event "dm:object-changed" call ethernet_enable_changed
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.Enable")';
-    on event "dm:object-changed" call ethernet_link_noarp_changed
+    on event "dm:object-changed" call ethernet_set_link_noarp
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.NoARP")';
 
     // VLANTermination events

@@ -355,6 +355,9 @@ void ethernet_switch_init(amxd_object_t* interface_obj,
                           const char* switch_port) {
     amxd_object_t* stats = amxd_object_findf(interface_obj, "Stats.");
 
+    // Considers interface from switch manager are always present
+    ethernet->present = true;
+
     ethernet_switch_setup_sync(interface_obj, ethernet, switch_port);
     amxd_object_add_action_cb(stats, action_object_read, ethernet_switch_get_stats, NULL);
 }

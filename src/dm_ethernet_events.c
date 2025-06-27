@@ -255,9 +255,7 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     amxd_object_t* link_templ_obj = amxd_dm_signal_get_object(dm, data);
     amxd_object_t* link_obj = NULL;
     const char* intf_name = GETP_CHAR(data, "parameters.Name");
-    bool enable = GETP_BOOL(data, "parameters.Enable");
-    bool noarp = GETP_BOOL(data, "parameters.NoARP");
-    int ret = -1;
+    const char* llayers = GETP_CHAR(data, "parameters.LowerLayers");
 
     when_str_empty_trace(intf_name, exit, ERROR, "Link Name not set");
     when_null_trace(link_templ_obj, exit, ERROR, "Could not get template object");
@@ -273,15 +271,14 @@ void _ethernet_link_added(UNUSED const char* const sig_name,
     ethernet->object = link_obj;
     ethernet->type = ETHERNET_LINK;
 
-    handle_mac_address(ethernet);
-
-    netdev_link_added_subscription_new(ethernet);
-    netdev_link_state_subscription_new(ethernet);
-
-    link_disable_arp(ethernet, noarp);
-    ret = ethernet_info_set_enabled(ethernet, enable);
-    when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
-                      enable ? "enable" : "disable", ethernet->netdev_intf, ret);
+    if(str_empty(llayers)) {
+        // No LowerLayers, directly monitor Status from netdev
+        netdev_link_added_subscription_new(ethernet);
+        netdev_link_state_subscription_new(ethernet);
+    } else {
+        // Otherwise monitor lowerlayer Status from netmodel
+        ethernet_link_create_nm_query(ethernet);
+    }
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -310,28 +307,6 @@ exit:
     return;
 }
 
-void _ethernet_link_noarp_changed(UNUSED const char* const sig_name,
-                                  const amxc_var_t* const data,
-                                  UNUSED void* const priv) {
-    SAH_TRACEZ_IN(ME);
-    int ret = -1;
-    amxd_object_t* obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
-    ethernet_info_t* ethernet = NULL;
-    bool noarp = GETP_BOOL(data, "parameters.NoARP.to");
-
-    when_null_trace(obj, exit, ERROR, "Could not get object");
-    ethernet = (ethernet_info_t*) obj->priv;
-    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
-
-    ret = link_disable_arp(ethernet, noarp);
-    when_failed_trace(ret, exit, ERROR, "Failed to %s interface '%s': %d",
-                      noarp ? "NoARP" : "ARP", ethernet->netdev_intf, ret);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return;
-}
-
 void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
@@ -353,6 +328,7 @@ void _ethernet_vlanterm_added(UNUSED const char* const sig_name,
     vlanterm_obj->priv = ethernet;
     ethernet->object = vlanterm_obj;
     ethernet->type = ETHERNET_VLANTERMINATION;
+    ethernet->present = true;
 
     netdev_link_added_subscription_new(ethernet);
 
@@ -509,6 +485,26 @@ void _ethernet_link_mac_changed(UNUSED const char* const sig_name,
 
 exit:
     free(mac_addr);
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+void _ethernet_set_link_noarp(UNUSED const char* const sig_name,
+                              const amxc_var_t* const data,
+                              UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    int ret = -1;
+    amxd_object_t* obj = amxd_dm_signal_get_object(ethernet_get_dm(), data);
+    ethernet_info_t* ethernet = NULL;
+
+    when_null_trace(obj, exit, ERROR, "Could not get object");
+    ethernet = (ethernet_info_t*) obj->priv;
+    when_null_trace(ethernet, exit, ERROR, "Object private data is null");
+
+    ret = set_link_arp(ethernet);
+    when_failed_trace(ret, exit, ERROR, "Failed to set NoARP config for interface '%s': %d", ethernet->netdev_intf, ret);
+
+exit:
     SAH_TRACEZ_OUT(ME);
     return;
 }

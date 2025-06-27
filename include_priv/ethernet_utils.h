@@ -74,12 +74,14 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
 void netdev_link_added_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_state_subscription_new(ethernet_info_t* ethernet);
 void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet);
+int ethernet_link_create_nm_query(ethernet_info_t* ethernet);
+void ethernet_link_close_nm_query(ethernet_info_t* ethernet);
 amxd_status_t ethernet_info_new(ethernet_info_t** ethernet, const char* netdev_intf);
 amxd_status_t ethernet_info_clean(ethernet_info_t** ethernet);
 int ethernet_info_set_enabled(ethernet_info_t* ethernet, bool enable);
 void ethernet_interface_init(ethernet_info_t* ethernet);
 amxd_status_t dm_ethernet_interface_reset(ethernet_info_t* ethernet);
-int link_disable_arp(ethernet_info_t* ethernet, bool noarp);
+int set_link_arp(ethernet_info_t* ethernet);
 amxd_status_t rmonstats_info_new(ethernet_rmonstats_info_t** rmonstats_info, bool enable);
 amxd_status_t rmonstats_info_clean(ethernet_rmonstats_info_t** rmonstats_info);
 
