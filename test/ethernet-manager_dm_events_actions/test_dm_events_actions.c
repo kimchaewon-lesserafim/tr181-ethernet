@@ -251,11 +251,12 @@ void test_interface_upstream(UNUSED void** state) {
     amxd_trans_clean(&trans);
     handle_events();
 
+    // It should be allow to have more than one instance marked as upstream
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Ethernet.Interface.ETH1.");
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_set_value(bool, &trans, "Upstream", true);
-    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 }
