@@ -127,8 +127,6 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     ethernet.dm = dm;
     ethernet.parser = parser;
-    ethernet.netdev_ctx = amxb_be_who_has("NetDev.");
-    when_null_trace(ethernet.netdev_ctx, exit, ERROR, "failed to get bus context for NetDev");
 
     when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel");
 
@@ -174,7 +172,6 @@ static int ethernet_clean(void) {
     SAH_TRACEZ_IN(ME);
     ethernet.dm = NULL;
     ethernet.parser = NULL;
-    ethernet.netdev_ctx = NULL;
 
     amxm_close_all();
     netmodel_cleanup();
@@ -187,10 +184,6 @@ static int ethernet_clean(void) {
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void) {
     return ethernet.dm;
-}
-
-amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void) {
-    return ethernet.netdev_ctx;
 }
 
 amxo_parser_t* PRIVATE ethernet_get_parser(void) {

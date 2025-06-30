@@ -138,7 +138,6 @@ typedef enum _ethernet_instance_type {
 typedef struct _ethernet_app {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
-    amxb_bus_ctx_t* netdev_ctx;
     bool vlan_mods_are_loaded;
     bool led_mods_are_loaded;
 } ethernet_app_t;
@@ -178,7 +177,6 @@ typedef struct _ethernet_rmonstats_info {
 } ethernet_rmonstats_info_t;
 
 amxd_dm_t* PRIVATE ethernet_get_dm(void);
-amxb_bus_ctx_t* PRIVATE ethernet_get_netdev_ctx(void);
 amxo_parser_t* PRIVATE ethernet_get_parser(void);
 bool PRIVATE ethernet_vlan_mods_are_loaded(void);
 bool PRIVATE ethernet_led_mods_are_loaded(void);

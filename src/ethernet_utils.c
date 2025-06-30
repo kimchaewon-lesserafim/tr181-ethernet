@@ -173,7 +173,7 @@ exit:
 static void netdev_link_get_initial_mac(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = AMXB_ERROR_UNKNOWN;
-    amxb_bus_ctx_t* ctx = ethernet_get_netdev_ctx();
+    amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t rel_path;
     amxc_var_t data;
     amxd_trans_t trans;
@@ -183,7 +183,8 @@ static void netdev_link_get_initial_mac(ethernet_info_t* ethernet) {
     amxc_var_init(&data);
     amxd_trans_init(&trans);
 
-    when_null_trace(ctx, exit, ERROR, "failed to find a bus context providing NetDev")
+    ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context for NetDev");
 
     amxc_string_setf(&rel_path, "NetDev.Link.[Name==\"%s\"].LLAddress", ethernet->netdev_intf);
     rv = amxb_get(ctx, amxc_string_get(&rel_path, 0), 0, &data, 1);
@@ -215,13 +216,17 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
                                       void* const priv) {
     SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = NULL;
+    amxb_bus_ctx_t* ctx = NULL;
     char* mac_addr = NULL;
 
     when_null_trace(priv, exit, ERROR, "private data should data");
     ethernet = (ethernet_info_t*) priv;
 
+    ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context for NetDev");
+
     SAH_TRACEZ_INFO(ME, "%s interface was added to NetDev", ethernet->netdev_intf);
-    netdev_link_get_initial_state(ethernet, ethernet_get_netdev_ctx());
+    netdev_link_get_initial_state(ethernet, ctx);
 
     mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
     if((ethernet->type == ETHERNET_INTERFACE) && str_empty(mac_addr)) {
@@ -350,8 +355,8 @@ void netdev_link_added_subscription_new(ethernet_info_t* ethernet) {
     when_null(ethernet, exit);
     when_null_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
-    ctx = ethernet_get_netdev_ctx();
-    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
+    ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context for NetDev");
 
     amxc_string_setf(&expr, "notification == 'dm:instance-added' && path == 'NetDev.Link.' " \
                      "&& parameters.Alias == '%s'", ethernet->netdev_intf);
@@ -380,8 +385,8 @@ void netdev_link_state_subscription_new(ethernet_info_t* ethernet) {
     when_null(ethernet, exit);
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
-    ctx = ethernet_get_netdev_ctx();
-    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
+    ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context for NetDev");
 
     amxc_string_setf(&expr, "eobject == 'NetDev.Link.[%s].' && "
                      "contains('parameters.State')", ethernet->netdev_intf);
@@ -414,8 +419,8 @@ void netdev_link_mac_address_subscription_new(ethernet_info_t* ethernet) {
     when_null(ethernet, exit);
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
-    ctx = ethernet_get_netdev_ctx();
-    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
+    ctx = amxb_be_who_has("NetDev.");
+    when_null_trace(ctx, exit, ERROR, "Failed to get bus context for NetDev");
 
     amxc_string_setf(&expr, "eobject == 'NetDev.Link.[%s].' && "
                      "contains('parameters.LLAddress')", ethernet->netdev_intf);
