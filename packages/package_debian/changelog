@@ -1,3 +1,9 @@
+ethernet-manager (5.4.0) unstable; urgency=medium
+
+  * - Multiple interfaces are not accepting the parameter 'Upstream' set to 'true'
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 01 Jul 2025 14:48:52 +0000
+
 ethernet-manager (5.3.0) unstable; urgency=medium
 
   * add ACLs permissions for cwmp user

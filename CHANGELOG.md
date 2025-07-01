@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.4.0 - 2025-07-01(14:48:51 +0000)
+
+### Other
+
+- - Multiple interfaces are not accepting the parameter 'Upstream' set to 'true'
+
 ## Release v5.3.0 - 2025-06-26(17:04:05 +0000)
 
 ### New
