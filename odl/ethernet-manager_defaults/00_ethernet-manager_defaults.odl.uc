@@ -5,6 +5,8 @@
         }
 {% if (BDfn.hasAnyUpstream()) : %}
 {% let moca_count=0; let xpon_count=0; let ethernet_count=0; let cellular_count=0 %}
+
+
 {# The default wan interface needs to be set first (ip manager refers to Ethernet.Link.2.)#}
 {% let DefaultItf = BD.Interfaces[BDfn.getUpstreamInterfaceIndex()] %}
 {% IntfIndex = BDfn.getInterfaceIndex(DefaultItf.Name, DefaultItf.Type); %}
