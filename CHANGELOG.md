@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.5.1 - 2025-07-10(16:40:23 +0000)
+
+### Other
+
+- - [networklayout.json] - ODL generator must support Cellular.AccessPoint as LowerLayers
+
 ## Release v5.5.0 - 2025-07-10(12:05:28 +0000)
 
 ### Other
