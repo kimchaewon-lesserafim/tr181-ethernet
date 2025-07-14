@@ -8,4 +8,3 @@ Architecture: amd64
 Depends: ${shlibs:Depends}
 Description: Amx Based tr181 ethernet
  Ambiorix Based Ethernet model
- 

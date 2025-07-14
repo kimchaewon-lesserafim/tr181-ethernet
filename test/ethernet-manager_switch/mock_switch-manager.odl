@@ -50,7 +50,7 @@
             */
             %read-only string Status {
                 default "Disabled";
-                on action validate call check_enum 
+                on action validate call check_enum
                     ["Disabled", "Enabled", "Error"];
             }
 
@@ -157,9 +157,9 @@
             *
             * The Unsupported value indicates that this physical interface does not support EEE,
             * in which case EEECapability will be false.
-            * 
+            *
             * Enumeration of:
-            * 
+            *
             *     Disabled
             *     Active
             *     Inactive

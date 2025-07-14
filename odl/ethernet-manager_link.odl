@@ -50,7 +50,7 @@
 
             /**
             * [Alias] A non-volatile unique key used to reference this instance.
-            * Alias provides a mechanism for a Controller to label this instance for future reference. 
+            * Alias provides a mechanism for a Controller to label this instance for future reference.
             *
             * @version 1.0
             */
@@ -73,10 +73,10 @@
             }
 
             /**
-            * Comma-separated list (maximum list length 1024) of strings. Each list item MUST 
+            * Comma-separated list (maximum list length 1024) of strings. Each list item MUST
             * be the Path Name of an interface object that is stacked immediately below this interface object.
             * If the referenced object is deleted, the corresponding item MUST be removed from the list.
-            *  See [Section 4.2.1/TR-181i2]. 
+            *  See [Section 4.2.1/TR-181i2].
             *
             * @version 1.0
             */
@@ -87,7 +87,7 @@
 
             /**
             * The MAC address used for packets sent via this interface. Provides the source MAC address for
-            * outgoing traffic and the destination MAC address for incoming traffic. 
+            * outgoing traffic and the destination MAC address for incoming traffic.
             *
             * @version 1.0
             */
@@ -111,12 +111,12 @@
             %persistent bool FlowControl;
 
             /**
-            * Disables or enables sending of ARP messages on the Ethernet link. 
+            * Disables or enables sending of ARP messages on the Ethernet link.
             * If true, the kernel will not send ARP requests and won’t send ARP replies.
             *
             * @version 1.0
             */
-            %persistent bool NoARP = false;            
+            %persistent bool NoARP = false;
 
             /**
             * Throughput statistics for this interface.
