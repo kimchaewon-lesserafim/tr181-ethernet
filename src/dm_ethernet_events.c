@@ -604,6 +604,7 @@ exit:
 }
 
 static amxd_status_t rmonstats_set_name(ethernet_rmonstats_info_t* rmonstats_info, const char* name) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_trans_t trans;
 
@@ -623,10 +624,12 @@ static amxd_status_t rmonstats_set_name(ethernet_rmonstats_info_t* rmonstats_inf
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static amxd_status_t rmonstats_set_vlanid(ethernet_rmonstats_info_t* rmonstats_info, ethernet_info_t* ethernet_info, bool set) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_trans_t trans;
     uint32_t vlanid = 0;
@@ -649,10 +652,12 @@ static amxd_status_t rmonstats_set_vlanid(ethernet_rmonstats_info_t* rmonstats_i
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static amxd_status_t rmonstats_set_status(ethernet_rmonstats_info_t* rmonstats_info) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_trans_t trans;
 
@@ -672,6 +677,7 @@ static amxd_status_t rmonstats_set_status(ethernet_rmonstats_info_t* rmonstats_i
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 

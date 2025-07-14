@@ -597,6 +597,7 @@ exit:
 
 
 static void ethernet_netdev_init(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
     char* mac_addr = amxd_object_get_value(cstring_t, ethernet->object, "MACAddress", NULL);
     netdev_link_added_subscription_new(ethernet);
     netdev_link_state_subscription_new(ethernet);
@@ -606,6 +607,7 @@ static void ethernet_netdev_init(ethernet_info_t* ethernet) {
         set_mac_address(ethernet, mac_addr);
     }
     free(mac_addr);
+    SAH_TRACEZ_OUT(ME);
 }
 
 void ethernet_interface_init(ethernet_info_t* ethernet) {
