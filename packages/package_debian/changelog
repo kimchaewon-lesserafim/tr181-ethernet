@@ -1,3 +1,9 @@
+ethernet-manager (5.6.0) unstable; urgency=medium
+
+  * [TR181-Ethernet manager] Add Support for SFP Ethernet Dongles
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 15 Jul 2025 11:33:11 +0000
+
 ethernet-manager (5.5.1) unstable; urgency=medium
 
   * - [networklayout.json] - ODL generator must support Cellular.AccessPoint as LowerLayers

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v5.6.0 - 2025-07-15(11:33:10 +0000)
+
+### Other
+
+- [TR181-Ethernet manager] Add Support for SFP Ethernet Dongles
+
 ## Release v5.5.1 - 2025-07-10(16:40:23 +0000)
 
 ### Other
