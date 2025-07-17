@@ -470,28 +470,28 @@ exit:
 int ethernet_link_create_nm_query(ethernet_info_t* ethernet) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
-    char* llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
-    when_null_trace(llayers, exit, ERROR, "Failed to get LowerLayers parameter for %s", ethernet->netdev_intf);
+    char* path = NULL;
 
     if(ethernet->query != NULL) {
         netmodel_closeQuery(ethernet->query);
         ethernet->query = NULL;
     }
 
-    ethernet->query = netmodel_openQuery_getFirstParameter(llayers,
+    path = amxd_object_get_path(ethernet->object, AMXD_OBJECT_INDEXED);
+    ethernet->query = netmodel_openQuery_getFirstParameter(path,
                                                            "ethernet-manager",
                                                            "Status_ext",
                                                            "netdev-bound",
-                                                           "down",
+                                                           netmodel_traverse_down_exclusive,
                                                            ethernet_link_status_cb,
                                                            ethernet);
 
     when_null_trace(ethernet->query, exit, ERROR,
-                    "Failed to create netmodel query for Status on intf %s", llayers);
+                    "Failed to create netmodel query for Status on intf %s", path);
     rv = 0;
 
 exit:
-    free(llayers);
+    free(path);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
