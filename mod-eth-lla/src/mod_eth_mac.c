@@ -198,7 +198,7 @@ int mac_address_set(UNUSED const char* function_name,
 
     if(strcmp(requested_mac, amxc_string_get(&current_mac_str, 0)) == 0) {
         SAH_TRACEZ_INFO(ME, "Interface %s already has MAC address %s, not setting it again",
-                           netdev_intf, requested_mac);
+                        netdev_intf, requested_mac);
         rv = 0;
         goto exit;
     }
