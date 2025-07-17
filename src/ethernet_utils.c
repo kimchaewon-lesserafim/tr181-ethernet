@@ -481,7 +481,7 @@ int ethernet_link_create_nm_query(ethernet_info_t* ethernet) {
     ethernet->query = netmodel_openQuery_getFirstParameter(llayers,
                                                            "ethernet-manager",
                                                            "Status_ext",
-                                                           "",
+                                                           "netdev-bound",
                                                            "down",
                                                            ethernet_link_status_cb,
                                                            ethernet);
