@@ -518,7 +518,7 @@ static int ethernet_ethtool_eee_get(struct ifreq* ifr, struct ethtool_eee* eeecm
 
     eeecmd->cmd = ETHTOOL_GEEE;
     ifr->ifr_data = (char*) eeecmd;
-    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1 && errno != EOPNOTSUPP), exit, ERROR, "ioctl call ETHTOOL_GEEE failed, %m - for device name %s", ifr->ifr_name);
+    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1 && errno != EOPNOTSUPP), exit, ERROR, "ioctl call ETHTOOL_GEEE failed, %s - for device name %s", strerror(errno), ifr->ifr_name);
 
     rv = 0;
 exit:
@@ -539,7 +539,7 @@ static int ethernet_ethtool_eee_set(struct ifreq* ifr, struct ethtool_eee* eeecm
 
     eeecmd->cmd = ETHTOOL_SEEE;
     ifr->ifr_data = (char*) eeecmd;
-    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1), exit, ERROR, "ioctl call ETHTOOL_SEEE failed, %m - for device name %s", ifr->ifr_name);
+    when_true_trace((ioctl(fd, SIOCETHTOOL, ifr) == -1), exit, ERROR, "ioctl call ETHTOOL_SEEE failed, %s - for device name %s", strerror(errno), ifr->ifr_name);
 
     rv = 0;
 exit:
