@@ -187,24 +187,26 @@ void test_dm_ethernet_update_status(UNUSED void** state) {
     amxd_status_t rv = -1;
     ethernet_info_t* ethernet;
     char* status = NULL;
-    char input_states[8][20] = {"notpresent", "down", "lowerlayerdown", "dormant", "up", "Error",
-        "unknown", "invalid_state"};
-    char output_states[8][20] = {"NotPresent", "Down", "LowerLayerDown", "Dormant", "Up", "Error",
-        "Unknown", "Unknown"};
+    char input_states[15][20] = {"notpresent", "NotPresent", "down", "Down",
+        "lowerlayerdown", "LowerLayerDown", "Dormant", "dormant", "up", "Up",
+        "Error", "Error", "unknown", "Unknown", "invalid_state"};
+    char output_states[15][20] = {"NotPresent", "NotPresent", "Down", "Down",
+        "LowerLayerDown", "LowerLayerDown", "Dormant", "Dormant", "Up", "Up",
+        "Error", "Error", "Unknown", "Unknown", "Unknown"};
 
     rv = ethernet_info_new(&ethernet, "eth0" "test");
     assert_int_equal(rv, amxd_status_ok);
     assert_non_null(ethernet);
     ethernet->object = amxd_dm_findf(&dm, "Ethernet.Interface.ETH0.");
     assert_non_null(ethernet->object);
-    for(int i = 0; i < 8; i++) {
+    for(int i = 0; i < 15; i++) {
 
         rv = dm_ethernet_update_status(ethernet, input_states[i]);
         assert_int_equal(rv, amxd_status_ok);
         handle_events();
 
         status = amxd_object_get_value(cstring_t, ethernet->object, "Status", NULL);
-        assert_int_equal(strcmp(output_states[i], status), 0);
+        assert_string_equal(output_states[i], status);
         free(status);
     }
     ethernet_info_clean(&ethernet);
