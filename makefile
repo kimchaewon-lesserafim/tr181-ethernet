@@ -28,6 +28,7 @@ all:
 	$(MAKE) -C mod-eth-switch/src all
 	$(MAKE) -C mod-switch-stats/src all
 	$(MAKE) -C mod-switch-led/src all
+	$(MAKE) -C mod-pwr-dummy/src all
 	$(MAKE) -C odl all
 
 clean:
@@ -39,6 +40,7 @@ clean:
 	$(MAKE) -C mod-eth-switch/src clean
 	$(MAKE) -C mod-switch-stats/src clean
 	$(MAKE) -C mod-switch-led/src clean
+	$(MAKE) -C mod-pwr-dummy/src clean
 	$(MAKE) -C odl clean
 	$(MAKE) -C test clean
 	$(MAKE) -C doc clean
@@ -52,6 +54,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-switch.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-switch.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-stats.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-led.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-led.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-pwr-dummy.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-pwr-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/01_device-ethernet_mapping.odl
@@ -78,6 +81,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-eth-switch.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-eth-switch.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-stats.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-stats.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-switch-led.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-switch-led.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-pwr-dummy.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-pwr-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/01_device-ethernet_mapping.odl
@@ -120,6 +124,8 @@ test:
 	$(MAKE) -C mod-eth-lla/test coverage
 	$(MAKE) -C mod-netdev-stats/test run
 	$(MAKE) -C mod-netdev-stats/test coverage
+	$(MAKE) -C mod-pwr-dummy/test run
+	$(MAKE) -C mod-pwr-dummy/test coverage
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 

@@ -5,6 +5,7 @@
         parameter SupportedVLANControllers = "mod-vlan-dummy";
         parameter VLANController = "mod-vlan-dummy";
         parameter SupportedLEDControllers = "mod-led-dummy";
+        parameter SupportedPWRControllers = "mod-pwr-dummy";
     }
 
     object Ethernet.Interface {
@@ -13,6 +14,7 @@
             parameter Enable = "true";
             parameter DefaultController = "mod-eth-dummy";
             parameter LEDController = "mod-led-dummy";
+            parameter PowerController = "mod-pwr-dummy";
         }
         instance add("ETH1", Name = "eth1") {
             parameter Enable = "true";

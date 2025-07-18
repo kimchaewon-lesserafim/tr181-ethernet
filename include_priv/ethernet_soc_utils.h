@@ -72,6 +72,8 @@ const char* mod_ctrl_get(amxd_object_t* obj, const char* ctrl_param);
 int mod_vlan_execute_function(const char* function, ethernet_info_t* ethernet);
 int mod_ethernet_set_mtu(ethernet_info_t* ethernet);
 int mod_ethernet_set_led(ethernet_info_t* ethernet);
+int mod_ethernet_set_pwr_mode(ethernet_info_t* ethernet, const char* power_mode);
+int dm_ethernet_soc_set_pwr(ethernet_info_t* ethernet);
 
 #ifdef __cplusplus
 }

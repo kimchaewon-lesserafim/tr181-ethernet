@@ -59,6 +59,8 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#define _GNU_SOURCE
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <debug/sahtrace.h>
@@ -355,6 +357,44 @@ amxd_status_t _rmonstats_instance_removed(amxd_object_t* const object,
     rv = rmonstats_info_clean(&rmonstats_info);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+amxd_status_t _check_is_in_power_capability_or_error(amxd_object_t* object,
+                                                     UNUSED amxd_param_t* param,
+                                                     amxd_action_t reason,
+                                                     const amxc_var_t* const args,
+                                                     UNUSED amxc_var_t* const retval,
+                                                     UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_unknown_error;
+    char* object_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED);
+    char* path = NULL;
+
+    amxc_var_t* priv_capability;
+    amxc_var_new(&priv_capability);
+
+    when_true_status(reason != action_param_validate, exit, rv = amxd_status_function_not_implemented);
+    when_null_trace(object_path, exit, ERROR, "object path can not be NULL, no valid path");
+
+    if(asprintf(&path, "%s.%s", object_path, "PowerCapability") < 0) {
+        rv = amxd_status_out_of_mem;
+        when_failed_trace(rv, exit, ERROR, "out of memory", rv);
+    }
+
+    amxc_var_set_cstring_t(priv_capability, path);
+
+    rv = amxd_action_param_check_is_in(object, param, reason, args, retval, priv_capability);
+
+    if(rv != amxd_status_ok) {
+        rv = amxd_action_param_check_enum(object, param, reason, args, retval, priv);
+    }
+
+exit:
+    amxc_var_delete(&priv_capability);
+    free(path);
+    free(object_path);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

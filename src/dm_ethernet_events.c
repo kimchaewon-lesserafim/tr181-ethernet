@@ -261,6 +261,11 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
         SAH_TRACEZ_ERROR(ME, "Failed to write EDPD mode for '%s'", ethernet->netdev_intf);
     }
 
+    rv = dm_ethernet_soc_set_pwr(ethernet);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to write PowerState for '%s'", ethernet->netdev_intf);
+    }
+
     rv = ethernet_info_set_enabled(ethernet, enable);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to %s interface '%s': %d",
