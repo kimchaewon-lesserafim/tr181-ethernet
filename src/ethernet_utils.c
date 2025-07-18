@@ -274,28 +274,36 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = ethernet_get_dm();
     amxd_trans_t trans;
+    amxc_string_t status_str;
     const char* new_status = NULL;
+    const char* lc_status = NULL;
     bool present = true;
     bool enable = false;
 
     amxd_trans_init(&trans);
+    amxc_string_init(&status_str, 0);
 
     when_null_trace(ethernet, exit, ERROR, "Ethernet info can not be NULL, can not change state");
     when_null_trace(ethernet->object, exit, ERROR, "object should not be NULL, can not change state");
     when_str_empty(status, exit);
 
-    if(strcmp(status, "notpresent") == 0) {
+    // Input status can be a mix of lower and upper case, convert all to lower before conversion
+    amxc_string_set(&status_str, status);
+    amxc_string_to_lower(&status_str);
+    lc_status = amxc_string_get(&status_str, 0);
+
+    if(strcmp(lc_status, "notpresent") == 0) {
         new_status = "NotPresent";
         present = false;
-    } else if(strcmp(status, "down") == 0) {
+    } else if(strcmp(lc_status, "down") == 0) {
         new_status = "Down";
-    } else if(strcmp(status, "lowerlayerdown") == 0) {
+    } else if(strcmp(lc_status, "lowerlayerdown") == 0) {
         new_status = "LowerLayerDown";
-    } else if(strcmp(status, "dormant") == 0) {
+    } else if(strcmp(lc_status, "dormant") == 0) {
         new_status = "Dormant";
-    } else if(strcmp(status, "up") == 0) {
+    } else if(strcmp(lc_status, "up") == 0) {
         new_status = "Up";
-    } else if(strcmp(status, "Error") == 0) {
+    } else if(strcmp(lc_status, "error") == 0) {
         new_status = "Error";
     } else {
         new_status = "Unknown";
@@ -336,6 +344,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
     ethernet->last_change = get_system_uptime();
 
 exit:
+    amxc_string_clean(&status_str);
     amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
     return rv;
