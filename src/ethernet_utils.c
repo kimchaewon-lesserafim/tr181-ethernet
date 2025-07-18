@@ -458,7 +458,11 @@ static void ethernet_link_status_cb(UNUSED const char* sig,
     when_null_trace(ethernet, exit, ERROR, "Private data is NULL");
 
     status = amxc_var_constcast(cstring_t, data);
-    when_null_trace(status, exit, ERROR, "Received NULL instead of a string");
+
+    if(str_empty(status)) {
+        status = "notpresent";
+    }
+
     SAH_TRACEZ_INFO(ME, "Ethernet Interface %s status changing to %s", ethernet->netdev_intf, status);
 
     dm_ethernet_update_status(ethernet, status);
