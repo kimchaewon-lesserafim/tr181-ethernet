@@ -454,9 +454,6 @@ static void ethernet_link_status_cb(UNUSED const char* sig,
     SAH_TRACEZ_IN(ME);
     ethernet_info_t* ethernet = (ethernet_info_t*) priv;
     const char* status = NULL;
-    amxc_string_t status_str;
-
-    amxc_string_init(&status_str, 0);
 
     when_null_trace(ethernet, exit, ERROR, "Private data is NULL");
 
@@ -464,14 +461,8 @@ static void ethernet_link_status_cb(UNUSED const char* sig,
     when_null_trace(status, exit, ERROR, "Received NULL instead of a string");
     SAH_TRACEZ_INFO(ME, "Ethernet Interface %s status changing to %s", ethernet->netdev_intf, status);
 
-    amxc_string_set(&status_str, status);
-    if(strcmp(status, "Error") != 0) {
-        amxc_string_to_lower(&status_str);
-    }
-
-    dm_ethernet_update_status(ethernet, amxc_string_get(&status_str, 0));
+    dm_ethernet_update_status(ethernet, status);
 exit:
-    amxc_string_clean(&status_str);
     SAH_TRACEZ_OUT(ME);
     return;
 }
