@@ -1,3 +1,9 @@
+ethernet-manager (5.6.1) unstable; urgency=medium
+
+  * 
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 21 Jul 2025 07:36:06 +0000
+
 ethernet-manager (5.6.0) unstable; urgency=medium
 
   * [TR181-Ethernet manager] Add Support for SFP Ethernet Dongles
