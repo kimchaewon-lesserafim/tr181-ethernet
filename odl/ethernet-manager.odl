@@ -94,8 +94,4 @@ include "${definition_file}";
     entry-point ethernet-manager.ethernet_manager_main;
 }
 
-%populate {
-    on event "app:start" call app_start;
-}
-
 #include "mod_pcm_svc.odl";
