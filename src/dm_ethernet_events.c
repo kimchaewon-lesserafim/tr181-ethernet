@@ -229,8 +229,11 @@ void _ethernet_interface_added(UNUSED const char* const sig_name,
 
     amxc_string_setf(&led, "%sLED", prefix);
     ethernet->led_object = amxd_object_get_child(interface_obj, amxc_string_get(&led, 0));
-    when_null_trace(ethernet->led_object, exit, ERROR, "Could not get the LED object instance");
-    ethernet->led_object->priv = ethernet;
+    if(ethernet->led_object != NULL) {
+        ethernet->led_object->priv = ethernet;
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Could not get the LED object instance");
+    }
 
     if(str_empty(sfp_reference)) {
         ethernet_interface_init(ethernet);
