@@ -106,7 +106,7 @@ include "ethernet-manager_rmonstats.odl";
     on event "dm:object-changed" call ethernet_set_interface_eee
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EEEEnable")';         
     on event "dm:object-changed" call ethernet_set_interface_edpd
-        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EDPDEnable")';    
+        filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.EDPDEnable")';
     on event "dm:object-changed" call ethernet_set_mtu
         filter 'path matches "Ethernet\.Interface\.[0-9]+\.$" && contains("parameters.${global_vendor_prefix_}MTU")';
     on event "dm:object-changed" call ethernet_set_mtu
@@ -123,7 +123,7 @@ include "ethernet-manager_rmonstats.odl";
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.MACAddress")';
     on event "dm:object-changed" call ethernet_enable_changed
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.Enable")';
-    on event "dm:object-changed" call ethernet_link_noarp_changed
+    on event "dm:object-changed" call ethernet_set_link_noarp
         filter 'path matches "Ethernet\.Link\.[0-9]+" && contains("parameters.NoARP")';
 
     // VLANTermination events

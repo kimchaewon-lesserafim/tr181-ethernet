@@ -13,5 +13,10 @@ object NetDev {
             parameter State="down";
             parameter Index=1;
         }
+        instance add("eth_sfp") {
+            parameter Name="eth_sfp";
+            parameter State="down";
+            parameter Index=1;
+        }
     }
 }

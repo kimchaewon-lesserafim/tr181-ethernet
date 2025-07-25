@@ -72,9 +72,10 @@
             * LowerLayerDown
             * Error (OPTIONAL)
             *
+            * Default SHOULD be NotPresent to prevent unnecessary switch in netmodel flag at boot.
             * @version 1.0
             */
-            %read-only string Status = "Down" {
+            %read-only string Status = "NotPresent" {
                on action validate call check_enum ["Up", "Down", "Unknown", "Dormant", "NotPresent", "LowerLayerDown", "Error"];
             }
 
@@ -277,6 +278,24 @@
                 on action validate call check_enum ["Disabled", "Active", "Inactive", "Unsupported"];
             }
 
+            /** 
+            * Comma-separated list of strings (maximum number of characters per item 256). 
+            * Each list item MUST be the Path Name of a row in the SFPs.SFPCage. table, or an empty string. 
+            * Small-form Factor Pluggable (SFP) entries associated with this interface.
+            */
+            %persistent %read-only csv_string SFPReferenceList {
+                on action validate call check_maximum_length 256;
+                on action validate call csv_values_matches_regexp "^((Device\.)?SFPs\.SFPCage\.[^.]+\.?)?$";
+                on action write call set_object_ref_simple;
+            }
+
+            /**
+            * Comma-separated list of strings.
+            * Each list item MUST be the type of SFP supported on this interface.
+            * See SFPs.SFPCage.i.SFPType for the list of allowed values.
+            */
+            %protected %persistent %read-only csv_string SFPSupportedType;
+
             /**
             * Free format parameter to add additional information about the ethernet port
             *
@@ -285,13 +304,6 @@
             %persistent string '${global_vendor_prefix_}Description' {
                 on action validate call check_maximum_length 256;
                 userflags %usersetting;
-            }
-
-            /**
-            * The SFP instance that is associated with this Ethernet Link entry.
-            */
-            %read-only string X_PRPLWARE-COM_SFPReference = "" {
-                on action validate call check_maximum_length 256;
             }
 
             /**

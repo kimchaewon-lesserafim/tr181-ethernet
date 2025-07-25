@@ -89,7 +89,7 @@ int set_mac_address(ethernet_info_t* ethernet, const char* mac_addr) {
     when_str_empty_trace(mac_addr, exit, ERROR, "Given mac address is empty");
 
     llayers = amxd_object_get_value(cstring_t, ethernet->object, "LowerLayers", NULL);
-    when_str_empty_status(llayers, exit, rv = 0);
+    when_true_status(((ethernet->type == ETHERNET_LINK) && str_empty(llayers)) || (!ethernet->present), exit, rv = 0);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
@@ -126,6 +126,7 @@ int get_mac_address(ethernet_info_t* ethernet) {
     when_null_trace(ethernet, exit, ERROR, "No ethernet info provided");
     when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
     when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Interface name can not be empty");
+    when_false_trace(ethernet->present, exit, ERROR, "Interface should be present for %s", ethernet->netdev_intf);
 
     amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);

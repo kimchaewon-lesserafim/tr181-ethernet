@@ -223,7 +223,7 @@ static int ethernet_ethtool_ioctl(uint32_t cmd, const char* name, struct ethtool
     ifr.ifr_data = (char*) ecmd;
     strncpy(ifr.ifr_name, name, IF_NAMESIZE);
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
-    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), exit, ERROR, "ioctl call failed - %s", strerror(errno));
+    when_failed_trace(ioctl(fd, SIOCETHTOOL, &ifr), exit, ERROR, "ioctl call failed - %s - for device name %s", strerror(errno), name);
     rv = 0;
 
 exit:
@@ -248,7 +248,7 @@ static int ethernet_ethtool_get(const char* name, unsigned char* duplex_mode_ind
     when_str_empty_trace(name, exit, ERROR, "Interface name is required to read settings");
 
     when_failed_trace(ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd), exit, ERROR, "Failed to get link settings for '%s'", name);
-    when_false_trace(ecmd.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl");
+    when_false_trace(ecmd.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl for device name %s", name);
     *speed = ecmd.speed;
     *duplex_mode_index = ecmd.duplex;
     rv = 0;
@@ -275,7 +275,7 @@ static int ethernet_ethtool_set(const char* name, int32_t speed, const char* dup
     memset(&ecmd, 0, sizeof(ecmd));
     rv = ethernet_ethtool_ioctl(ETHTOOL_GSET, name, &ecmd);
     when_failed_trace(rv, exit, ERROR, "Failed to perform GSET on '%s'", name);
-    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d", ecmd.duplex);
+    when_false_trace((ecmd.duplex <= 2), exit, ERROR, "ioctl returned a malformed value %d for device name %s", ecmd.duplex, name);
 
     rv = -1;
     ecmd.duplex = DUPLEX_UNKNOWN;
@@ -307,7 +307,7 @@ static int ethernet_ethtool_set(const char* name, int32_t speed, const char* dup
         ethtool_cmd_speed_set(&ecmd, speed);
         break;
     default:
-        SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification");
+        SAH_TRACEZ_ERROR(ME, "Can not change the configuration, MaxBitRate out of specification for device name %s", name);
         goto exit;
     }
 
@@ -411,10 +411,10 @@ static int ethernet_ethtool_linksettings_get(const char* name, uint32_t* speed, 
     if(rv != 0) {
         SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS not supported, falling back to ETHTOOL_GSET");
         rv = ethernet_ethtool_get(name, duplex_mode_index, speed);
-        when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands");
+        when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands for device name %s", name);
     } else {
         SAH_TRACEZ_INFO(ME, "ETHTOOL_GLINKSETTINGS supported");
-        when_false_trace(elscmd.base.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl");
+        when_false_trace(elscmd.base.duplex <= 2, exit, ERROR, "Malformed value returned by ioctl for device name %s", name);
         *speed = elscmd.base.speed;
         *duplex_mode_index = elscmd.base.duplex;
     }
@@ -639,10 +639,10 @@ int link_settings_get(UNUSED const char* function_name,
 
 #if !defined(LEGACY_ETHTOOL_MODE)
     rv = ethernet_ethtool_linksettings_get(intf_name, &speed, &duplex_mode_index);
-    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed");
+    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed for %s", intf_name);
 #else
     rv = ethernet_ethtool_get(intf_name, &duplex_mode_index, &speed);
-    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands");
+    when_failed_trace(rv, exit, ERROR, "Failed to get duplex mode and speed using SET commands for device name %s", intf_name);
 #endif
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
@@ -703,7 +703,7 @@ int link_eee_get(UNUSED const char* function_name,
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     memset(&eeecmd, 0, sizeof(eeecmd));
 
-    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings");
+    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings for device name %s", intf_name);
     supported = eeecmd.supported;
     enabled = eeecmd.eee_enabled;
     active = eeecmd.eee_active;
@@ -740,12 +740,12 @@ int link_eee_set(UNUSED const char* function_name,
     ifr.ifr_name[IF_NAMESIZE - 1] = '\0';
     memset(&eeecmd, 0, sizeof(eeecmd));
 
-    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings");
+    when_failed_trace(ethernet_ethtool_eee_get(&ifr, &eeecmd), exit, ERROR, "Failed to get EEE settings for device name %s", intf_name);
 
     if(eeecmd.supported && (eeecmd.eee_enabled != enabled)) {
         eeecmd.eee_enabled = enabled;
         eeecmd.advertised = enabled ? eeecmd.supported : 0;
-        when_failed_trace(ethernet_ethtool_eee_set(&ifr, &eeecmd), exit, ERROR, "Failed to set EEE settings");
+        when_failed_trace(ethernet_ethtool_eee_set(&ifr, &eeecmd), exit, ERROR, "Failed to set EEE settings for device name %s", intf_name);
     }
 #else
     SAH_TRACEZ_ERROR(ME, "Setting EEE via ethtool is not supported on this kernel version");
@@ -770,7 +770,7 @@ int link_edpd_get(UNUSED const char* function_name,
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
 
 #if defined ETHTOOL_PHY_EDPD_DISABLE
-    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &enabled), exit, ERROR, "Failed to get EDPD status");
+    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &enabled), exit, ERROR, "Failed to get EDPD status for device name %s", intf_name);
 #else
     SAH_TRACEZ_ERROR(ME, "Getting EDPD status via ethtool is not supported on this kernel version");
 #endif
@@ -797,10 +797,10 @@ int link_edpd_set(UNUSED const char* function_name,
     bool is_enabled = false;
     bool enabled = GET_BOOL(args, "enable");
 
-    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &is_enabled), exit, ERROR, "Failed to get EDPD settings");
+    when_failed_trace(ethernet_ethtool_edpd_get(intf_name, &supported, &is_enabled), exit, ERROR, "Failed to get EDPD settings for device name %s", intf_name);
 
     if(supported && (is_enabled != enabled)) {
-        when_failed_trace(ethernet_ethtool_edpd_set(intf_name, enabled), exit, ERROR, "Failed to set EDPD settings");
+        when_failed_trace(ethernet_ethtool_edpd_set(intf_name, enabled), exit, ERROR, "Failed to set EDPD settings for device name %s", intf_name);
     }
 #else
     SAH_TRACEZ_ERROR(ME, "Setting EDPD via ethtool is not supported on this kernel version");

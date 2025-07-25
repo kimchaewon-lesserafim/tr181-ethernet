@@ -39,6 +39,7 @@
         utils = "${default_trace_zone_level}",
         nm_populate = "${default_trace_zone_level}",
         mac = "${default_trace_zone_level}",
+        sfp = "${default_trace_zone_level}",
         rpc = "${default_trace_zone_level}",
         eth-utils = "${default_trace_zone_level}",
         mod-eth-switch = "${default_trace_zone_level}",
@@ -58,7 +59,7 @@
     //section for Ethernet Interfaces
     nm_intfs = {
         InstancePath = "Ethernet.Interface.",
-        Tags = "eth_intf netdev",
+        Tags = "eth_intf",
         Prefix = "ethIntf-"
     };
 
@@ -92,10 +93,6 @@ include "${definition_file}";
 %define {
     entry-point mod_nm.mod_netmodel_main;
     entry-point ethernet-manager.ethernet_manager_main;
-}
-
-%populate {
-    on event "app:start" call app_start;
 }
 
 #include "mod_pcm_svc.odl";
