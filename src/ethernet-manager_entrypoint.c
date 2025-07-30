@@ -166,6 +166,14 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         rv = 0;
     }
 
+    rv = dm_mngr_load_controllers("SupportedWOLControllers", mod_dir);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedWOLControllers");
+        ethernet.wol_mods_are_loaded = false;
+    } else {
+        ethernet.wol_mods_are_loaded = true;
+    }
+
 exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
@@ -200,6 +208,10 @@ amxo_parser_t* PRIVATE ethernet_get_parser(void) {
 
 bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
     return ethernet.vlan_mods_are_loaded;
+}
+
+bool PRIVATE ethernet_wol_mods_are_loaded(void) {
+    return ethernet.wol_mods_are_loaded;
 }
 
 bool PRIVATE ethernet_led_mods_are_loaded(void) {

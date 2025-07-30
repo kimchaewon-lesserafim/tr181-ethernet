@@ -71,6 +71,9 @@
 #include <amxb/amxb.h>
 
 #include "ethernet.h"
+#include "ethernet_utils.h"
+#include "ethernet_ethtool_utils.h"
+#include "ethernet_soc_utils.h"
 #include "ethernet_rpc.h"
 #include "ethernet_mac.h"
 
@@ -92,6 +95,40 @@ amxd_status_t _EnableLink(UNUSED amxd_object_t* obj, UNUSED amxd_function_t* fun
                          enable ? "enable" : "disable", netdev_intf_name, rv);
         status = amxd_status_unknown_error;
         goto exit;
+    }
+
+    status = amxd_status_ok;
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return status;
+}
+
+amxd_status_t _SendMagicPacket(UNUSED amxd_object_t* object,
+                               UNUSED amxd_function_t* func,
+                               amxc_var_t* args,
+                               UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    const char* mac_address = NULL;
+    const char* password = NULL;
+    amxd_status_t status = amxd_status_unknown_error;
+
+    when_null_trace(args, exit, ERROR, "No arguments given");
+
+    mac_address = GET_CHAR(args, "MACAddress");
+    when_str_empty_trace(mac_address, exit, ERROR, "No MACAddress given");
+
+    password = GET_CHAR(args, "Password");
+
+    if((password != NULL) && (strlen(password) > 0)) {
+        if(strlen(password) > 6) {
+            SAH_TRACEZ_ERROR(ME, "Password must not exceed 6 characters");
+            status = amxd_status_invalid_arg;
+            goto exit;
+        }
+    }
+    if(mac_address != NULL) {
+        mod_wol_execute_function("send-magic-packet", mac_address, password);
     }
 
     status = amxd_status_ok;

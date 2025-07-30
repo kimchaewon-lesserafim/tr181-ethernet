@@ -1,0 +1,29 @@
+%define {
+    select Ethernet {
+        /**
+        *This object provides access to the WoL(Wake on LAN) funtionality.
+        */
+        %persistent object WoL {
+            /**
+             *RPC Method that lets a CPE send magic packet over its active Ethernet interface.
+             */
+            bool SendMagicPacket(%in %mandatory string MACAddress, %in string Password);
+            /**
+             *When set to true, the CPE must send a magic packet over its active Ethernet interface.
+             */
+            %persistent bool SendMagicPacket;
+            /**
+             *MAC address target of the magic packet.
+             */
+            %persistent string MACAddress;
+            /**
+             *The SecureOn password. The parameter value can be empty or, if present, can contain either 4 bytes or 6 bytes.
+             */
+            %persistent string Password
+            {
+                on action read call hide_value;
+                on action validate call check_maximum_length 6;
+            }
+        }
+    }
+}
