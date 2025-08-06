@@ -325,7 +325,7 @@ amxd_status_t dm_ethernet_update_status(ethernet_info_t* ethernet, const char* s
         ethernet_info_set_enabled(ethernet, enable);
     } else {
         ethernet->present = present;
-        if(strcmp(status, "up") == 0) {
+        if(strcmp(lc_status, "up") == 0) {
             if(ethernet->type == ETHERNET_INTERFACE) {
                 dm_ethernet_ethtool_update_speed(ethernet);
                 dm_ethernet_ethtool_update_eee(ethernet);
