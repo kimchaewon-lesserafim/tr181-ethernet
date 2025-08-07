@@ -67,6 +67,7 @@
 #include <debug/sahtrace_macros.h>
 
 #include "ethernet.h"
+#include "ethernet_utils.h"
 #include "ethernet_switch.h"
 
 #define ME "ethernet-switch"
@@ -260,10 +261,32 @@ exit:
     return status;
 }
 
+static amxs_status_t status_action_cb(const amxs_sync_entry_t* entry, amxs_sync_direction_t direction, amxc_var_t* data, void* priv) {
+    amxs_status_t rv = amxs_status_unknown_error;
+    ethernet_info_t* info = priv;
+    const char* status = GETP_CHAR(data, "parameters.Status");
+    bool is_up = !str_empty(status) && (strcmp(status, "Up") == 0);
+
+    when_null_trace(info, exit, ERROR, "No ethernet info provided");
+
+    rv = amxs_sync_param_copy_action_cb(entry, direction, data, priv);
+    when_false_trace(rv == amxs_status_ok, exit, ERROR, "Failed to sync");
+
+    when_false((direction == amxs_sync_a_to_b), exit);
+
+    ethernet_info_set_enabled(info, is_up);
+
+exit:
+    return rv;
+}
+
 static amxs_status_t ethernet_switch_sync_from_switch(amxs_sync_ctx_t** ctx,
                                                       const char* switch_path,
                                                       const char* ethernet_path) {
     amxs_status_t status = amxs_status_ok;
+    amxd_object_t* eth_intf_obj = amxd_dm_findf(ethernet_get_dm(), "%s", ethernet_path);
+
+    when_null_trace(eth_intf_obj, exit, ERROR, "Failed to find object %s", ethernet_path);
 
     status = amxs_sync_ctx_new(ctx, switch_path, ethernet_path, AMXS_SYNC_ONLY_A_TO_B);
     when_failed_trace(status, exit, ERROR, "Failed to create sync ctx, status: %d", status);
@@ -272,8 +295,10 @@ static amxs_status_t ethernet_switch_sync_from_switch(amxs_sync_ctx_t** ctx,
     when_failed_trace(status, exit, ERROR, "Failed to set local dm, status: %d", status);
 
     // Sync parameters from Switch.Port to Ethernet.Interface
-    status = amxs_sync_ctx_add_new_copy_param(*ctx, "PortStatus", "Status",
-                                              AMXS_SYNC_ONLY_A_TO_B);
+    status = amxs_sync_ctx_add_new_param(*ctx, "PortStatus", "Status",
+                                         AMXS_SYNC_ONLY_A_TO_B, amxs_sync_param_copy_trans_cb,
+                                         status_action_cb, eth_intf_obj->priv);
+    when_failed_trace(status, exit, ERROR, "Failed to sync params from Switch to Ethernet, status: %d", status);
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "CurrentBitRate", "CurrentBitRate",
                                                AMXS_SYNC_ONLY_A_TO_B);
     status |= amxs_sync_ctx_add_new_copy_param(*ctx, "CurrentDuplexMode", "CurrentDuplexMode",

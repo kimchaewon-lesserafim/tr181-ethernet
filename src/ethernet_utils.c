@@ -74,6 +74,24 @@
 
 #define ME "utils"
 
+
+static int set_vlan_switch_ports(UNUSED amxd_object_t* object, amxd_object_t* mobject, UNUSED void* priv) {
+    char* switch_port = amxd_object_get_value(cstring_t, mobject, "SwitchPort", NULL);
+    char* status = NULL;
+    bool is_up = false;
+
+    when_str_empty(switch_port, exit);
+
+    status = amxd_object_get_value(cstring_t, mobject, "Status", NULL);
+    is_up = !str_empty(status) && (strcmp(status, "Up") == 0);
+    ethernet_info_set_enabled(mobject->priv, is_up);
+
+exit:
+    free(switch_port);
+    free(status);
+    return 0;
+}
+
 /**
  * @brief callback function for when the NetDev status changes
  */
@@ -93,6 +111,12 @@ static void _netdev_link_state_cb(UNUSED const char* const sig_name,
 
     SAH_TRACEZ_INFO(ME, "%s State changed from %s to %s", ethernet->object->name, old_state, new_state);
     dm_ethernet_update_status(ethernet, new_state);
+
+    /* If a CPU port comes up, all associated VLAN ports will come up as well because of the way linux handles VLANs.
+       Loop over all ports and correctly enable or disable the VLAN ports. */
+    if((amxd_object_get_value(bool, ethernet->object, "CPUPort", NULL)) && (new_state != NULL) && (strcmp(new_state, "up") == 0)) {
+        amxd_object_for_all(amxd_dm_findf(ethernet_get_dm(), "Ethernet.Interface."), "*", set_vlan_switch_ports, NULL);
+    }
 
 exit:
     SAH_TRACEZ_OUT(ME);
