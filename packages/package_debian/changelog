@@ -1,3 +1,9 @@
+ethernet-manager (5.6.3) unstable; urgency=medium
+
+  * VLAN ports not going down can impact STP
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 11 Aug 2025 10:03:30 +0000
+
 ethernet-manager (5.6.2) unstable; urgency=medium
 
   * 
