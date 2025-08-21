@@ -314,3 +314,96 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+int mod_ethernet_set_pwr_mode(ethernet_info_t* ethernet, const char* power_mode) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* ctrl = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_str_empty_trace(power_mode, exit, ERROR, "Power mode is empty");
+    when_null_trace(ethernet, exit, ERROR, "argument can not be NULL, no valid path");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+
+    // Add mandatory arguments
+    amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
+    amxc_var_add_key(cstring_t, &data, "power_mode", power_mode);
+
+    ctrl = mod_ctrl_get(ethernet->object, PWR_CTRL);
+    SAH_TRACEZ_INFO(ME, "Calling pwr-mode-set implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
+    rv = amxm_execute_function(ctrl, MOD_PWR_CTRL, "pwr-mode-set", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call pwr-status-get, return '%d'", rv);
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int dm_ethernet_soc_set_pwr(ethernet_info_t* ethernet) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const char* ctrl = NULL;
+    const char* pwr_status = NULL;
+    const char* pwr_capabilities = NULL;
+    amxc_var_t data;
+    amxc_var_t ret;
+
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+
+    when_null_trace(ethernet, exit, ERROR, "argument can not be NULL, no valid path");
+    when_null_trace(ethernet->object, exit, ERROR, "object can not be NULL, no valid path");
+    when_str_empty_trace(ethernet->netdev_intf, exit, ERROR, "Netdev interface name must be set");
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+
+    // Add mandatory arguments
+    amxc_var_add_key(cstring_t, &data, "intf_name", ethernet->netdev_intf);
+
+    ctrl = mod_ctrl_get(ethernet->object, PWR_CTRL);
+    SAH_TRACEZ_INFO(ME, "Calling pwr-status-get implementation for interface '%s' (controller = '%s')", ethernet->netdev_intf, ctrl);
+
+    rv = amxm_execute_function(ctrl, MOD_PWR_CTRL, "pwr-capabilities-get", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call pwr-capabilities-get, return '%d'", rv);
+
+    pwr_capabilities = GET_CHAR(&ret, "power_capabilities");
+    when_null(pwr_capabilities, exit);
+
+    amxd_object_set_attr(ethernet->object, amxd_oattr_read_only, true);
+    rv = amxd_object_set_value(cstring_t, ethernet->object, "PowerCapability", pwr_capabilities);
+    when_failed_trace(rv, exit, ERROR, "Failed to update PowerManagement parameters : PowerCapability");
+
+    rv = amxm_execute_function(ctrl, MOD_PWR_CTRL, "pwr-status-get", &data, &ret);
+    when_failed_trace(rv, exit, ERROR, "Failed to call pwr-status-get, return '%d'", rv);
+
+    pwr_status = GET_CHAR(&ret, "power_status");
+    when_null(pwr_status, exit);
+
+    amxd_object_set_attr(ethernet->object, amxd_oattr_read_only, true);
+    rv = amxd_object_set_value(cstring_t, ethernet->object, "PowerStatus", pwr_status);
+    if(rv != amxd_status_ok) {
+        rv = amxd_object_set_value(cstring_t, ethernet->object, "PowerStatus", "Error");
+        if(rv != amxd_status_ok) {
+            when_failed_trace(rv, exit, ERROR, "Failed to update PowerManagement parameters : PowerStatus");
+        } else {
+            rv = amxd_status_invalid_value;
+            SAH_TRACEZ_ERROR(ME, "Failed to update PowerManagement parameters : PowerStatus, set to 'Error'");
+        }
+    }
+
+exit:
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}

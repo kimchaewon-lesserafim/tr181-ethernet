@@ -1,0 +1,5 @@
+%populate {
+    object 'Ethernet.Link.test_link' {
+        parameter MACAddress = "01:23:45:67:89:AB";
+    }
+}

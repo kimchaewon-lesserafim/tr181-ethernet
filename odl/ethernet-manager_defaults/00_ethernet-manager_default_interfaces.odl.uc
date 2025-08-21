@@ -13,6 +13,7 @@
             {% if (Itf.SwitchPort) : %}
             parameter SwitchPort = "Switch.Port.{{SwitchPortIndex}}";
             parameter DefaultController = "mod-eth-switch";
+            parameter PowerController = "mod-pwr-dummy";
             parameter RMONStatsController = "mod-switch-stats";
             parameter LEDController = "mod-switch-led";
             {% SwitchPortIndex++ %}

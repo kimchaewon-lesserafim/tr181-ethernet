@@ -68,6 +68,7 @@
 #include "ethernet_actions.h"
 #include "ethernet_events.h"
 #include "ethernet_rpc.h"
+#include "ethernet_pwr.h"
 
 #include "../common/mock.h"
 #include "../common/common_functions.h"
@@ -194,7 +195,10 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_rmonstats_on_read)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "rmonstats_instance_removed",
                                             AMXO_FUNC(_rmonstats_instance_removed)), 0);
-
+    assert_int_equal(amxo_resolver_ftab_add(parser, "ChangePowerMode",
+                                            AMXO_FUNC(_ChangePowerMode)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "check_is_in_power_capability_or_error",
+                                            AMXO_FUNC(_check_is_in_power_capability_or_error)), 0);
 
     dummy_resolve_mod_dmstat_functions(parser);
     dummy_resolve_netmodel_functions(parser);

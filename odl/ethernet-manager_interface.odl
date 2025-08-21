@@ -53,6 +53,16 @@
             }
 
             /**
+            * Name of the module responsible for implementing the power logic.
+            * This parameter can be empty.
+            *
+            * @version 1.0
+            */
+            %protected string PowerController = "mod-pwr-dummy" {
+                on action validate call check_is_empty_or_in "Ethernet.SupportedPWRControllers";
+            }
+
+            /**
             * Enables or disables the interface.
             * This parameter is based on ifAdminStatus from [RFC2863].
             *
@@ -276,6 +286,59 @@
                 default "Disabled";
                 on action validate call check_enum ["Disabled", "Active", "Inactive", "Unsupported"];
             }
+
+            /**
+            * Comma-separated list of strings. Describes the possible power states of the Interface regardless of its current administrative state.
+            *
+            * Each list item is an enumeration of:
+            *
+            *    On (Indicates that the Interface is powered on)
+            *    Off (Indicates that the Interface is powered off, using no power. When powered off, the Interface
+            *        must be properly stopped. In particular, if applicable, a dying gasp message on the interface
+            *        MUST be properly administered according to the respective standards)
+            *    LowPower (Indicates that the Interface is in a low-power state, using minimal power, OPTIONAL)
+            *
+            * @version 1.0
+            */
+            %read-only csv_string PowerCapability = "";
+
+            /**
+            * Reports the current power status of the Interface.
+            *
+            * The value MUST be a member of the list reported by the PowerCapability parameter, or else be Error.
+            *
+            * @version 1.0
+            */
+            %read-only string PowerStatus {
+                default "On";
+                on action validate call check_is_in_power_capability_or_error ["Error"];
+            }
+
+            /**
+            * Targeted power state of the Interface, persisted across reboots/upgrades.
+            * This value should be updated when ChangePowerMode is called.
+            *
+            * Valid values:
+            *    On, Off, LowPower
+            *
+            * @version 1.0
+            */
+            %protected %persistent string PowerState {
+                default "On";
+                userflags %upc;
+                on action validate call check_is_in_power_capability_or_error ["Error"];
+            }
+
+            /**
+            * [ASYNC] Sets the power state of the Interface asynchronously.
+            *
+            * The value MUST be a member of the list reported by the PowerCapability parameter.
+            *
+            * @version 1.0
+            */
+            %async void ChangePowerMode(
+                %in %mandatory %strict string PowerState
+            );
 
             /**
             * Free format parameter to add additional information about the ethernet port

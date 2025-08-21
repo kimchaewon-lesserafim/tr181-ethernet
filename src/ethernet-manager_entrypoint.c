@@ -65,10 +65,25 @@
 
 #include "ethernet.h"
 #include "ethernet_mac.h"
+#include "ethernet_pwr.h"
 
 #define ME "ethernet"
 
 static ethernet_app_t ethernet;
+
+static int dm_mngr_load_async_controllers(void) {
+    SAH_TRACEZ_IN(ME);
+    int rv = 0;
+
+    amxm_shared_object_t* so = amxm_so_get_current();
+    amxm_module_t* mod = NULL;
+
+    amxm_module_register(&mod, so, MOD_PWR_CTRL);
+    amxm_module_add_function(mod, "pwr-async-done", ethernet_async_change_power_mode_status_set_done);
+
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
 
 static int dm_mngr_load_controllers(const char* supported_cntrlrs_param, const char* mod_dir) {
     SAH_TRACEZ_IN(ME);
@@ -160,6 +175,18 @@ static int ethernet_init(amxd_dm_t* dm, amxo_parser_t* parser) {
         ethernet.led_mods_are_loaded = true;
     }
 
+    rv = dm_mngr_load_controllers("SupportedPWRControllers", mod_dir);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedPWRControllers");
+        ethernet.pwr_mods_are_loaded = false;
+        rv = dm_mngr_load_dummy(mod_dir, DUMMY_PWR_MOD_NAME);
+        when_failed_trace(rv, exit, ERROR, "Failed to load dummy PowerController");
+    } else {
+        ethernet.pwr_mods_are_loaded = true;
+    }
+
+    dm_mngr_load_async_controllers();
+
     rv = dm_mngr_load_controllers("SupportedRMONStatsControllers", mod_dir);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to load all SupportedRMONStatsControllers");
@@ -204,6 +231,10 @@ bool PRIVATE ethernet_vlan_mods_are_loaded(void) {
 
 bool PRIVATE ethernet_led_mods_are_loaded(void) {
     return ethernet.led_mods_are_loaded;
+}
+
+bool PRIVATE ethernet_pwr_mods_are_loaded(void) {
+    return ethernet.pwr_mods_are_loaded;
 }
 
 int _ethernet_manager_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {

@@ -46,6 +46,15 @@
         %persistent %read-only %protected csv_string SupportedLEDControllers = "mod-switch-led";
 
         /**
+        * Only modules that are added to this comma separated list can be configured
+        * in the Ethernet.PowerController or Ethernet.Interface.{i}.PowerController parameters.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %persistent %protected %read-only csv_string SupportedPWRControllers = "mod-pwr-dummy";
+
+        /**
         * Defines the default Controller
         * This is the controller that is used to perform the low level linux ethernet configuration
         *
@@ -73,6 +82,16 @@
         */
         %persistent %protected string RMONStatsController = "mod-netdev-stats" {
             on action validate call check_is_empty_or_in "Ethernet.SupportedRMONStatsControllers";
+        }
+
+        /**
+        * Name of the module responsible for implementing the power logic.
+        * This parameter can be empty.
+        *
+        * @version 1.0
+        */
+        %protected string PowerController = "mod-pwr-dummy" {
+            on action validate call check_is_empty_or_in "Ethernet.SupportedPWRControllers";
         }
 
         /**

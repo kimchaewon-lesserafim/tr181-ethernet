@@ -117,6 +117,13 @@ amxd_status_t _rmonstats_instance_removed(amxd_object_t* const object,
                                           amxc_var_t* const retval,
                                           void* priv);
 
+amxd_status_t _check_is_in_power_capability_or_error(amxd_object_t* object,
+                                                     amxd_param_t* param,
+                                                     amxd_action_t reason,
+                                                     const amxc_var_t* const args,
+                                                     amxc_var_t* const retval,
+                                                     void* priv);
+
 #ifdef __cplusplus
 }
 #endif

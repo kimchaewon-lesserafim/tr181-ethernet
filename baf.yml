@@ -45,6 +45,7 @@ makefiles:
     - directory: "mod-eth-switch/src"
     - directory: "mod-switch-stats/src"
     - directory: "mod-switch-led/src"
+    - directory: "mod-pwr-dummy/src"
     - directory: "odl"
   clean:
     - directory: "src"
@@ -55,6 +56,7 @@ makefiles:
     - directory: "mod-eth-switch/src"
     - directory: "mod-switch-stats/src"
     - directory: "mod-switch-led/src"
+    - directory: "mod-pwr-dummy/src"
     - directory: "odl"
     - directory: "test"
     - directory: "doc"
@@ -70,6 +72,10 @@ makefiles:
     - directory: "mod-netdev-stats/test"
       target: "run"
     - directory: "mod-netdev-stats/test"
+      target: "coverage"
+    - directory: "mod-pwr-dummy/test"
+      target: "run"
+    - directory: "mod-pwr-dummy/test"
       target: "coverage"
     - directory: "test"
       target: "run"
@@ -107,6 +113,10 @@ artifacts:
     version: False
   - source: "output/$(MACHINE)/mod-switch-led.so"
     destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-switch-led.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-pwr-dummy.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-pwr-dummy.so"
     permissions: "0644"
     version: False
   - source: "odl/$(COMPONENT).odl"
